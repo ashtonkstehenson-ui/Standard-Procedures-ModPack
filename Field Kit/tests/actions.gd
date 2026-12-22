@@ -55,7 +55,7 @@ func _ready():
 	await frames(118)
 	h=Globals.get_human_by_id(uid)
 	logit("setup %s menu=%s cash=%s active=%s"%[mode.current_phase,mode.buy_menu.visible,mode.get_player_stat(uid,"cash"),mode.buy_menu_active])
-	if mode.current_phase==mode.PHASE.SETUP:mode.round_timer.start(600.0)
+	if mode.current_phase==mode.PHASE.SETUP and not "shop" in OS.get_cmdline_user_args():mode.round_timer.start(600.0)
 	await run()
 	logit("FINISHED")
 	mode.return_to_lobby()
@@ -67,9 +67,6 @@ var errors=0
 func test(ok:bool,label:String):
 	if not ok:errors+=1
 	logit(("PASS " if ok else "FAIL ")+label)
-var bullets=0
-func made(n):
-	if n is Bullet:bullets+=1
 func pause_input(action):
 	Input.action_press(action)
 	await frames(3)
@@ -98,6 +95,7 @@ func run():
 			sh.open()
 			sh.inspect(key)
 			await frames(7)
+			if "shop" in OS.get_cmdline_user_args():await shot("shop")
 			test(not sh.order_button.disabled and sh.selected_id==key,"selectable in armory")
 			sh.order_button.pressed.emit()
 		await frames(24)
@@ -150,22 +148,51 @@ func run():
 		var internal=id in fk.INTERNAL
 		var mag=w.find_attachment("magazine")
 		var drum=id in ["warden","atlas"]
+		var cfg=fk.Catalog.WEAPONS[id]
 		test(w.bullets_left==w.max_bullets,"gun loaded")
-		test(spare.bullets_left==spare.max_bullets,"spare full")
+		test(spare.bullets_left==cfg.rounds and spare.max_bullets==cfg.rounds,"spare full at catalog capacity")
+		test(spare.id=="magazine_fk_"+id and spare.get_meta("fk_ammo","")==id and spare.has_node("FieldKitAmmo"),"dedicated ammo identity and model")
+		test(spare.inventory_name==fk.ammo_name(id).to_upper() and cfg.caliber in spare.description,"ammo label and caliber")
+		test(w.valid_magazine_ids.size()==1 and spare.id in w.valid_magazine_ids and cfg.shell not in w.valid_magazine_ids,"accept matching ammo only")
+		var spare_slot=h.inventory.find_inventory_item(spare)
+		test(spare_slot!=null and spare_slot.item_icon_sprite.texture==fk.icon(spare.id),"ammo inventory icon")
 		if not internal:
-			test(mag!=null and mag.bullets_left==mag.max_bullets-1,"chambered from magazine")
-		get_tree().node_added.connect(made)
+			test(mag!=null and mag.id==spare.id and mag.max_bullets==cfg.rounds and mag.bullets_left==cfg.rounds-1,"chambered from matching magazine")
+			if not mag:return
+			test(mag.has_node("FieldKitAmmo") and spare.has_node("FieldKitAmmo") and mag.get_node("FieldKitAmmo").mesh==spare.get_node("FieldKitAmmo").mesh,"matching mounted and loose ammo meshes")
+		else:
+			test(mag==null,"fixed feed has no detachable magazine")
 		await pause_input("increment_movement_mode")
 		await frames(60)
 		await shot("aim")
 		if id=="pike":test(w.zoom_point!=null and h.player.camera.fov<56.0,"scoped aim")
 		if slots.has("Optic"):test(w.get_node("Fittings").optic.visible,"aim reticle")
-		var cfg=fk.Catalog.WEAPONS[id]
+		var model=w.get_node("FieldKitModel")
+		if id=="claw":
+			test(model.loaded.visible and model.has_node("CamLeft") and model.has_node("CamRight") and cfg.rounds==6,"six-bolt cassette with bolt on rail")
+			test(w.bullet_type==Bullet.TYPE.NAIL and Globals.get_bullet_casing(w.bullet_type).is_empty() and w.bullet_casing_effect_override.is_empty(),"bolt fires without casing")
+		# Count the actual spawn records so pooled bullets count too.
+		var spawner=Globals.main.world.bullet_spawner
+		var before=spawner.spawned_objects.duplicate()
 		if cfg.auto:w.hold_primary_action.emit(h.armR_manager,h.armL_manager)
 		else:w.do_primary_action.emit(h.armR_manager,h.armL_manager)
+		var shots=[]
+		for entry in spawner.spawned_objects:
+			if entry not in before and entry.node is Bullet and entry.node.owner_item==w:
+				shots.append(entry.node)
+		logit("PROJECTILES %d expected %d"%[shots.size(),w.bullets_per_shot])
+		test(shots.size()==w.bullets_per_shot,"bullet or pellet count")
+		if id=="claw" and shots.size()==1:
+			var bolt:Bullet=shots[0]
+			await get_tree().physics_frame
+			await get_tree().physics_frame
+			test(bolt.type==Bullet.TYPE.NAIL and bolt.display.mesh==model.loaded.mesh and is_equal_approx(bolt.damage_multiplier,cfg.damage),"fired bolt model and damage before first impact")
+			await frames(3)
+			test(not model.loaded.visible and absf(model.wheels[0].rotation.z)>0.4 and not w.muzzle_light.visible,"string release, cam motion and no muzzle flash")
+			await shot("release")
 		await frames(38)
-		logit("PROJECTILES %d expected %d"%[bullets,w.bullets_per_shot])
-		test(bullets==w.bullets_per_shot,"bullet or pellet count")
+		if id=="claw":
+			test(model.loaded.visible and is_equal_approx(model.wheels[0].rotation.z,-0.32),"bolt reloaded and string drawn")
 		await pause_input("decrement_movement_mode")
 		if internal:
 			test(w.bullets_left==w.max_bullets-1,"internal chamber spent")
@@ -202,6 +229,18 @@ func run():
 				w.mount_item.emit(h.armR_manager,h.armL_manager)
 				await frames(103)
 				test(w.is_locked_in and not w.is_cover_raised,"cover locked")
+			if id=="regent":
+				# Separate the previous paced shot from this rapid burst.
+				var controller=w.get_node("Fittings").handling
+				test(w.is_attached and controller.fast_shots==0,"Regent recovers while held")
+				for i in 4:
+					if w.anchor_master!=h.armR_manager:
+						test(false,"Regent dropped before round four")
+						return
+					w.do_primary_action.emit(h.armR_manager,h.armL_manager)
+					test(w.bullets_left==0 and controller.fast_shots==i+1,"rapid shot "+str(i+1))
+					await frames(18)
+				test(not w.is_attached and controller.fast_shots==0 and controller.next_index==0,"fourth rapid round drops Regent and resets recoil")
 	logit("RESULT "+key+" errors="+str(errors))
 
 func test_weapon(w,id):

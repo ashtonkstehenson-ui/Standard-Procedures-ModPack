@@ -1,5 +1,6 @@
 extends Node
 ## All fitting state lives on the physical weapon, including after a drop.
+const Sounds = preload("sounds.gd")
 const Handling = preload("handling.gd")
 var handling: Handling
 var gun:Weapon
@@ -42,7 +43,7 @@ func configure_model(model:Node3D,key:String):
 	cover=model.get_node_or_null("FeedCover")
 	handling=Handling.new()
 	handling.setup(gun,key,gun.recoil)
-	travel={"regent":0.027,"vector":0.065,"falcon":0.08,"warden":0.070,"atlas":0.070,"pike":0.09,"jackal":0.06,"swift":0.065,"bison":0.064,"sable":0.0,"rook":0.027,"hush":0.037,"kestrel":0.060,"lynx":0.045,"argus":0.08}[key]
+	travel={"claw":0.0,"regent":0.027,"vector":0.065,"falcon":0.08,"warden":0.070,"atlas":0.070,"pike":0.09,"jackal":0.06,"swift":0.065,"bison":0.064,"sable":0.0,"rook":0.027,"hush":0.037,"kestrel":0.060,"lynx":0.045,"argus":0.08}[key]
 	set_process(true)
 
 func install(id:String,model:Node3D):
@@ -89,7 +90,7 @@ func install(id:String,model:Node3D):
 			if id=="brake":
 				gun.recoil*=0.82
 			else:
-				gun.muzzle_flash_effect="muzzle_flash_devyatka"
+				Sounds.apply(gun,gun.get_meta("fk_model",gun.id),true)
 				gun.muzzle_light.hide()
 				gun.bullet_velocity*=0.92
 				gun.recoil*=0.90
@@ -138,7 +139,7 @@ func _process(_delta:float):
 			if is_instance_valid(pump_grip):
 				pump_grip.position.y=pump_rest+shift
 				gun.offhand_point.position.y=wrist_rest+shift
-	if gun.has_node("FK_can"):gun.muzzle_light.visible=false
+	if gun.has_node("FK_can") or gun.id == "fk_claw":gun.muzzle_light.visible=false
 	if lamp:
 		var carrier: Human = gun.anchor_master.human if held else null
 		var usable := is_instance_valid(carrier) and carrier.alive and not carrier.is_arrested and gun.is_attached

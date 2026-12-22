@@ -1,7 +1,7 @@
 extends Node
 ## Last autoload in an isolated Field Kit QA copy. FK_OUT must already exist.
-## Use -- regent, -- vector or -- falcon. No argument runs three fresh matches.
-const PREMIUM := ["regent", "vector", "falcon"]
+## Choose one premium weapon after -- or run all four in fresh matches.
+const PREMIUM := ["regent", "vector", "falcon", "claw"]
 const STARTERS := ["kit_patrol", "kit_medic", "kit_trooper", "kit_ranger"]
 const KITS := ["kit_flanker", "kit_controller", "kit_defender", "kit_breacher", "kit_scout", "kit_sniper"]
 var output: String
@@ -148,7 +148,7 @@ func open_catalog(key: String) -> bool:
 		if i > 0: await click(shop.next_page)
 		var ids := visible_ids()
 		var label: String = shop._page_count.text.replace(" ", "")
-		if not check(ids.size() == [6, 6, 2, 3][i] and ("%d/4" % (i+1)) in label and shop.previous_page.disabled == (i == 0) and shop.next_page.disabled == (i == 3), "page %d %s" % [i+1, ids]): return false
+		if not check(ids.size() == [6, 6, 2, 4][i] and ("%d/4" % (i+1)) in label and shop.previous_page.disabled == (i == 0) and shop.next_page.disabled == (i == 3), "page %d %s" % [i+1, ids]): return false
 		seen.append_array(ids)
 		if i == 3:
 			if not check(PREMIUM.all(func(id): return id in ids), "premium page"): return false
@@ -202,11 +202,11 @@ func purchase(key: String) -> bool:
 	var gun := get_node(kit.targets()[0].path) as Weapon
 	if not check(gun and gun.id == "fk_" + key and gun.get_meta("fk_model", "") == key and gun.has_node("FieldKitModel/Body") and gun.get("automatic") == spec.auto, "purchased model and trigger"): return false
 	var mag: Item = gun.find_attachment("magazine")
-	if not check(mag and mag.id == spec.mag and mag.anchor_master == gun and mag.bullets_left == mag.max_bullets - 1 and gun.bullets_left == 1, "loaded magazine and chamber"): return false
+	if not check(mag and mag.id == "magazine_fk_" + key and mag.id == spec.mag and mag.max_bullets == spec.rounds and mag.anchor_master == gun and mag.bullets_left == mag.max_bullets - 1 and gun.bullets_left == 1, "matching full magazine including chamber"): return false
 	var inventory = Globals.get_human_by_id(uid).inventory
 	var spare := 0
 	for item in inventory.get_all_items():
-		if item != mag and item.id == spec.mag and item.bullets_left == item.max_bullets: spare += 1
+		if item != mag and item.id == spec.mag and item.bullets_left == spec.rounds and item.max_bullets == spec.rounds: spare += 1
 	if not check(spare == 1 and inventory.find_inventory_item(gun).item_icon_sprite.texture == kit.icon(key), "one full spare and inventory icon"): return false
 	shop.inspect(other)
 	if not check(shop.order_button.disabled and shop._notice.text == "One firearm per round" and kit.balance() >= kit.listings[other].price, "second affordable gun blocked"): return false

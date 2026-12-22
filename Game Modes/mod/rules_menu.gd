@@ -238,7 +238,15 @@ func _players() -> void:
 		["protection","Spawn shield",range(-1,11)," s",{-1:"Default",0:"Off"},"Starts on spawn, including during setup. Does not restart at round start."]
 	]
 	if draft.has("setup"):
-		rows.push_front(["setup","Setup time",[0]+range(5,121,5)," s",{0:"Default"},"Length of the pre-round phase. Gun Game uses it as a countdown."])
+		if caption in Rules.BUY_MODES:
+			var durations := [0]+range(5,61,5)+[75,90,105,120,150,180,210,240,270,300]
+			# Presets from 1.10 could also use 65, 70, 80 and similar values.
+			if draft.setup not in durations:
+				durations.append(draft.setup)
+				durations.sort()
+			rows.push_front(["setup","Buy time",durations," s",{0:"Map"},"Time to pick a kit and shop for attachments. Default 60 seconds. Choose up to 5 minutes."])
+		else:
+			rows.push_front(["setup","Setup time",[0]+range(5,121,5)," s",{0:"Default"},"Length of the pre-round phase. Gun Game uses it as a countdown."])
 	if draft.has("night"):
 		rows.append(["night","Lighting",[false,true],"",{false:"Map",true:"Night"},"Dim daylight for both teams. Buy goggles or a light in Armory > Night."])
 	if caption == "GUN GAME":

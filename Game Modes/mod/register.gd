@@ -4,12 +4,14 @@ extends Node
 # the game protocol. Only move the presentation rows once the menu exists.
 const TeamSpawns := preload("team_spawns.gd")
 const ORDER := ["DEFUSAL", "GUN GAME", "CASH RUN", "BANK RAID"]
-const VERSION := "1.0.6-cr7maps1100"
+const VERSION := "1.0.6-cr7maps1110"
 
 const Rules = preload("match_rules.gd")
 const RuleSpawner = preload("rule_spawner.gd")
 var saved := {}
 const RulesMenu = preload("rules_menu.gd")
+const FreeplayItems = preload("freeplay.gd")
+var freeplay := FreeplayItems.new()
 var editor
 
 func set_rules(caption: String, values: Dictionary) -> void:
@@ -49,6 +51,8 @@ func _release_action(child: Node) -> void:
 # Keep the original buttons, icons, filters, colours and input handlers.
 class ItemPreview extends SpawnableListing:
 	func setup(id: String) -> String:
+		if id.begins_with("fk_") or id.begins_with("magazine_fk_"):
+			return get_node("/root/GameModes/FreeplayItems").setup_item(self, id)
 		var preview: Node3D = Globals.object_list[id].instantiate()
 		var ammunition := ""
 		if not is_instance_valid(preview):
@@ -87,6 +91,9 @@ func _watch_mode(node: Node) -> void:
 	# menu's list so the hook also goes away when the match ends.
 	for box in node.find_children("spawnable_item_box", "HFlowContainer", true, false):
 		box.child_entered_tree.connect(_prepare_listing)
+		if node is GamemodeFreeplay:
+			box.set_meta("fk_freeplay", true)
+			node.ready.connect(freeplay.add_actions.bind(node, box), CONNECT_ONE_SHOT)
 	if node.gamemode_reference in Globals.gamemode_references:
 		Rules.resolve(node)
 
@@ -98,6 +105,8 @@ func _ready() -> void:
 	# The engine reads this before autoloads start. Only report the effective
 	# value here. The launcher owns the startup configuration.
 	print("[Game Modes] Windows mouse fix active: ", ProjectSettings.get_setting("input_devices/compatibility/windows/disable_raw_event_bulk_processing", false))
+	freeplay.name = "FreeplayItems"
+	add_child(freeplay)
 	var folder := (get_script() as Script).resource_path.get_base_dir()
 	TeamSpawns.register(folder)
 	var bomb := GamemodeReference.new()

@@ -1,7 +1,7 @@
 extends Control
 # Child of the game's buy_menu. Its toggle, timer and player input remain authoritative.
 const PAGES := ["Kits", "Weapons", "Sights", "Handling", "Barrel", "Night"]
-const PREMIUM := ["regent", "vector", "falcon"]
+const PREMIUM := ["regent", "vector", "falcon", "claw"]
 const ROWS_PER_PAGE := 6
 const SHEET := Vector2(1160, 626)
 const PAPER := Color("eee8d7")

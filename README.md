@@ -1,18 +1,24 @@
-# Standard Procedures ModPack 1.10.0
+# Standard Procedures ModPack 1.11.0
+
+**Weapons update** • Each Field Kit firearm now has its own shot sound and matching ammunition. The Regent .50 kicks hard enough to leave your hand on the fourth rapid shot. Space shots at least 0.4 seconds apart to hold on.
+
+- Press **B → Armory → Weapons → page 4** to buy the **Shadowclaw** repeating crossbow for **250 P**. It comes with two six-bolt cassettes and is exclusive to the shop.
+- Shopping now lasts **60 seconds** by default. Hosts can choose **F6 → Player Rules → Buy time → Apply** before starting a match. Select up to **300 seconds**, or **Map** for the original duration.
+- In **Freeplay**, hold the **backtick** key (usually below Esc) for the item menu. Search for a gun or caliber. Click a gun for a loaded weapon or right-click for its ammo. Search **attachment** and click a part to fit it to a held gun. Kits and night gear are available here too.
 
 **Night gear** is available to both teams. Press **B → Armory → Night** during setup. **N** lowers or raises night vision goggles. **L** cycles the flashlight on a held weapon.
 
 **Gun Game** gives you one bandage per life and another for each credited kill. Swap hands with **X** and your weapon stays on the chosen side through reloads, unlimited resupplies and weapon upgrades.
 
-This release includes the 1.9.1 fix for a crash when quitting after a match. It also updates the lobby version to `1.0.6-cr7maps1100`.
+This release includes the 1.9.1 fix for a crash when quitting after a match. It also updates the lobby version to `1.0.6-cr7maps1110`.
 
 **New in 1.9.0** — Select a mode in the lobby and press **F6** to [edit match rules](#match-rules-host). Build your own Gun Game order, choose from nine presets or play up to 100 stages.
 
-**Field Kit** brings 15 firearms, a knife, a baton, 12 modeled attachments and 10 starting kits to the pre-round shop. Press **B** during setup, then choose **Kits** or **Armory**.
+**Field Kit** brings 15 firearms, a crossbow, a knife, a baton, 12 modeled attachments and 10 starting kits to the pre-round shop. Press **B** during setup, then choose **Kits** or **Armory**.
 
 The same launcher includes Double Stitch’s 127 extra wearable choices, Defusal, Gun Game, Cash Run, Bank Raid, all seven community maps and the Windows mouse fix.
 
-Invited friends can use the [Windows installer](https://github.com/ashtonkstehenson-ui/Standard-Procedures-ModPack/releases/download/v1.10.0/Cash-Run-Map-Pack-1.10.0-Setup.exe) or the [portable ZIP](https://github.com/ashtonkstehenson-ui/Standard-Procedures-ModPack/releases/download/v1.10.0/Cash-Run-Map-Pack-1.10.0.zip). Sign in to GitHub and check the file against [SHA256SUMS.txt](https://github.com/ashtonkstehenson-ui/Standard-Procedures-ModPack/releases/download/v1.10.0/SHA256SUMS.txt). Everyone in the lobby needs the same version.
+Invited friends can use the [Windows installer](https://github.com/ashtonkstehenson-ui/Standard-Procedures-ModPack/releases/download/v1.11.0/Cash-Run-Map-Pack-1.11.0-Setup.exe) or the [portable ZIP](https://github.com/ashtonkstehenson-ui/Standard-Procedures-ModPack/releases/download/v1.11.0/Cash-Run-Map-Pack-1.11.0.zip). Sign in to GitHub and check the file against [SHA256SUMS.txt](https://github.com/ashtonkstehenson-ui/Standard-Procedures-ModPack/releases/download/v1.11.0/SHA256SUMS.txt). Everyone in the lobby needs the same version.
 
 ![Mountainside in Standard Procedures](Intruder%20Maps/Maps/mountainside/thumbnail.png)
 
@@ -20,8 +26,8 @@ Invited friends can use the [Windows installer](https://github.com/ashtonkstehen
 
 Use **Standard Procedures 1.0.6**, Steam build **27543873**. Sign in to Steam and close the game. You only need one package. No separate loader, Python, Workshop subscription or Intruder installation is required. Check the unsigned installer or ZIP against the supplied SHA256SUMS.txt before opening it.
 
-* **Installer** — Run `Cash-Run-Map-Pack-1.10.0-Setup.exe`. If needed, browse to the folder containing `Standard_Procedures.exe`. Choose **Install**, then **Play**. The optional **Cash Run Map Pack 1.10.0** desktop shortcut opens the pack.
-* **Portable** — Extract the whole `Cash-Run-Map-Pack-1.10.0.zip` to a fresh writable folder outside Steam. Open **Play Cash Run.cmd** beside **Play.exe** in the root folder. The same command works in a complete source checkout after a matching build.
+* **Installer** — Run `Cash-Run-Map-Pack-1.11.0-Setup.exe`. If needed, browse to the folder containing `Standard_Procedures.exe`. Choose **Install**, then **Play**. The optional **Cash Run Map Pack 1.11.0** desktop shortcut opens the pack.
+* **Portable** — Extract the whole `Cash-Run-Map-Pack-1.11.0.zip` to a fresh writable folder outside Steam. Open **Play Cash Run.cmd** beside **Play.exe** in the root folder. The same command works in a complete source checkout after a matching build.
 
 Look for **CASH RUN / 4 MODES / 7 MAPS / DOUBLE STITCH / FIELD KIT** above **HOST**. The launcher creates an isolated copy of the game. First preparation briefly runs that copy without a window to enable the wardrobe. Version 1.10 shares the 1.7 outfit and settings profile. Starting the original game from Steam still opens vanilla. Keep previous releases separate. See the [installation checklist](AI-INSTALL.md).
 
@@ -29,7 +35,7 @@ Look for **CASH RUN / 4 MODES / 7 MAPS / DOUBLE STITCH / FIELD KIT** above **HOS
 
 Setup shows the resolved paths before installation. Select **Details & removal** to view or copy them. Later, open **File locations.cmd** from the pack folder, even with Steam closed.
 
-* The default install is `%LOCALAPPDATA%\Standard Procedures Mods\Cash Run Map Pack\1.10.0`. A portable copy lives where you extract it. Allow about 1.04 GiB for the pack, including 408 MiB in its private `Game` folder. Allow extra space for temporary files and the roughly 530 MiB download.
+* The default install is `%LOCALAPPDATA%\Standard Procedures Mods\Cash Run Map Pack\1.11.0`. A portable copy lives where you extract it. Allow about 1.04 GiB for the pack, including 408 MiB in its private `Game` folder. Allow extra space for temporary files and the roughly 530 MiB download.
 * The game keeps outfit choices, settings, logs and cached shaders in `%APPDATA%\Godot\app_userdata\Standard Procedures - Cash Run Map Pack 1.7`. The first-run helper may also leave settings in `%APPDATA%\Godot\app_userdata\SP Double Stitch Builder`.
 * The installer can create a versioned desktop shortcut. You can remove the download after installation. The pack stays on disk when closed and needs no background service. Keep the settings folders to preserve your outfits and preferences.
 
@@ -56,13 +62,13 @@ Spend **125 P** on goggles for the round. Press **N** with the shop closed to se
 
 ### Premium weapons and spray patterns
 
-Open **B → Armory → Weapons → page 4**. The **Regent .50** heavy pistol costs **175 P**, the **Vortex 9** SMG costs **215 P** and the **Falcon DMR** costs **250 P**. All three come loaded with spare ammunition. Each purchase uses the usual one-firearm allowance. You can still take a free starter kit.
+Open **B → Armory → Weapons → page 4**. The **Regent .50** heavy pistol costs **175 P**, the **Vortex 9** SMG costs **215 P** and the **Falcon DMR** costs **250 P**. The **Shadowclaw** costs **250 P**. All four come loaded with spare ammunition. Each purchase uses the usual one-firearm allowance. You can still take a free starter kit.
 
-![Regent .50 in the pre-round shop](images/Field-Kit-Premium.png)
+![Shadowclaw in the pre-round shop](images/Field-Kit-Premium.png)
 
 Each Field Kit gun has its own shot path and recovery time. Short pauses let the next shot settle partway. After a full reset, the pattern starts again. The reticle follows the center of the next shot. The usual spread, stance, attachments and the movement of your hands still matter. [Compare all 15 patterns](images/Field-Kit-Patterns.svg).
 
-Try Trooper and add the compact suppressor for a combined 250 P. Scroll up to aim and keep the support hand free for the vertical grip. See the [Field Kit guide](Field%20Kit/README.md) for the full list and weapon controls. Everyone in the lobby needs version 1.10.0, shown in-game as `1.0.6-cr7maps1100`.
+Try Trooper and add the compact suppressor for a combined 250 P. Scroll up to aim and keep the support hand free for the vertical grip. See the [Field Kit guide](Field%20Kit/README.md) for the full list and weapon controls. Everyone in the lobby needs version 1.11.0, shown in-game as `1.0.6-cr7maps1110`.
 
 ## Choose a look
 
@@ -89,7 +95,7 @@ The setting applies only to the modded copy. The intermittent turning issue stil
 
 ## Start a match
 
-Choose **Host → Offline** for solo practice. For a private match, everyone must launch 1.10.0 before joining through Steam. The host picks the mode and map, then holds **Start**. Choose a team and hold **Start Round**. The lobby stays friends-only and modded. Separate-account multiplayer has yet to be tested.
+Choose **Host → Offline** for solo practice. For a private match, everyone must launch 1.11.0 before joining through Steam. The host picks the mode and map, then holds **Start**. Choose a team and hold **Start Round**. The lobby stays friends-only and modded. Separate-account multiplayer has yet to be tested.
 
 ### Match Rules (host)
 
@@ -105,7 +111,7 @@ In the lobby, select a mode and click **Match Rules** beside Lobby Settings or p
 4. Set separate respawn and replacement delays from 1 to 10 seconds. Keep progress on death or lose one stage and its partial progress. Only kills credited to the issued weapon for the current stage count. The timer breaks equal stages by partial kills.
 5. For a long match, open **Player Rules → Match clock**. Keep the lobby time or choose 5–90 minutes. Click **Apply** and start normally.
 
-**Player Rules** apply to both sides in every mode. Change wound damage and jump strength from 50% to 200%. Spawn protection can use the game's default, be turned off or last 1–10 seconds from spawn, including time spent in setup. Setup runs for the mode default or 5–120 seconds. Freeplay has no setup. Hostage, VIP, Team Deathmatch, Arena, Undercover and Freeplay open straight to these controls.
+**Player Rules** apply to both sides in every mode. Change wound damage and jump strength from 50% to 200%. Spawn protection can use the game's default, be turned off or last 1–10 seconds from spawn, including time spent in setup. Shop modes let the host set a buy time of 5–300 seconds, with a default of 60 seconds. Choose Map to keep the original duration. Other timed setups allow 5–120 seconds or the mode default. Freeplay has no setup. Hostage, VIP, Team Deathmatch, Arena, Undercover and Freeplay open straight to these controls.
 
 | Objective | Host controls |
 | --- | --- |
@@ -195,7 +201,7 @@ See the [Intruder map controls and limits](Intruder%20Maps/README.md), [Sperm Ba
 
 ## Troubleshooting and removal
 
-- **Missing the banner?** Close the game and open **Play Cash Run.cmd** from this pack. The installer places it in `%LOCALAPPDATA%\Standard Procedures Mods\Cash Run Map Pack\1.10.0`. Earlier shortcuts can still open older versions. To confirm this build, open `Game\override.cfg` in the prepared pack. The first line should read `; Cash Run Map Pack 1.10.0`.
+- **Missing the banner?** Close the game and open **Play Cash Run.cmd** from this pack. The installer places it in `%LOCALAPPDATA%\Standard Procedures Mods\Cash Run Map Pack\1.11.0`. Earlier shortcuts can still open older versions. To confirm this build, open `Game\override.cfg` in the prepared pack. The first line should read `; Cash Run Map Pack 1.11.0`.
 - **Checking without starting a match?** Open Command Prompt in the launcher folder and run `".\Play Cash Run.cmd" --prepare-only`. A successful check returns exit code 0 and prepares the separate game copy without starting a playable session.
 - **Game folder missing?** Use the command below with your actual Steam game path. The launcher reads the original files and prepares an isolated copy in `Game` beside the command file. Your Steam game files stay unchanged.
 
@@ -203,7 +209,7 @@ See the [Intruder map controls and limits](Intruder%20Maps/README.md), [Sperm Ba
 ".\Play Cash Run.cmd" --game-dir "D:\SteamLibrary\steamapps\common\Standard Procedures"
 ```
 
-To uninstall, close the game and remove only the installed `1.10.0` folder or the extracted portable folder, plus the shortcut if present. The `Game` copy is inside that folder. Keep settings and logs in `%APPDATA%\Godot\app_userdata\Standard Procedures - Cash Run Map Pack 1.7`.
+To uninstall, close the game and remove only the installed `1.11.0` folder or the extracted portable folder, plus the shortcut if present. The `Game` copy is inside that folder. Keep settings and logs in `%APPDATA%\Godot\app_userdata\Standard Procedures - Cash Run Map Pack 1.7`.
 
 ## Compatibility and credits
 

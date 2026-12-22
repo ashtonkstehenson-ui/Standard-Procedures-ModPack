@@ -3,6 +3,8 @@ extends RefCounted
 ## movement, chamber state, recoil impulse and network shot path stay active.
 ## Hold at cadence, blend toward center during pauses, then start fresh.
 const PATTERNS = {
+	"claw": {"feel":"Soft string kick.", "hold":0.48, "reset":0.68, "loop":1, "path":[
+		Vector2.ZERO, Vector2(0.05,0.17), Vector2(-0.04,0.23), Vector2(0.08,0.28) ]},
 	"rook": {"feel":"Quick upward steps, slight right.", "hold":0.2, "reset":0.46, "loop":4, "path":[
 		Vector2(0,0),Vector2(0.11,0.32),Vector2(0.18,0.57),Vector2(0.12,0.74),
 		Vector2(0.29,0.87),Vector2(0.43,0.91),Vector2(0.22,0.97),Vector2(0.08,0.88) ]},
@@ -52,9 +54,9 @@ const PATTERNS = {
 	"argus": {"feel":"Sharp upward steps to the right.", "hold":0.26, "reset":0.69, "loop":3, "path":[
 		Vector2(0,0),Vector2(0.16,0.65),Vector2(0.29,1.08),Vector2(0.31,1.42),
 		Vector2(0.49,1.59),Vector2(0.39,1.66),Vector2(0.2,1.49) ]},
-	"regent": {"feel":"Heavy upward kick, drifts left.", "hold":0.31, "reset":0.91, "loop":4, "path":[
-		Vector2(0,0),Vector2(-0.31,1.06),Vector2(-0.62,1.84),Vector2(-0.84,2.17),
-		Vector2(-0.65,2.53),Vector2(-0.24,2.68),Vector2(-0.09,2.57),Vector2(-0.46,2.37) ]},
+	"regent": {"feel":"Huge upward kick.", "hold":0.31, "reset":0.91, "loop":4, "path":[
+		Vector2(0,0),Vector2(-0.67,3.10),Vector2(-1.31,5.80),Vector2(-1.90,8.45),
+		Vector2(-1.25,7.10),Vector2(-0.95,6.80),Vector2(-0.42,6.35),Vector2(-0.96,6.23) ]},
 	"vector": {"feel":"Fast, flat opening, rightward arc.", "hold":0.105, "reset":0.37, "loop":7, "path":[
 		Vector2(0,0),Vector2(0.11,0.06),Vector2(0.24,0.12),Vector2(0.43,0.19),
 		Vector2(0.65,0.28),Vector2(0.83,0.41),Vector2(1.02,0.57),Vector2(1.14,0.76),
@@ -75,6 +77,8 @@ var last_frame := -1
 var last_flash := 0
 var previous_owner := 0
 var last_offset := Vector2.ZERO
+const FAST_GAP := 0.40
+var fast_shots := 0
 
 func setup(w: Weapon, key: String, recoil: float) -> void:
 	weapon = w
@@ -87,6 +91,7 @@ func setup(w: Weapon, key: String, recoil: float) -> void:
 	# settled grip in update_aim, and detect owner changes at the trigger.
 
 func reset() -> void:
+	fast_shots = 0
 	next_index = 0
 	last_frame = -1
 	last_offset = Vector2.ZERO
@@ -124,11 +129,22 @@ func _before_projectiles() -> void:
 	if previous_owner != owner_id or (last_frame >= 0 and _age() >= profile.reset):
 		reset()
 	previous_owner = owner_id
+	if weapon.id == "fk_regent":
+		fast_shots = fast_shots + 1 if last_frame >= 0 and _age() < FAST_GAP else 1
+		# Fire the fourth round before releasing the pin on its original hand.
+		if fast_shots >= 4: _lose_grip.call_deferred(owner_id)
 	last_offset = _offset()
 	weapon.original_shooter_rotation = (_tilt(last_offset) * Basis.from_euler(rest)).get_euler()
 	last_frame = Engine.get_physics_frames()
 	next_index += 1
 	if next_index >= profile.path.size(): next_index = profile.loop
+
+func _lose_grip(owner_id: int) -> void:
+	if not is_instance_valid(weapon) or not weapon.is_attached or not Network.is_authority(weapon):return
+	if not weapon.anchor_master is Arm or weapon.anchor_master.get_instance_id() != owner_id:return
+	var kick := (Vector3.UP * 0.85 - weapon.global_basis.y * 0.45).normalized()
+	Network.send(0, weapon, "RPC_detach", [1.8, kick])
+	reset()
 
 func update_aim() -> void:
 	if last_frame < 0: return

@@ -1,10 +1,10 @@
-# Field Kit • Standard Procedures ModPack 1.10.0
+# Field Kit • Standard Procedures ModPack 1.11.0
 
 **Press B during round setup.** Choose **Kits** for a complete loadout or **Armory** in the upper right for individual weapons, parts and extra kits. If you rebound Buy Menu, use that key instead.
 
 Start the combined pack with **Play Cash Run.cmd** in the root folder. See the [installation guide](../AI-INSTALL.md). Every participant needs the same combined version. Select **Host → Offline → Cash Run** to practice. Join a team and start the round. Try Trooper for 200 P, then buy a compact suppressor for its Kestrel from **Armory → Barrel** for 50 P.
 
-The regular buy phase supports Field Kit in Cash Run, Defusal and Bank Raid. Gun Game assigns all 15 Field Kit firearms and the 10 original guns across 25 stages. Everyone starts with a PM and finishes with a PB. The shop stays closed in that mode. Briefing-only rounds and the Melee Kits or Free Market Kits settings retain their original rules.
+Shop rounds give you 60 seconds by default. The host can open **F6 → Player Rules → Buy time** and choose up to 300 seconds before clicking **Apply**. **Map** restores the regular duration. This setting is available in Cash Run, Defusal, Bank Raid, Hostage, Team Deathmatch, Arena and Skirmish. Gun Game assigns all 15 Field Kit firearms and the 10 original guns across 25 stages. Everyone starts with a PM and finishes with a PB. The shop stays closed in that mode. Briefing-only rounds and the Melee Kits or Free Market Kits settings retain their original rules.
 
 ## Buy menu
 
@@ -46,13 +46,24 @@ The first four appear under **Kits**. Choose **More Kits** to browse the other s
 
 ## Premium weapons
 
-Choose **B → Armory → Weapons → page 4** during setup. Choose one firearm per round. If you start with 250 P, you can afford any one of these three guns.
+Choose **B → Armory → Weapons → page 4** during setup. Choose one firearm per round. If you start with 250 P, you can afford any one of these four weapons.
 
 | Gun | Price | Handling | Uses |
 | --- | ---: | --- | --- |
-| Regent .50 | 175 P | Heavy pistol with a strong rise to the left. Resets in 0.91 s. | PM magazines |
-| Vortex 9 | 215 P | Very fast SMG with a low opening burst and a rightward sweep. Resets in 0.37 s. | MP5 magazines |
-| Falcon DMR | 250 P | Accurate semi-auto rifle with a short left climb. Resets in 0.57 s. | SVD magazines |
+| Regent .50 | 175 P | The loudest shot and the strongest kick. A fourth rapid shot knocks it loose. | 7 rounds, .50 AE |
+| Vortex 9 | 215 P | Very fast SMG with a low opening burst and a rightward sweep. Resets in 0.37 s. | 32 rounds, 9 mm |
+| Falcon DMR | 250 P | Accurate semi-auto rifle with a short left climb. Resets in 0.57 s. | 20 rounds, 7.62×51 |
+| Shadowclaw | 250 P | Quiet repeating crossbow with visible bolt travel and drop. | 6 bolts per cassette |
+
+Space Regent shots **at least 0.4 seconds apart** to keep your grip. Wait **0.91 seconds** for full recovery. You can pick the pistol up after dropping it. Gun Game replaces a dropped weapon after the host's resupply delay.
+
+The original Shadowclaw design accepts the reflex dot, grip tape and either a laser or a flashlight. It is available only as a purchase. It stays out of Gun Game, kits and Freeplay.
+
+## Ammunition and Freeplay
+
+Match the **weapon name** on the spare to the gun, even if two guns use the same caliber. Every Field Kit gun has its own shot sound, ammo icon and feed. The Pike and shotguns use refill packs. The Warden and Atlas use dedicated drums. Other guns take model-specific magazines.
+
+In Freeplay, hold **backtick** (usually below Esc) to open the admin menu. Search by weapon, caliber or equipment name. Click a gun to spawn it loaded. Right-click for the matching spare or click an ammo entry. Select a kit for the complete loadout. Hold a gun and pick a compatible attachment to fit it. Hold **Shift** to prioritize your other hand.
 
 ## Spray and recovery
 

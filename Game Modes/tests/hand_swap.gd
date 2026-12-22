@@ -75,7 +75,9 @@ func _exhaust(arm: Arm, stage: int) -> bool:
 		gun.do_primary_action.emit(arm,_other_arm(gun))
 		gun.muzzle_point.transform = saved
 		if before!=gun.bullets_left+1:return check(false,label+" trigger failed at shot "+str(index+1))
-		await frames(2)
+		# Keep this depletion test below the Regent's forced-drop cadence.
+		# regent.gd separately exercises that drop and the resupply it triggers.
+		await frames(29 if gun.id=="fk_regent" else 2)
 	if not check(gun.bullets_left==0 and mag.bullets_left==0,label+" exhausted "+str(rounds)+" rounds"):return false
 	await frames(112)
 	if not check(mode.issued.has(uid) and _at(stage,0), label+" resupply preserved score"):return false

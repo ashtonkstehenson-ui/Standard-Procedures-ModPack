@@ -76,10 +76,12 @@ func _exercise(caption: String, default_setup: int, requested: Dictionary, next:
 	var active: Dictionary = manager.match_rules(mode).duplicate(true)
 	record("RULES " + str(active) + " STORED " + str(saved))
 	var expected := {"damage":100, "jump":100, "protection":-1}
-	if caption != "FREEPLAY": expected.setup = 0
+	if caption != "FREEPLAY":
+		expected.setup = 60 if caption in ["HOSTAGE", "TEAM DEATHMATCH", "ARENA"] else 0
 	expected.merge(requested, true)
 	if not check(active == expected and saved == expected, "active and stored rules equal expected " + str(expected)): return
-	var setup: int = requested.get("setup", default_setup)
+	var setup: int = expected.get("setup", 0)
+	if setup == 0: setup = default_setup
 	if not check(mode.setup_length == setup, "effective setup length %d" % setup): return
 	# Change the host's selection BEFORE spawning. The current player must
 	# use the rule snapshot even when the next match has different settings.

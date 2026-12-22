@@ -995,9 +995,8 @@ class Modeler:
 		_tube(DUNE,1081,1087,74.05,15.6)
 		_brake(1164.68,74.05,18,5)
 
-	# In a live build the stock magazine scene supplies both the drum and
-	# animated belt. This short static belt is only baked into shop previews.
-	func _drum(coat: Color) -> void:
+	# The weapon already animates its own belt during play.
+	func _drum(coat: Color, show_belt := true) -> void:
 		_tube(coat,171,287,-90,96)
 		_tube(RUBBER,167,178,-90,99)
 		_tube(RUBBER,282,293,-90,99)
@@ -1008,6 +1007,7 @@ class Modeler:
 		_box(GRIP,18,181,278,-87,-12,-93,4)
 		for i in 5:
 			_tube(STEEL,184+i*20,190+i*20,-90,97)
+		if not show_belt:return
 		for i in 14:
 			var t := float(i)/13.0
 			var angle := minf(t*1.8,1.0)*PI*0.5
@@ -1017,10 +1017,10 @@ class Modeler:
 			_round(COPPER,Vector3(x,232,z),Vector3(x,251,z),4.4,8,1.3)
 			_round(GRIP,Vector3(x,198,z),Vector3(x,213,z),6.5,8)
 
-	func magazine(key: String) -> void:
+	func magazine(key: String, show_belt := true) -> void:
 		match key:
 			"warden","atlas":
-				_drum(PINE if key=="warden" else TAUPE)
+				_drum(PINE if key=="warden" else TAUPE,show_belt)
 			"jackal":
 				_shape(STEEL,35,[118,26, 121,-33, 138,-97, 180,-161, 214,-192, 271,-136, 225,-92, 201,-33, 198,26],4)
 				_shape(RUBBER,38,[205,-189, 214,-199, 277,-138, 268,-129],2)
@@ -1029,6 +1029,7 @@ class Modeler:
 						var f := 130+i*21
 						_shape(GRIP,1.9,[f,0, f+3,-34, f+19,-93, f+60,-150+i*12, f+83,-174+i*14, f+91,-167+i*14, f+69,-144+i*12, f+29,-88, f+13,-30, f+11,0],0,17.5*s)
 			"swift","vector":
+				_box(Color("4ea9b8") if key=="swift" else Color("e69240"),34,123,180,-77,-67,0,1)
 				_shape(GRIP,29,[112,24, 115,-66, 133,-120, 161,-172, 211,-146, 177,-80, 168,-36, 167,25],3)
 				_shape(RUBBER,33,[155,-167, 161,-179, 216,-150, 208,-138],2)
 				for s: float in SIDES:
@@ -1050,6 +1051,7 @@ class Modeler:
 					for i in 5:
 						_disc(VOID, 14*s,15*s, 117,-130+i*22, 2.4, 8)
 			"argus","falcon":
+				_box(Color("ab594c") if key=="argus" else Color("c2ae6e"),40,159,271,-61,-51,0,1)
 				_shape(GRIP, 36, [155,38, 161,-88, 271,-77, 269,38], 3)
 				_shape(RUBBER, 40, [156,-94, 275,-82, 275,-71, 156,-83], 2)
 				for s: float in SIDES:

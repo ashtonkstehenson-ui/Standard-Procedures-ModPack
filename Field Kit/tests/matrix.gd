@@ -15,25 +15,29 @@ const NATIVE := [
 const MODELS := {
 	"kestrel":"aks", "lynx":"kedr", "argus":"svds", "swift":"mp", "jackal":"akms",
 	"warden":"bubenka", "atlas":"bubenka", "pike":"hunter", "rook":"pm", "hush":"aps",
-	"bison":"izh", "sable":"toz", "regent":"pm", "vector":"mp", "falcon":"svds"
+	"bison":"izh", "sable":"toz", "regent":"pm", "vector":"mp", "falcon":"svds", "claw":"mp"
+}
+const REFILLS := {
+	"kestrel":30, "lynx":30, "argus":10, "swift":30, "jackal":30,
+	"warden":100, "atlas":100, "pike":5, "rook":15, "hush":20,
+	"bison":6, "sable":6, "regent":7, "vector":32, "falcon":20, "claw":6
 }
 const MELEE := {"talon":"knife_A", "cobalt":"baton"}
 const SMALL := ["rook","hush","bison","sable"]
 const INTERNAL := ["bison","sable","pike"]
 const COVERS := ["warden","atlas"]
 const ALIAS := ["swift","jackal","warden","atlas","pike","rook","hush","bison","sable","vector","falcon"]
-const PREMIUM := {"regent":"Regent .50","vector":"Vortex 9","falcon":"Falcon DMR"}
+const PREMIUM := {"regent":"Regent .50","vector":"Vortex 9","falcon":"Falcon DMR","claw":"Shadowclaw"}
 const PRICES := {
 	"kestrel":165, "lynx":135, "argus":195, "rook":55, "hush":85, "swift":155,
 	"jackal":185, "warden":220, "atlas":245, "pike":235, "bison":125, "sable":95,
-	"talon":25, "cobalt":30, "regent":175, "vector":215, "falcon":250,
+	"talon":25, "cobalt":30, "regent":175, "vector":215, "falcon":250, "claw":250,
 	"dot":35, "prism":55, "laser":30, "vertical":35, "angled":35, "wrap":15,
 	"pad":25, "cheek":30, "well":25, "brake":35, "can":50, "light":20, "nvg":125,
 	"kit_patrol":0, "kit_medic":0, "kit_trooper":200, "kit_ranger":225,
 	"kit_flanker":160, "kit_controller":175, "kit_defender":240, "kit_breacher":150,
 	"kit_scout":110, "kit_sniper":250
 }
-# Regent uses PM ammunition, with its own rail stations and barrel length.
 # Each entry is the local root position in mm and the visual mesh scale.
 const REGENT_MOUNTS := {
 	"dot":[Vector3(0,14,90),Vector3.ONE * 0.76],
@@ -41,6 +45,12 @@ const REGENT_MOUNTS := {
 	"light":[Vector3(-18,129,69.164),Vector3.ONE * 0.68],
 	"brake":[Vector3(0,194,69.164),Vector3.ONE * 0.75],
 	"wrap":[Vector3(0,-20,0),Vector3(0.95,1.06,0.90)]
+}
+const CLAW_MOUNTS := {
+	"dot":[Vector3(0,48,136),Vector3.ONE],
+	"laser":[Vector3(28,325,93),Vector3.ONE],
+	"light":[Vector3(-28,325,93),Vector3.ONE],
+	"wrap":[Vector3.ZERO,Vector3.ONE]
 }
 # Each card names a weapon and the actual fitted accessories in its preview.
 const KITS := {
@@ -93,6 +103,7 @@ func _expect(pass_test: bool, why: String) -> void:
 func _expected(id: String, gun: String) -> bool:
 	if gun in EXCLUDED or gun in MELEE:
 		return false
+	if gun=="claw":return id in CLAW_MOUNTS
 	var base: String = MODELS.get(gun,gun)
 	match id:
 		"dot": return base != "hunter"
@@ -150,8 +161,16 @@ func _model_parts(model: Node3D, key: String, label: String, preview: bool, insp
 		_expect(absf(body.end.z-tip)<0.002,label+" tip disagrees with native melee reach")
 		return body
 	var action := "Barrels" if key=="sable" else "ChargingHandle"
+	if key=="claw":action="Limbs"
 	var moving := _mesh(model,action,label,inspect)
 	_expect(moving.grow(0.002).intersects(body),label+" action disconnected from frame")
+	if key=="claw":
+		var bolt := _mesh(model,"Bolt",label,inspect)
+		_expect(bolt.intersects(body) and bolt.size.y>0.16,label+" bolt off rail")
+		for side in ["Left","Right"]:
+			var cam := _mesh(model,"Cam"+side,label,inspect)
+			var cord := _mesh(model,"Cord"+side,label,inspect)
+			_expect(cam.intersects(moving) and cord.intersects(cam) and cord.intersects(bolt),label+" crossbow cable disconnected "+side)
 	if key in COVERS:
 		var cover := _mesh(model,"FeedCover",label,inspect)
 		var pivot := model.get_node_or_null("FeedCover") as MeshInstance3D
@@ -234,6 +253,22 @@ func _previews(fk: Node) -> void:
 			body = _mesh(preview,"Body",label,true)
 		else:
 			body = _model_parts(preview,id,label,true,true)
+			if id in MODELS:
+				var ammo_id: String = "magazine_fk_"+id
+				var ammo := fk.call("preview",ammo_id,"") as MeshInstance3D
+				_expect(ammo!=null and ammo.mesh!=null and _rigid(ammo.transform) and _valid_box(ammo.get_aabb()),label+" invalid ammo model")
+				if ammo:
+					if id not in INTERNAL:
+						var donor := (Globals.object_list[MODELS[id]] as PackedScene).instantiate()
+						var socket := donor.get_node("magazine_point") as Marker3D
+						var mounted := socket.transform*ammo.transform
+						_expect(mounted.is_equal_approx(Transform3D.IDENTITY),label+" magazine offset in socket")
+						var expected := preview.get_node_or_null("Magazine") as MeshInstance3D
+						# Live drums use the animated belt from their native rig.
+						if id not in COVERS and expected:
+							_expect(expected.get_aabb().is_equal_approx(ammo.get_aabb()),label+" ammo differs from preview")
+						donor.free()
+					ammo.free()
 		preview_boxes[id] = body
 		report.store_line("PREVIEW %s bounds=%s" % [id,body])
 		preview.free()
@@ -345,12 +380,13 @@ func _cell(w: Weapon, gun: String, id: String) -> void:
 	if mesh:
 		if gun in NATIVE:
 			native_mounts[label] = [root.transform,mesh.transform]
-		elif gun=="regent":
-			_expect(REGENT_MOUNTS.has(id),label+" lacks a Regent mount fixture")
-			if REGENT_MOUNTS.has(id):
-				var station: Array = REGENT_MOUNTS[id]
-				_expect(root.position.distance_to(station[0]*0.001)<0.0001,label+" shifted Regent mount")
-				_expect(mesh.scale.is_equal_approx(station[1]),label+" incorrect Regent mesh scale")
+		elif gun in ["regent","claw"]:
+			var stations := REGENT_MOUNTS if gun=="regent" else CLAW_MOUNTS
+			_expect(stations.has(id),label+" lacks a mount fixture")
+			if stations.has(id):
+				var station: Array = stations[id]
+				_expect(root.position.distance_to(station[0]*0.001)<0.0001,label+" shifted mount")
+				_expect(mesh.scale.is_equal_approx(station[1]),label+" incorrect mesh scale")
 		elif gun in ALIAS:
 			var native_key: String = MODELS[gun]+"/"+id
 			_expect(native_mounts.has(native_key),label+" lacks corresponding base mount")
@@ -401,8 +437,13 @@ func _melee(key: String) -> void:
 func _check_rig(w: Weapon, key: String, model: Node3D) -> void:
 	var info: Dictionary = Catalog.WEAPONS[key]
 	_expect(Globals.object_list.get(info.mag) is PackedScene,key+" missing ammo scene "+str(info.mag))
+	_expect(info.mag=="magazine_fk_"+key and info.mag!=info.shell and info.rounds==REFILLS[key] and not info.caliber.is_empty(),key+" wrong ammo identity or capacity")
+	if key in PREMIUM:
+		_expect(w.valid_magazine_ids.size()==1 and info.mag in w.valid_magazine_ids,key+" fitted weapon accepts wrong ammo")
 	_expect(w.has_node("anim_slide_manager") and w.has_node("magazine_point"),key+" incomplete action rig")
 	match key:
+		"claw":
+			_expect(w.bullet_type==Bullet.TYPE.NAIL and w.bullet_casing_effect_override.is_empty() and Globals.get_bullet_casing(w.bullet_type).is_empty(),key+" wrong projectile or casing")
 		"warden","atlas":
 			_expect(w.has_node("cover_point") and w.has_node("weapon_bubenka/belt1") and w.has_node("weapon_bubenka/belt2"),key+" native belt/cover rig missing")
 		"pike":
@@ -415,15 +456,18 @@ func _check_rig(w: Weapon, key: String, model: Node3D) -> void:
 		"bison":
 			_expect(w.max_bullets==6 and w.has_node("rack_point"),"bison pump or capacity changed")
 		_:
-			_expect(info.mag in w.valid_magazine_ids,key+" wrong ammo family")
+			# Only premium rigs passed through _equip_model in this off-tree
+			# matrix. The other raw rigs still have their native magazine IDs.
+			if key not in PREMIUM:_expect(info.shell in w.valid_magazine_ids,key+" wrong native ammo scene")
 
 func _premium_model(fk: Node, w: Weapon, gun: String) -> Node3D:
 	# Off-tree instances have not run Weapon._ready(). Bind the real nodes
 	# consumed by the fitter, then let the mod itself adjust the muzzle.
 	w.muzzle_point = w.get_node_or_null("muzzle_point") as Marker3D
+	w.muzzle_light = w.get_node_or_null("muzzle_point/muzzle_light") as OmniLight3D
 	w.shooter = w.get_node_or_null("muzzle_point/shooter") as Marker3D
 	w.crosshair_raycast = w.get_node_or_null("muzzle_point/crosshair_raycast") as RayCast3D
-	if not w.muzzle_point or not w.shooter or not w.crosshair_raycast:
+	if not w.muzzle_point or not w.muzzle_light or not w.shooter or not w.crosshair_raycast:
 		_expect(false,gun+" incomplete muzzle/aim rig")
 		return null
 	w.original_shooter_rotation = w.shooter.rotation
@@ -432,6 +476,8 @@ func _premium_model(fk: Node, w: Weapon, gun: String) -> Node3D:
 	var expected := original
 	if gun=="regent":
 		expected.origin.y = 0.194
+	elif gun=="claw":
+		expected.origin = Vector3(0,0.438,0.093)
 	_expect(w.muzzle_point.transform.is_equal_approx(expected),gun+" incorrect fitted muzzle")
 	_expect(w.id=="fk_"+gun and w.get_meta("fk_model","")==gun and w.get_meta("fk_base","")==MODELS[gun],gun+" identity lost during fitting")
 	var info: Dictionary = Catalog.WEAPONS[gun]
@@ -519,7 +565,7 @@ func _coverage() -> void:
 	var previews := MODELS.size() + MELEE.size() + ACCESSORIES.size() + KITS.size() + 1 # NV goggles
 	# Each gun has a body and moving action, plus a detachable magazine
 	# where applicable. Kit previews reuse the already inspected surfaces.
-	var surfaces := MODELS.size()*3 - INTERNAL.size() + COVERS.size() + MELEE.size() + ACCESSORIES.size() + 2 # NV mount and optics
+	var surfaces := MODELS.size()*3 - INTERNAL.size() + COVERS.size() + MELEE.size() + ACCESSORIES.size() + 2 + 5 # NV mount and optics, bolt, two cams and two cords
 	_expect(Catalog.WEAPONS.size()==MODELS.size() and Catalog.MELEE.size()==MELEE.size(),"weapon catalog changed")
 	_expect(weapons==firearms.size() and cases==pairs and accepted==permitted and rejected==pairs-permitted and built==accepted,"firearm matrix incomplete")
 	_expect(marker_count==markers and alias_checks==aliases,"marker or base alias coverage incomplete")

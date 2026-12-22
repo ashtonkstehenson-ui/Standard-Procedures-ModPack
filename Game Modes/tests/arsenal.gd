@@ -74,16 +74,18 @@ func _loaded(gun: Weapon, gear: Array, uid: int) -> bool:
 	if not check(gun.get_meta("gg_owner", -1) == uid and Network.get_authority(gun) == uid and gun.is_attached and gun.anchor_master in [human.armR_manager, human.armL_manager], "held by assigned player"): return false
 	var key := gun.id.trim_prefix("fk_")
 	var donor := key
-	var ammo := "magazine_" + key
+	var ammo := "magazine_" + gun.id
+	var capacity := 0
 	if key in CUSTOM:
 		var kit = get_node("/root/FieldKit")
 		var spec: Dictionary = kit.Catalog.WEAPONS[key]
 		donor = spec.base
-		ammo = spec.mag
+		capacity = spec.rounds
+		if not check(spec.mag == ammo and gun.valid_magazine_ids.size() == 1 and ammo in gun.valid_magazine_ids, "exclusive Field Kit ammo " + ammo): return false
 		if not check(gun.get_meta("fk_model", "") == key and gun.get_meta("fk_base", "") == donor and gun.has_node("FieldKitModel/Body"), "Field Kit model and base"): return false
 		if key in PREMIUM:
 			var requirement: Dictionary = PREMIUM[key]
-			if not check(donor == requirement.base and ammo == "magazine_" + donor and gun.get("automatic") == requirement.auto, "premium donor, magazine and trigger " + key): return false
+			if not check(donor == requirement.base and gun.get("automatic") == requirement.auto, "premium donor and trigger " + key): return false
 	var reference: Weapon = Globals.object_list[donor].instantiate()
 	var matches := gun.bullet_type == reference.bullet_type and gun.bullets_per_shot == reference.bullets_per_shot and gun.max_bullets == reference.max_bullets
 	reference.free()
@@ -95,6 +97,7 @@ func _loaded(gun: Weapon, gear: Array, uid: int) -> bool:
 		return check(gear.size() == 1 and not mag and gun.get("is_chambered_shell_active") and gun.get("is_shell_in_chamber"), "internal feed ready")
 	if key in ["warden", "atlas"]:
 		if not check(gun.get("is_locked_in") and not gun.get("is_cover_raised"), "drum locked and cover closed"): return false
+	if capacity and not check(mag and mag.max_bullets == capacity, ammo + " capacity " + str(capacity)): return false
 	return check(gear.size() == 2 and mag and gear[1] == mag and mag.anchor_master == gun and mag.id == ammo and ammo in gun.valid_magazine_ids and mag.bullets_left == mag.max_bullets - 1, ammo + " fitted and chambered")
 
 func _other_arm(gun: Weapon) -> Arm:

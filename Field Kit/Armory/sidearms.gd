@@ -35,7 +35,7 @@ static func _assemble(key: String, item: Item) -> Node3D:
 				parts["Body"] = draw.finish()
 				draw.regent_slide()
 				parts["ChargingHandle"] = draw.finish()
-				draw.pistol_mag(false)
+				draw.pistol_mag(false,true)
 				parts["Magazine"] = draw.finish()
 			"bison":
 				draw.bison()
@@ -232,13 +232,13 @@ class Artisan extends "guns.gd".Modeler:
 		_tube(GRIP, y-2,y+0.5, lower+6,4.9)
 		_tube(EDGE, y,y+1.0, lower+6,2.6)
 
-	func pistol_mag(heavy: bool) -> void:
+	func pistol_mag(heavy: bool, magnum := false) -> void:
 		var z := -76.0 if heavy else -63.0
 		var h := 17.0 if heavy else 9.0
 		_shape(STEEL, 24, [-52,z-4, -9,z-4, 4,22, -32,22], 2)
 		_shape(GRIP, 34, [-60,z-h, -3,z-h, -4,z-1, -58,z+3], 1.6)
 		for s: float in SIDES:
-			_box(EDGE, 1.5, -46,-17, z-h+3,z-h+5, 17*s)
+			_box(Color("e2ae5a") if magnum else EDGE, 1.5, -53,-10, z-h+2,z-h+6, 17*s)
 
 	func regent() -> void:
 		# The fixed, eight-sided upper stays with the muzzle when the short

@@ -63,6 +63,10 @@ func _burst(key: String):
 	var step := 0
 	for index in initial:
 		if index > 0:
+			# Rest after each three-shot Regent burst so the measured run
+			# can finish the magazine. actions.gd exercises the forced drop.
+			if key=="regent" and index%3==0:
+				await frames(ceili(0.45*Engine.physics_ticks_per_second))
 			if key in ["pike","bison"]:
 				gun.do_secondary_action.emit(gun.anchor_master, _other_arm(gun))
 			for t in 150:

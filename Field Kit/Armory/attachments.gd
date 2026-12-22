@@ -314,6 +314,7 @@ class Parts:
 # [optic Y, top Z, grip Y, underside Z, rail half-width, rail Y, butt Y, centre Z]
 # Stock and custom guns can share an item ID, but retain their own furniture.
 const MOUNTS := {
+	"claw":    [48,136,271,65,28,325,-195,51],
 	"regent":  [ 14,90,99,28,18,129,0,0],
 	"kestrel": [ 90,118,345,31,31,463,-310, 21],
 	"lynx":    [ 30,104,178,26,31,178,-107, 38],

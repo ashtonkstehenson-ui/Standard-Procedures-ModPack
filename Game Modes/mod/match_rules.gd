@@ -7,11 +7,12 @@ const KEY := "mp_rules_190"
 const CLOCK := [0, 5, 10, 15, 20, 30, 45, 60, 90]
 const PERCENT := [50, 75, 100, 125, 150, 200]
 const CUSTOM := ["GUN GAME", "DEFUSAL", "CASH RUN", "BANK RAID"]
+const BUY_MODES := ["DEFUSAL", "CASH RUN", "BANK RAID", "HOSTAGE", "TEAM DEATHMATCH", "ARENA", "SKIRMISH"]
 
 static func defaults(caption: String) -> Dictionary:
 	var result := {"damage":100, "jump":100, "protection":-1}
 	if caption != "FREEPLAY":
-		result.setup = 0
+		result.setup = 60 if caption in BUY_MODES else 0
 	if caption in ["CASH RUN", "BANK RAID", "DEFUSAL"]:
 		result.night = false
 	match caption:
@@ -55,7 +56,7 @@ static func normalize(caption: String, values) -> Dictionary:
 		match key:
 			"damage", "jump":
 				if n in PERCENT: result[key] = n
-			"setup": result.setup = 0 if n <= 0 else clampi(n, 5, 120)
+			"setup": result.setup = 0 if n <= 0 else clampi(n, 5, 300 if caption in BUY_MODES else 120)
 			"protection": result.protection = clampi(n, -1, 10)
 			"minutes":
 				if n in CLOCK: result.minutes = n

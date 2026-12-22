@@ -25,15 +25,16 @@ func run_matches():
 			if child is SpawnableListing:
 				if not check(child.get_script()==get_node("/root/GameModes").ItemPreview and not child.keywords.is_empty() and child.pressed.has_connections(), "preview "+child.text):return
 				entries[child.keywords[0]]=child
-		if not check(entries.has_all(["pm","fk_regent","vog_grenade"]) and not entries.has("magazine_pm"),"stock and custom items, magazine exclusion"):return
+		if not check(entries.has_all(["pm","fk_regent","magazine_fk_regent","vog_grenade"]) and not entries.has("magazine_pm"),"stock and custom items, custom ammo only"):return
+		if not check(not entries.has("fk_claw") and not entries.has("magazine_fk_claw"), "purchase-only gear excluded"):return
 		if not check(entries.pm.icon_texturerect.texture != null and "weapon" in entries.pm.keywords and entries.pm.gui_input.has_connections(),"weapon search, icon and ammo shortcut"):return
 		# Exercise kept, hidden and non-weapon rows without spawning live gear.
-		for key in ["pm","magazine_pm","vog_grenade","fk_regent"]:
+		for key in ["pm","magazine_pm","vog_grenade","fk_regent","magazine_fk_regent","fk_claw","magazine_fk_claw"]:
 			var test: SpawnableListing = LISTING.instantiate()
 			box.add_child(test)
 			var ammo := test.setup(key)
-			if not check((key=="magazine_pm")==test.is_queued_for_deletion(),"filter "+key):return
-			if key in ["pm","fk_regent"] and not check(ammo=="magazine_pm","correct ammunition "+key):return
+			if not check((key in ["magazine_pm","fk_claw","magazine_fk_claw"])==test.is_queued_for_deletion(),"filter "+key):return
+			if key in ["pm","fk_regent"] and not check(ammo=="magazine_"+key,"correct ammunition "+key):return
 			if not test.is_queued_for_deletion():test.queue_free()
 		if caption == "GUN GAME":
 			await start(false)

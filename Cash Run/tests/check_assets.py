@@ -25,7 +25,7 @@ def require(ok, path):
 def verify(pack):
     root = pack / "Intruder Maps"
     manifest = read(root / "maps.json")
-    require(manifest["version"] == "1.0.6-cr7maps1100", "mismatched protocol")
+    require(manifest["version"] == "1.0.6-cr7maps1110", "mismatched protocol")
     require([m["id"] for m in manifest["maps"]] == list(COUNTS), "map order")
     for key, expected in COUNTS.items():
         folder = root / "Maps" / key

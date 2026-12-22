@@ -5,6 +5,9 @@ const Shop = preload("shop.gd")
 const Guns = preload("guns.gd")
 const Parts = preload("attachments.gd")
 const Sidearms = preload("sidearms.gd")
+const Crossbow = preload("crossbow.gd")
+const Sounds = preload("sounds.gd")
+const Ammo = preload("ammo.gd")
 const Desk = preload("desk.gd")
 const Bundles = preload("loadouts.gd")
 const SMALL = ["rook","hush","regent","sable","bison","talon","cobalt"]
@@ -35,6 +38,17 @@ var wanted_sync := false
 var sync_after := 0
 var last_request := {}
 
+# Kit inspects an off-tree instance, before our ready hook replaces the
+# stock magazine ID. Match automatic spares to the actual starter gun.
+class StarterKit extends Kit:
+	func get_loadout(r_base:int,team:int=0):
+		var kit:Dictionary=super(r_base,team)
+		for i in [1,2]:
+			var primary:String=kit[0][i-1]
+			if primary in ["fk_startrook","fk_starthush"]:
+				kit[i].fill(Catalog.WEAPONS[primary.trim_prefix("fk_start")].mag)
+		return kit
+
 func _ready() -> void:
 	night = Night.new()
 	night.name = "NightGear"
@@ -46,7 +60,9 @@ func _ready() -> void:
 	for product in goods+starters:
 		listings[product.id]=product
 	for key in Catalog.WEAPONS:
-		Globals.object_list["fk_"+key]=Globals.object_list[Catalog.WEAPONS[key].base]
+		var info=Catalog.WEAPONS[key]
+		Globals.object_list["fk_"+key]=Globals.object_list[info.base]
+		Globals.object_list[info.mag]=Globals.object_list[info.shell]
 	get_tree().node_added.connect(_added)
 	for key in Catalog.MELEE:
 		Globals.object_list["fk_"+key]=Globals.object_list[Catalog.MELEE[key].base]
@@ -55,7 +71,7 @@ func _ready() -> void:
 	# MapPack negotiates a single protocol for all six autoloads. GameModes
 	# owns the final title and MapPack has already locked the host settings.
 	var version = ProjectSettings.get_setting("application/config/version")
-	if not has_node("/root/GameModes") or version!="1.0.6-cr7maps1100":
+	if not has_node("/root/GameModes") or version!="1.0.6-cr7maps1110":
 		push_error("[Field Kit] Start the matching ModPack with Play Cash Run.cmd.")
 		get_tree().quit(1)
 		return
@@ -67,11 +83,19 @@ func _added(n:Node) -> void:
 		var key=name_id.trim_prefix("start")
 		if key in Catalog.WEAPONS or key in Catalog.MELEE:
 			n.ready.connect(_equip_model.bind(n,key,name_id!=key),CONNECT_ONE_SHOT)
+	elif n is Item and str(n.name).begins_with("object_magazine_fk_"):
+		var key=str(n.name).trim_prefix("object_magazine_fk_").get_slice("_",0)
+		if key in Catalog.WEAPONS:
+			n.ready.connect(Ammo.equip.bind(n,key,Catalog.WEAPONS[key],ammo_name(key)),CONNECT_ONE_SHOT)
 	elif n is InventoryItem or n is InventoryItemPreview:
 		n.ready.connect(_watch_icon.bind(n),CONNECT_ONE_SHOT)
 
+func ammo_name(key:String) -> String:
+	var spec=Catalog.WEAPONS[key]
+	return "%s  /  %d %s" % [listings[key].title,spec.rounds,"bolts" if key=="claw" else "rd"]
+
 func icon(id:String) -> Texture2D:
-	var key=listings[id].get("weapon",id)
+	var key=listings.get(id,{}).get("weapon",id)
 	if not icons.has(key):
 		var path=get_script().resource_path.get_base_dir().path_join("icons/"+key+".png")
 		if FileAccess.file_exists(path):
@@ -79,7 +103,8 @@ func icon(id:String) -> Texture2D:
 			if img and not img.is_empty():icons[key]=ImageTexture.create_from_image(img)
 		if not icons.has(key):
 			var d=Catalog.WEAPONS.get(key,Catalog.MELEE.get(key,{}))
-			icons[key]=Globals.get_item_inventory_icon(d.get("base","box"))
+			var ammo=Catalog.WEAPONS.get(key.trim_prefix("magazine_fk_"),{})
+			icons[key]=Globals.get_item_inventory_icon(d.get("base",ammo.get("shell","box")))
 	return icons[key]
 
 func _watch_icon(n):
@@ -91,7 +116,8 @@ func _update_icon(n):
 	var slot=n if n is InventoryItem else n.inventory_item
 	if not is_instance_valid(slot) or not is_instance_valid(slot.item):return
 	var key=slot.item.get_meta("fk_model","")
-	if key!="" and slot.item.id=="fk_"+key:
+	if slot.item.has_meta("fk_ammo"):key=slot.item.id
+	if key!="" and (slot.item.id=="fk_"+key or slot.item.id==key):
 		var img=icon(key)
 		if n.item_icon_sprite.texture!=img:
 			n.item_icon_sprite.texture=img
@@ -109,13 +135,16 @@ func _equip_model(w:Item,key:String,starter:bool) -> void:
 		var path=str(w.get_path_to(n))
 		if path.begins_with("muzzle_point/") or "/chamber_" in path or path in ["ScopeViewport","scope_back"] or "/belt" in path:continue
 		n.hide()
-	var model=Sidearms.build(w,key) if key in SMALL else Guns.build(w,key)
+	var model=Sidearms.build(w,key) if key in SMALL else (Crossbow.build(w,key) if key=="claw" else Guns.build(w,key))
 	if melee:
 		w.set("damage",info.damage)
 		w.set("knockback",info.knockback)
 		w.set("swing_rest_duration",info.rest)
 		return
 	var weapon=w as Weapon
+	var compatible:Array[String]=[str(info.mag)]
+	weapon.valid_magazine_ids=compatible
+	Sounds.apply(weapon,key)
 	if key=="regent": weapon.muzzle_point.position.y=0.194
 	weapon.bullet_spread=info.spread
 	weapon.recoil=info.recoil
@@ -187,7 +216,7 @@ func _process(_dt:float) -> void:
 		automatic=true
 		# Bank Raid has its own team fallback with explosives and a detonator.
 		if Network.is_host and mode.gamemode_reference.name!="BANK RAID":
-			var backup=Kit.new()
+			var backup=StarterKit.new()
 			backup.bandit_primary_item_options["fk_startrook"]=1
 			backup.police_primary_item_options["fk_starthush" if mode.other_settings.get("Team Differences",true) else "fk_startrook"]=1
 			mode.default_kit=backup
@@ -242,6 +271,10 @@ func cards() -> Array:
 	return starters
 
 func preview(id:String,_path:String) -> Node3D:
+	if id.begins_with("magazine_fk_"):
+		var ammo=id.trim_prefix("magazine_fk_")
+		return Ammo.model(ammo,Catalog.WEAPONS[ammo])
+	if id=="claw":return Crossbow.preview(id)
 	if id=="nvg":return Night.Goggles.preview()
 	var key=listings[id].get("weapon",id)
 	if key in SMALL or key in Catalog.WEAPONS:
@@ -394,6 +427,7 @@ func _issue(uid:int,row:Dictionary) -> bool:
 	return true
 
 func _load(w:Weapon,mag:Item):
+	if mag.id not in w.valid_magazine_ids:return
 	Network.send(0,mag,"RPC_attach",[w.magazine_point.get_path(),w.get_path(),true])
 	Network.send(0,self,"RPC_fk_load",[str(w.name),str(mag.name)])
 
@@ -406,7 +440,7 @@ func RPC_fk_load(sender:int,key:String,mag_key:String) -> void:
 	if not Network.is_member_host(sender):return
 	var w=_spawned(key)
 	var mag=_spawned(mag_key)
-	if w is Weapon and mag is Item and mag.anchor_master==w and w.has_meta("fk_model") and w.bullets_left==0:
+	if w is Weapon and mag is Item and mag.id in w.valid_magazine_ids and mag.anchor_master==w and w.has_meta("fk_model") and w.bullets_left==0:
 		w.cycle_round(mag)
 		if w.get_meta("fk_base","")=="bubenka":w.set("is_locked_in",true)
 
