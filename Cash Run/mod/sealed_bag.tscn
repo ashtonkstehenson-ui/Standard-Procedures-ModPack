@@ -1,0 +1,14 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://objects/items/utility/mission/duffel_bag.tscn" id="1"]
+[ext_resource type="Script" path="sealed_bag.gd" id="2"]
+
+[node name="sealed_bag" instance=ExtResource("1")]
+script = ExtResource("2")
+inventory_name = "SEALED CASH"
+description = "Sealed evidence. Carry it by hand. The money cannot be removed."
+can_stow = false
+can_take_bullet_damage = false
+can_take_environmental_damage = false
+is_flammable = false
+pushable = false

@@ -1,0 +1,7 @@
+# Keep the shipped source byte-for-byte identical to the player archive.
+"Cash Run/**" -text
+images/*.jpg binary
+*.md text eol=lf
+"Cash Run/*.md" -text
+SHA256SUMS -text
+.gitattributes text eol=lf
