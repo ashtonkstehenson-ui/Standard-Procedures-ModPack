@@ -9,7 +9,8 @@ Use [Play Cash Run.cmd in the main folder](../README.md) to load all seven maps.
 | Hold **F8** | Shows nearby ladder entrances, cable stations and distances in the direction you are looking. |
 | **J** | Climb up or down from a ladder end. At a high cable station, ride downhill. Press again during travel to let go. |
 | **K** | At a lower cable station, use the powered winch to return uphill. |
-| **E** | Pick up the bag with a free hand. |
+| Hold **Y** | Plant or defuse in a marked ring in Defusal. |
+| **E** | Pick up the bag with a free hand in Cash Run. |
 | **Q** / **X** | Drop the bag or swap hands. |
 
 Stand upright on the marked pad to board a cable. Releasing over a drop can injure your player. The police can move the bag inside the blue zone. Moving it past the boundary resets it. Attackers score by carrying the sealed bag into the gold zone at their spawn. Throwing the bag or wiping out the police does not score. The bag contains a single 2,500P objective.
@@ -22,7 +23,7 @@ Stand upright on the marked pad to board a cable. Releasing over a drop can inju
 | Riverside | 5 | 0 | Cross between the buildings using the connecting walkway. |
 | Cliffside | 1 | 0 | Approach the offices along the main floor. |
 | Headquarters | 0 | 0 | The original hub has been adapted into a short raid in the central hall. |
-| Tutorial | 2 | 1 | The upper gallery hosts a short practice raid. The training cable goes down to the lower area. |
+| Tutorial | 2 | 1 | In Defusal and Gun Game a lowered sill opens access to the ladder between the gallery and yard. The training cable goes down to the lower area. |
 | CleanLevel3 | 1 | 0 | Compact test scene. The unused cable coordinates in this scene point outside its playable geometry. |
 
 ## What was adapted

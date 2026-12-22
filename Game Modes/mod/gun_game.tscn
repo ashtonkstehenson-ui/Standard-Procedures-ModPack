@@ -1,0 +1,15 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://levels/gamemodes/arena/gamemode_arena.tscn" id="1"]
+[ext_resource type="Script" path="gun_game.gd" id="2"]
+
+[node name="gun_game" instance=ExtResource("1")]
+script = ExtResource("2")
+multipliers_enabled = false
+kill_rewards = false
+use_random_spawns = true
+setup_length = 6
+win_length = 9
+bandit_arrestable = false
+bandit_lootable = false
+bandit_armored = false

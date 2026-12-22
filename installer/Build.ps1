@@ -15,7 +15,7 @@ $BankRepo = Join-Path $CashRepo 'Sperm Bank'
 $MapDir = Join-Path $BankRepo 'Local'
 $Intruder = Join-Path $CashRepo 'Intruder Maps'
 $OutputDir = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($OutputDir)
-$base = 'Cash-Run-Map-Pack-1.3.0'
+$base = 'Cash-Run-Map-Pack-1.4.0'
 $prefix = 'Cash Run Map Pack/'
 $utf8 = [Text.UTF8Encoding]::new($false)
 $tempRoot = (Get-Item -LiteralPath ([IO.Path]::GetTempPath())).FullName.TrimEnd('\')
@@ -123,6 +123,17 @@ try {
         Add-PayloadFile (Join-Path $CashRepo "Cash Run\mod\$name") "Cash Run/mod/$name" $cash.$name
     }
 
+    $modeFiles = @('register.gd','sites.gd','defusal.gd','defusal_hud.gd','defusal.tscn',
+        'gun_game.gd','gun_hud.gd','gun_game.tscn')
+    foreach ($source in (Get-ChildItem -File -LiteralPath (Join-Path $CashRepo 'Game Modes\mod'))) {
+        if ($source.Extension -in '.tscn','.gd' -and $source.Name -cnotin $modeFiles) {
+            throw "Check the Game Modes allowlist for $($source.Name). Keep tests in Game Modes/tests."
+        }
+    }
+    foreach ($name in $modeFiles) {
+        Add-PayloadFile (Join-Path $CashRepo "Game Modes\mod\$name") "Game Modes/mod/$name"
+    }
+
     $map = Get-Content -LiteralPath (Join-Path $payload 'Sperm Bank/cache.json') -Raw -Encoding UTF8 | ConvertFrom-Json
     if (@($map.PSObject.Properties).Count -ne 106) { throw 'Expected exactly 106 map files.' }
     foreach ($entry in $map.PSObject.Properties) {
@@ -139,7 +150,9 @@ try {
     foreach ($name in 'guide.gd','ladders.gd','level.gd','map.tscn','map_root.gd','register.gd','zipline.gd') {
         Add-PayloadFile (Join-Path $Intruder "mod\$name") "Intruder Maps/mod/$name"
     }
-    $maps = (Get-Content -Raw -LiteralPath "$Intruder\maps.json" | ConvertFrom-Json).maps
+    $manifest = Get-Content -Raw -LiteralPath "$payload\Intruder Maps\maps.json" | ConvertFrom-Json
+    if ($manifest.version -cne '1.0.6-cr7maps140') { throw 'Check the lobby version in maps.json.' }
+    $maps = $manifest.maps
     if (($maps.id -join ',') -cne 'mountainside,riverside,cliffside,headquarters,tutorial,cleanlevel3') {throw "Invalid map order"}
     $count = 0
     foreach ($map in $maps) {

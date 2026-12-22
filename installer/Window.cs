@@ -49,9 +49,9 @@ internal sealed class Window : Form {
         ForeColor=Color.White;
         ClientSize=new Size(606,402);
         Font=new Font("Segoe UI",10);
-        TextAt("STANDARD PROCEDURES     /     MODS  1.3.0",9,true,amber,28,22,540,22);
+        TextAt("STANDARD PROCEDURES     /     MODS  " + Package.Version,9,true,amber,28,22,540,22);
         TextAt(Package.Title,23,true,Color.White,25,46,560,49);
-        caption=TextAt("Seven maps and two modes. Your Steam game files stay unchanged.",10,false,muted,29,98,548,43);
+        caption=TextAt("Seven maps and four modes. Your Steam game files stay unchanged.",10,false,muted,29,98,548,43);
         TextAt("STANDARD PROCEDURES FOLDER",9,true,muted,29,146,520,23);
         path.Bounds=new Rectangle(30,174,439,29);
         path.BackColor=Color.FromArgb(42,48,60);
@@ -70,7 +70,7 @@ internal sealed class Window : Form {
             }
         };
 #if SETUP
-        shortcut.Text="Create a desktop shortcut";
+        shortcut.Text="Create a desktop shortcut for " + Package.Version;
         shortcut.Bounds=new Rectangle(30,211,440,32);
         shortcut.Checked=addShortcut;
         shortcut.FlatStyle=FlatStyle.Standard;
@@ -79,7 +79,7 @@ internal sealed class Window : Form {
         TextAt(Package.Root,9,false,muted,29,274,546,45);
         string label="Install";
 #else
-        TextAt("Choose HOST, then CASH RUN and a map.",10,true,amber,29,231,546,53);
+        TextAt("Choose HOST, then a game mode and a map.",10,true,amber,29,231,546,53);
         string label="Play";
         Shown+=delegate { if (File.Exists(Path.Combine(path.Text,Package.GameExe))) Run(); };
 #endif
@@ -121,8 +121,8 @@ internal sealed class Window : Form {
                 MessageBox.Show(this,e.Error.Message,Text,MessageBoxButtons.OK,MessageBoxIcon.Warning);
                 return;
             }
-            caption.Text="Look for the gold CASH RUN + 7 MAPS banner above HOST.";
-            status.Text="Ready. Choose HOST, then select CASH RUN and a map.";
+            caption.Text="Choose Defusal, Gun Game, Cash Run or Bank Raid in the lobby.";
+            status.Text="Ready. Choose HOST to start a match.";
             action.Text="Play";
             action.Select();
 #if !SETUP

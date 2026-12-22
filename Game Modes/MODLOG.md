@@ -1,0 +1,31 @@
+# Defusal and Gun Game development log
+
+Working from Cash Run Map Pack 1.3.0 (eaf4c4a), Steam 3585490 build 27543873.
+Use the existing Godot 4.8 autoload system after BankRaid, CashRun and MapPack.
+Append both modes without changing earlier network indices. Reuse native team
+and arena scenes for teams, inventory, phases, scoring and networking. Keep
+site data local to Defusal. Preserve the original game files and map geometry.
+
+Five-file lab and profile snapshots are in the sibling Modes QA folder, outside
+the source tree. No loader installation or real saves are needed. The local um
+wrapper was absent. Tests use Godot's offline lobby and isolated user data.
+
+## 1.4.0 results
+
+* New references occupy slots 9 and 10. The launcher sets the Windows mouse
+  bulk-processing workaround directly in override.cfg before game startup.
+  No helper executable is needed. The independent scoring patch mentioned
+  in the handoff is outside this change.
+* Tutorial uses an instance-only adjustment to the gallery opening for both
+  new modes. The lower training yard is reachable by the existing ladder.
+  Defusal uses the street raid start for Sperm Bank. Moving the garage site
+  inside the shutter avoids requiring a code.
+* Two short-round problems surfaced during tests. Delayed portraits could
+  reference a removed head, and holding an item during a scripted relocation
+  could make the test avatar fall. The portrait callbacks are guarded and
+  the lab disarms before relocating the player. Walking checks use the
+  original movement system and avatar.
+* See QA.md for results and remaining multiplayer and shutdown limits. The
+  final installer and ZIP are local in the sibling Compatibility 1.4.0 folder.
+  Raw logs live outside version control under Modes QA. The repo was renamed
+  to Standard-Procedures-ModPack and retains private visibility.

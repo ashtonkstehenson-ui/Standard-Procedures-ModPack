@@ -5,7 +5,7 @@ if not exist "%~dp0Play.exe" (
     if "%~1"=="" pause
     exit /b 1
 )
-echo Checking Cash Run, Bank Raid and all seven maps...
+echo Checking Defusal, Gun Game, Cash Run, Bank Raid and all seven maps...
 echo The launcher uses a separate copy. Keep Steam open.
 "%~dp0Play.exe" %*
 if not "%errorlevel%"=="0" (

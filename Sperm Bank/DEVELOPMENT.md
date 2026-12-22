@@ -1,6 +1,6 @@
 # Developer notes for the original bank conversion
 
-For development, use one checkout of the [Cash Run repository](https://github.com/ashtonkstehenson-ui/standard-procedures-cash-run/tree/main) with the sibling folders `Cash Run` and `Sperm Bank`. Run the examples below from the repository root in PowerShell. The original v1.2.0 source snapshot predates this layout. The player packages are ready to play without these steps.
+For development, use one checkout of the [Standard Procedures ModPack repository](https://github.com/ashtonkstehenson-ui/Standard-Procedures-ModPack/tree/main) with the sibling folders `Cash Run` and `Sperm Bank`. Run the examples below from the repository root in PowerShell. The original v1.2.0 source snapshot predates this layout. The player packages are ready to play without these steps.
 
 ### Prepare the map
 
@@ -20,4 +20,4 @@ The combined launcher reads `Sperm Bank\mod` and checks the six sibling `Cash Ru
 
 Use `& '.\Sperm Bank\Play Sperm Bank.cmd'` for Bank Raid alone. For a custom Steam library, append `-GameDir 'X:\SteamLibrary\steamapps\common\Standard Procedures'` to the appropriate source command. The combined command also accepts `-CashRunDir` pointing at another local folder containing `mod`. These wrappers use a process-only PowerShell execution policy override and separate caches under `%LOCALAPPDATA%\SPBankRaid`.
 
-See the [installer build instructions](https://github.com/ashtonkstehenson-ui/standard-procedures-cash-run/blob/main/Sperm%20Bank/installer/README.md) and [offline checks](https://github.com/ashtonkstehenson-ui/standard-procedures-cash-run/blob/main/Cash%20Run/QA.md#repeat-an-offline-check).
+See the [installer build instructions](https://github.com/ashtonkstehenson-ui/Standard-Procedures-ModPack/blob/main/Sperm%20Bank/installer/README.md) and [offline checks](https://github.com/ashtonkstehenson-ui/Standard-Procedures-ModPack/blob/main/Cash%20Run/QA.md#repeat-an-offline-check).

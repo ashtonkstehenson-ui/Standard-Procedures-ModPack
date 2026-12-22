@@ -12,12 +12,13 @@ using Microsoft.Win32;
 
 [assembly: AssemblyTitle("Cash Run Map Pack")]
 [assembly: AssemblyProduct("Standard Procedures Mods")]
-[assembly: AssemblyVersion("1.3.0.0")]
+[assembly: AssemblyVersion("1.4.0.0")]
 
 internal static class Package {
     internal const string Title = "Cash Run Map Pack";
     internal const string GameExe = "Standard_Procedures.exe";
-    const string Marker = "; Cash Run Map Pack 1.3.0";
+    internal const string Version = "1.4.0";
+    const string Marker = "; " + Title + " " + Version;
     static readonly UTF8Encoding Utf8 = new UTF8Encoding(false);
     static readonly string Home = AppDomain.CurrentDomain.BaseDirectory;
     internal static string Source, Root, Desktop;
@@ -104,9 +105,10 @@ internal static class Package {
                 files.Add(line.Substring(66),line.Substring(0,64));
             }
         }
-        if (!files.ContainsKey("Sperm Bank/Local/scene.bin") || !files.ContainsKey("Sperm Bank/mod/register.gd") ||
+        if (files.Count < 728 || !files.ContainsKey("Sperm Bank/Local/scene.bin") || !files.ContainsKey("Sperm Bank/mod/register.gd") ||
             !files.ContainsKey("Cash Run/mod/register.gd") || !files.ContainsKey("Play Cash Run.cmd") ||
-            !files.ContainsKey("Intruder Maps/mod/register.gd") || files.Count < 715)
+            !files.ContainsKey("Intruder Maps/mod/register.gd") || !files.ContainsKey("Game Modes/mod/register.gd") ||
+            !files.ContainsKey("Game Modes/mod/defusal.tscn") || !files.ContainsKey("Game Modes/mod/gun_game.tscn"))
             throw new InvalidDataException("Incomplete release.");
         foreach (string id in new[] {"mountainside","riverside","cliffside","headquarters","tutorial","cleanlevel3"})
             foreach (string file in new[] {"scene.bin","scene.json","mission.json","ladders.json","zips.json","thumbnail.png"})
@@ -156,7 +158,7 @@ internal static class Package {
     static void Shortcut() {
         CheckDestination(Desktop);
         Directory.CreateDirectory(Desktop);
-        string path = Path.Combine(Desktop, Title + ".lnk");
+        string path = Path.Combine(Desktop, Title + " " + Version + ".lnk");
         dynamic shell = Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell"));
         dynamic link = shell.CreateShortcut(path);
         string target = Path.Combine(Root, "Play Cash Run.cmd");
@@ -168,7 +170,7 @@ internal static class Package {
         link.TargetPath = target;
         link.Arguments = "";
         link.WorkingDirectory = Root;
-        link.Description = "Open Standard Procedures with Cash Run, Bank Raid and seven maps.";
+        link.Description = "Open Standard Procedures with Defusal, Gun Game, Cash Run, Bank Raid and seven maps.";
         link.Save();
     }
 #endif
@@ -179,10 +181,13 @@ internal static class Package {
         string normalized = Path.GetFullPath(Root).TrimEnd('\\').Replace('\\','/');
         string config = String.Join("\r\n", new[] {
             Marker, "[application]", "run/flush_stdout_on_print=true",
-            "config/name=\"Standard Procedures - Cash Run Map Pack\"", "[autoload]",
+            "config/name=\"Standard Procedures - Cash Run Map Pack\"",
+            "[input_devices]", "compatibility/windows/disable_raw_event_bulk_processing=true",
+            "[autoload]",
             "BankRaid=\"*" + normalized + "/Sperm Bank/mod/register.gd\"",
             "CashRun=\"*" + normalized + "/Cash Run/mod/register.gd\"",
-            "MapPack=\"*" + normalized + "/Intruder Maps/mod/register.gd\"", ""
+            "MapPack=\"*" + normalized + "/Intruder Maps/mod/register.gd\"",
+            "GameModes=\"*" + normalized + "/Game Modes/mod/register.gd\"", ""
         });
         if (Directory.Exists(GamePath)) {
             Regular(GamePath);
@@ -239,7 +244,7 @@ internal static class Package {
         foreach (var pair in GameFiles)
             if (!Valid(Path.Combine(Source,pair.Key),pair.Value))
                 throw new IOException("Check " + pair.Key + ". This release needs the original Windows Steam build 27543873 (1.0.6).");
-        status("Checking both modes and all seven maps...");
+        status("Checking four modes and all seven maps...");
         var files = Manifest();
 #if SETUP
         if (!Directory.Exists(Root)) Unpack(files);
@@ -294,7 +299,7 @@ internal static class Package {
 #if SETUP
             if (String.IsNullOrWhiteSpace(local) || !Path.IsPathRooted(local))
                 throw new IOException("Windows local app data is unavailable.");
-            Root = Path.Combine(local, "Standard Procedures Mods", Title, "1.3.0");
+            Root = Path.Combine(local, "Standard Procedures Mods", Title, Version);
 #else
             Root = Home.TrimEnd('\\');
 #endif

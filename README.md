@@ -1,29 +1,66 @@
-# Cash Run Map Pack
+# Standard Procedures ModPack 1.4.0
 
-**One download brings seven maps to Standard Procedures.** Steal the sealed cash bag on any of them, or play Bank Raid on Sperm Bank.
-
-[**Download the Windows installer**](https://github.com/ashtonkstehenson-ui/standard-procedures-cash-run/releases/download/v1.3.0/Cash-Run-Map-Pack-1.3.0-Setup.exe) · [Portable ZIP](https://github.com/ashtonkstehenson-ui/standard-procedures-cash-run/releases/download/v1.3.0/Cash-Run-Map-Pack-1.3.0.zip) · [SHA-256 checksums](https://github.com/ashtonkstehenson-ui/standard-procedures-cash-run/releases/download/v1.3.0/SHA256SUMS.txt) · [Install with an AI assistant](AI-INSTALL.md)
+**Defusal** and **Gun Game** join Cash Run and Bank Raid. Both new modes work on all seven community maps. Defusal also uses Street and Firm. Gun Game adds Street, Firm, District and Pipes.
 
 ![Mountainside in Standard Procedures](Intruder%20Maps/Maps/mountainside/thumbnail.png)
 
-## Install once, play all seven maps
+## Install on Windows x64
 
-Version **1.3.0** requires **Standard Procedures 1.0.6** for Windows x64, Steam build **27543873**. Sign in to Steam and close the game. The pack includes the converted maps, both modes and the launcher. You can play without Intruder, a Workshop subscription, Python, a mod loader or administrator rights.
+Use **Standard Procedures 1.0.6**, Steam build **27543873**. Sign in to Steam and close the game. You only need one package. No separate loader, Python, Workshop subscription or Intruder installation is required. Check the unsigned installer or ZIP against the supplied SHA256SUMS.txt before opening it.
 
-Choose **one** download. The Windows executables are unsigned. Check your release file against [SHA256SUMS.txt](https://github.com/ashtonkstehenson-ui/standard-procedures-cash-run/releases/download/v1.3.0/SHA256SUMS.txt) before running it. Stop if the hash differs or a security warning appears.
+* **Installer** — Run `Cash-Run-Map-Pack-1.4.0-Setup.exe`. If needed, browse to the folder containing `Standard_Procedures.exe`. Choose **Install**, then **Play**. The optional **Cash Run Map Pack 1.4.0** desktop shortcut opens the pack.
+* **Portable** — Extract the whole `Cash-Run-Map-Pack-1.4.0.zip` to a fresh writable folder outside Steam. Open **Play Cash Run.cmd** beside **Play.exe** in the root folder. The same command works in a complete source checkout after a matching build.
 
-- **Installer** — Open `Cash-Run-Map-Pack-1.3.0-Setup.exe`. If needed, browse to the Steam game folder containing `Standard_Procedures.exe`. Choose **Install**, then **Play**. The optional desktop shortcut opens **Play Cash Run.cmd**.
-- **Portable ZIP** — Extract all of `Cash-Run-Map-Pack-1.3.0.zip` into a fresh, writable folder outside Steam. Double-click **Play Cash Run.cmd** beside `Play.exe`. GitHub's **Code → Download ZIP** also works after full extraction. Its archive hash differs from the named release ZIP.
+Look for **CASH RUN / 4 MODES / 7 MAPS** above **HOST**. The launcher creates an isolated copy of the game. Starting the original game from Steam still opens vanilla. Keep previous releases separate. See the [installation checklist](AI-INSTALL.md).
 
-Keep the pack together. To play again, use the desktop shortcut or **Play Cash Run.cmd**. The gold **CASH RUN + 7 MAPS** banner above **HOST** confirms the combined pack loaded. Starting the game normally through Steam opens the original game.
+### Built-in Windows mouse fix
 
-## Start a round
+The launcher applies the Windows mouse workaround before every game start, including after repeated preparation. It disables bulk processing of raw mouse events in Godot. Raw mouse input stays enabled. Use the pack's normal **Play Cash Run.cmd**. No separate mouse utility, patched shortcut or manual edit is needed.
 
-1. Choose **Host → Offline** to practice alone. There are no bots.
-2. In the lobby, choose **CASH RUN**, then select a map. For the two briefcases, choose **BANK RAID → Sperm Bank**.
-3. Start the level, choose a team and hold **Start Round**.
+To check it, open the pack's `Game\override.cfg` after preparation. Look for the following setting.
 
-For a private match, everyone should open version 1.3.0 through the same launcher before joining through Steam. The host creates a friends-only modded lobby and chooses the map and mode. Multiplayer across separate Steam accounts remains unverified.
+```ini
+[input_devices]
+compatibility/windows/disable_raw_event_bulk_processing=true
+```
+
+The setting applies only to the modded copy. The intermittent turning issue still needs confirmation in a second private lobby after switching windows. If it recurs, note the lobby, focus changes and whether the mouse still works in menus.
+
+## Start a match
+
+Choose **Host → Offline** for solo practice. For a private match, everyone must launch 1.4.0 before joining through Steam. The host picks the mode and map, then holds **Start**. Choose a team and hold **Start Round**. The lobby stays friends-only and modded. Separate-account multiplayer has yet to be tested.
+
+### Defusal
+
+**Zelenomash** can plant one bomb per round. Follow either **A** or **B**, stand inside the ring and hold **Y** for three seconds. Any living attacker can plant. The first completed plant locks the other site and replaces the remaining round time with a **40-second fuse**. Guard the bomb until it detonates.
+
+**SMOG** defends both sites. Stop all attackers before they plant, or keep the sites clear until time runs out. After a plant, follow the active site marker and hold **Y** in the ring for five seconds. You still need to defuse if the last attacker dies. If no defenders survive, Zelenomash wins.
+
+Everyone gets one life. Releasing Y, leaving the ring, losing access to the site or being incapacitated interrupts the hold. You can use either hand for your gear. The host measures time and checks who is in the ring. A round win pays 2,500P. The default target of 7,500P takes three wins.
+
+**Solo practice** — Choose Zelenomash to plant. Choose SMOG to practice a retake. Enter either ring to start a live fuse and hold Y to disarm it. Private rounds need players on both teams.
+
+| Map | Site A | Site B |
+| --- | --- | --- |
+| Mountainside | West lodge passage | East lodge passage |
+| Riverside | Skybridge | Laboratory wing |
+| Cliffside | Office junction | Entrance hall |
+| Headquarters | Side room by the central hall | Opposite wing |
+| Tutorial | Upper gallery | Lower yard at the ladder |
+| CleanLevel3 | West yard | Northeast yard |
+| Sperm Bank | Inside the garage shutter | Far end of the lower concourse |
+| Street | West courtyard | Roadway between parked vehicles |
+| Firm | Lobby by the couch | Rear hall |
+
+On Tutorial, walk through the opening in the gallery and press **J** at the ladder to reach the yard. Defusal starts Sperm Bank attackers on the street. The original map files remain unchanged.
+
+### Gun Game
+
+Join **ZELENOMASH** to compete. Everyone plays for themselves. The camera stays overhead during setup. At the start you receive a loaded PM. Each kill with your issued weapon advances you one stage. Finish with the PB to win. A dropped or empty gun is replaced after three seconds. Death costs three seconds and preserves your stage.
+
+**PM → Stechkin → KEDR → MP5 → AKS-74U → AKMS → AS VAL → SVD → Sawed-off → PB**
+
+The default time limit is ten minutes. In a private match the sole leader wins on time. Tied leaders draw. Cash and profit settings have no effect. In solo practice, shoot the marked stationary targets and finish all ten stages before timeout. There are no combat bots.
 
 ## Cash Run
 
@@ -53,7 +90,7 @@ See the [Intruder map controls and limits](Intruder%20Maps/README.md), [Sperm Ba
 
 ## Troubleshooting and removal
 
-- **Missing the banner?** Close the game and open **Play Cash Run.cmd** from this pack. The installer places it in `%LOCALAPPDATA%\Standard Procedures Mods\Cash Run Map Pack\1.3.0`. Earlier shortcuts can still open older versions.
+- **Missing the banner?** Close the game and open **Play Cash Run.cmd** from this pack. The installer places it in `%LOCALAPPDATA%\Standard Procedures Mods\Cash Run Map Pack\1.4.0`. Earlier shortcuts can still open older versions.
 - **Checking without starting a match?** Open Command Prompt in the launcher folder and run `".\Play Cash Run.cmd" --prepare-only`. A successful check returns exit code 0 and prepares the separate game copy without launching it.
 - **Game folder missing?** Use the command below with your actual Steam game path. The launcher reads the original files and prepares an isolated copy in `Game` beside the command file. Your Steam game files stay unchanged.
 
@@ -61,11 +98,11 @@ See the [Intruder map controls and limits](Intruder%20Maps/README.md), [Sperm Ba
 ".\Play Cash Run.cmd" --game-dir "D:\SteamLibrary\steamapps\common\Standard Procedures"
 ```
 
-To uninstall, close the game and remove only the installed `1.3.0` folder or the extracted portable folder, plus the shortcut if present. The `Game` copy is inside that folder. Keep settings and logs in `%APPDATA%\Godot\app_userdata\Standard Procedures - Cash Run Map Pack`.
+To uninstall, close the game and remove only the installed `1.4.0` folder or the extracted portable folder, plus the shortcut if present. The `Game` copy is inside that folder. Keep settings and logs in `%APPDATA%\Godot\app_userdata\Standard Procedures - Cash Run Map Pack`.
 
 ## Compatibility and credits
 
-Earlier scripted offline checks covered cash deliveries on all seven maps, both Bank Raid briefcases, the 18 ladders and the six downhill and uphill cable routes on the built-in Intruder maps. Some automated sessions crashed on shutdown after the checks. The original game also crashed on exit during comparison tests.
+Scripted offline checks covered both new modes and the original objectives. Some automated sessions crashed during shutdown after returning to the menu. A shutdown fault with the same Windows signature also occurred in the original game.
 
 The six Intruder scenes use Standard Procedures movement and weapons. Their doorways are open. Original scripted events, locks, breakable glass, swimming, elevators and tutorial prompts are omitted. Lighting, foliage and materials can differ from the originals.
 

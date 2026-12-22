@@ -1,30 +1,38 @@
-# Build Cash Run Map Pack 1.3.0
+# Build Cash Run Map Pack 1.4.0
 
-The repository includes the runtime, seven maps and the prebuilt launcher. Players can [start here](../README.md).
+The repository includes the four modes, seven maps and prebuilt launcher. Players can [start here](../README.md).
 
-Run the following from a clean checkout on Windows x64 with the existing .NET Framework compiler and PowerShell. Allow 5 GB for temporary files, both packages and verification.
+Run from a clean checkout on Windows x64 with the existing .NET Framework compiler and PowerShell. Allow 5 GB for staging, packages and verification.
 
 ```powershell
 .\installer\Build.ps1 -OutputDir .\Output
 ```
 
-The builder validates the six Cash Run scripts and scenes, the bank manifest and the six Intruder scenes. It builds the CMD's companion Play.exe in the repository root, generates the portable archive and embeds the archive in the installer. Output includes SHA256SUMS.txt. Preserve file bytes and rebuild after editing any shipped file. Steam game files and developer tools stay outside the package.
+The builder validates the Cash Run scripts and scenes, the bank manifest, the six Intruder maps and the lobby version. It uses an explicit list of runtime files for Defusal and Gun Game. Update `$modeFiles` in Build.ps1 when adding scripts or scenes. Keep test scripts in `Game Modes/tests`.
+
+Each run builds `Play.exe` in the repository root with a manifest of all player files, verifies the portable ZIP and embeds the same archive in the installer. Steam game files, developer tools and test scripts stay outside the package. Rebuild after editing any shipped file. The root launcher and both packages must come from the same build.
+
+Both launchers write the Windows mouse workaround into the isolated game's `Game\override.cfg` before startup. Godot keeps raw mouse input enabled and processes events individually. No separate mouse utility is required.
+
+```ini
+[input_devices]
+compatibility/windows/disable_raw_event_bulk_processing=true
+```
 
 ## Offline preparation test
 
-Use a new test folder outside Steam. Supply a copy of the five untouched game files in the source folder. The test shortcut is created in the temporary Desktop subfolder.
+Point the test at a copy of the five original game files from Steam build 27543873.
 
 ```powershell
-$test = Join-Path $env:TEMP ([guid]::NewGuid().ToString())
-$game = 'D:\Test\Standard Procedures'
-& '.\Output\Cash-Run-Map-Pack-1.3.0-Setup.exe' --test-root $test --game-dir $game --prepare-only | Out-Host
-if ($LASTEXITCODE) { throw 'Setup failed' }
-$pack = Join-Path $test 'Local\Standard Procedures Mods\Cash Run Map Pack\1.3.0'
-& "$pack\Play Cash Run.cmd" --prepare-only --game-dir $game
-if ($LASTEXITCODE) { throw 'Preparation failed' }
-Get-Content "$pack\Game\override.cfg"
+.\installer\Test-Package.ps1 -OutputDir .\Output -GameDir 'D:\Test\Standard Procedures'
 ```
 
-Check that BankRaid, CashRun and MapPack load in that order and refer to the new test folder. The game profile is Standard Procedures - Cash Run Map Pack. Compare hashes of the five copies with the source files.
+The test uses a fresh temporary folder with its own Desktop. It checks the release hashes, installer, versioned shortcut, portable ZIP, both command launchers and the isolated game copies. It checks both configurations on first and repeat preparation for a single mouse setting under **[input_devices]**, the profile **Standard Procedures - Cash Run Map Pack** and autoloads BankRaid, CashRun, MapPack and GameModes in order. A changed site list must fail verification. The test restores that file and prints the location of the test folders. It leaves the game closed. Check the intermittent turning issue separately in a second lobby after switching windows.
 
-The launcher at the root is the combined launcher. Subfolder scripts are for developing individual mods. The older bank installer project remains under Sperm Bank for historical builds.
+When both packages pass, refresh the repository checksums before distributing the build.
+
+```powershell
+Copy-Item -LiteralPath .\Output\SHA256SUMS.txt -Destination .\SHA256SUMS
+```
+
+Use the combined launcher at the root. Subfolder scripts are for developing individual mods. The older bank installer project remains under Sperm Bank for historical builds.
