@@ -7,6 +7,7 @@ var mode
 var panel: PanelContainer
 var title: Label
 var sub: Label
+var supplies: Label
 var marker: Label
 var steps: Array[ColorRect] = []
 var ranks := {}
@@ -45,6 +46,8 @@ func setup(manager) -> void:
 		row.add_child(step)
 		steps.append(step)
 	sub = _label(stack, 15, Color.WHITE)
+	supplies = _label(stack, 15, BLUE)
+	supplies.hide()
 	marker = _label(self, 15, BLUE)
 	marker.add_theme_constant_override("outline_size", 6)
 	visible = false
@@ -95,6 +98,12 @@ func _process(delta: float) -> void:
 	var human: Human = Globals.get_human_by_id(Network.steam_id)
 	var target: Human = mode.practice_target
 	marker.visible = false
+	supplies.visible = stage >= 0 and mode.current_phase == mode.PHASE.INGAME and is_instance_valid(human) and human.alive
+	if supplies.visible:
+		var amount: int = mode.bandage_count(Network.steam_id)
+		var slot := human.inventory.inventory_item_capture_slot_4
+		var quick: bool = is_instance_valid(slot.inventory_item) and slot.inventory_item.item == mode.bandages.get(Network.steam_id)
+		supplies.text = ("[4]   " if quick else "") + "BANDAGES   %d" % amount
 	if mode.current_phase == mode.PHASE.FINALWIN or stage == maximum:
 		panel.offset_top = 160
 		title.text = "GUN GAME    /    RESULTS"
@@ -106,6 +115,7 @@ func _process(delta: float) -> void:
 		title.text = "GUN GAME    /    FREE FOR ALL"
 		var goal := "One kill" if mode.kills_per_stage == 1 else "%d kills" % mode.kills_per_stage
 		sub.text = "%s per stage. Finish with the %s." % [goal, mode.TITLES.back()]
+		sub.text += "\nStart with one bandage. Earn one per kill until you die."
 		if mode.demote_on_death:
 			sub.text += "\nDeath costs one stage and resets its progress."
 		return

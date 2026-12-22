@@ -29,6 +29,8 @@ var _stage_tokens := {}
 var _next_token := 0
 var issued := {}
 var without_gun := {}
+var _left_handed := {}
+var bandages := {}
 var respawning := {}
 var practice_target: Human
 var winner_id := -1
@@ -193,10 +195,77 @@ func respawn_player(player_id: int, override_spawnpoint_pool: Array = []) -> Ava
 		return_to_lobby.call_deferred()
 		return null
 	_retire(player_id)
+	_clear_bandages(player_id)
 	var next := super(player_id, [best]) as Human
 	if next and current_phase == PHASE.INGAME and not game_ended:
 		_equip(next)
+		_give_bandage(next)
 	return next
+
+# A single native Medicine item holds all uses for this life. The game's
+# normal channel, healing and charge consumption run on every peer. Keep it
+# separate from issued weapons so promotions and resupplies cannot reset it.
+func bandage_count(id: int) -> int:
+	var item = bandages.get(id)
+	if not is_instance_valid(item) or not item.is_attached or item.disabled:
+		return 0
+	var holder = item.anchor_master
+	if holder is Arm:
+		holder = holder.human
+	return item.bullets_left if is_instance_valid(holder) and holder is Human and holder.id == id and holder.alive else 0
+
+func _give_bandage(human: Human) -> void:
+	if not Network.is_host or not is_instance_valid(human) or not human.alive:
+		return
+	var id: int = human.id
+	var fresh := bandage_count(id) == 0
+	var item: Medicine
+	if fresh:
+		_clear_bandages(id)
+		item = Globals.spawn_object("bandage", id, human.hips.global_position) as Medicine
+		if not item:return
+	else:
+		item = bandages[id]
+	Network.send(0, self, "RPC_gg_bandage", [id, item.get_path(), fresh])
+	if fresh:
+		# Let the host broadcast the native stow attachment immediately. A
+		# second kill in this tick must find the stack before a client reply.
+		human.RPC_equip_item(Network.steam_id, 0, str(item.get_path()))
+
+func RPC_gg_bandage(sender: int, id: int, path: NodePath, fresh: bool) -> void:
+	if sender != Network.get_host_member_id():return
+	var item := get_node_or_null(path) as Medicine
+	if not item or item.id != "bandage":return
+	bandages[id] = item
+	var uses := 1 if fresh else item.bullets_left + 1
+	item.max_bullets = maxi(item.max_bullets, uses)
+	item.bullets_left = uses
+	if fresh and id == Network.steam_id:
+		_quick_slot(item, id)
+
+func _quick_slot(item: Medicine, id: int) -> void:
+	# Equip and inventory UI creation may arrive on different frames.
+	for frame in 60:
+		await get_tree().process_frame
+		var h: Human = Globals.get_human_by_id(id)
+		if not is_instance_valid(item) or not is_instance_valid(h) or not h.alive:return
+		var entry := h.inventory.find_inventory_item(item)
+		if not entry:continue
+		var slot := h.inventory.inventory_item_capture_slot_4
+		if not slot.inventory_item and not entry.captured:
+			entry.capture(slot)
+			slot.set_item(entry)
+		return
+
+func _clear_bandages(id: int) -> void:
+	var item = bandages.get(id)
+	bandages.erase(id)
+	if not is_instance_valid(item):return
+	if item.is_attached:
+		Network.send(0, item, "RPC_detach")
+	await get_tree().process_frame
+	await get_tree().process_frame
+	if is_instance_valid(item):Globals.remove_object(item)
 
 # Two stages can use the same gun. An earlier stage's bullets and delayed
 # bleed-outs cannot earn credit on a new stage, even after a demotion.
@@ -206,18 +275,35 @@ func _begin_stage(id: int, stage: int) -> void:
 	_next_token += 1
 	_stage_tokens[id] = _next_token
 
+# The native X action reattaches the gun to the opposite Arm on every peer.
+# Only a hand change by the owner counts, never a holster, drop or pickup by
+# another player. Remember the side even while the gun is detached.
+func _remember_hand(gun: Weapon, id: int) -> void:
+	if not issued.has(id) or issued[id][0] != gun or not gun.anchor_master is Arm:
+		return
+	var arm := gun.anchor_master as Arm
+	if arm.human.id == id and not arm.hand.disabled and not arm.other_arm.hand.disabled:
+		_left_handed[id] = arm == arm.human.armL_manager
+
 func _equip(human: Human) -> void:
 	var id: int = human.id
 	var gun: Weapon = Globals.spawn_object(GUNS[scores[id]], id, human.hips.global_position)
 	var gear := [gun]
 	gun.set_meta("gg_owner", id)
 	gun.set_meta("gg_stage", _stage_tokens[id])
-	# Leave any unrelated props on the ground. The player may have a
-	# disabled right arm, so use the left hand in that case.
-	var arm: Arm = human.armL_manager if human.hand_R.disabled else human.armR_manager
-	if is_instance_valid(arm.attached_item):
-		Network.send(0, arm.attached_item, "RPC_detach")
-	Network.send(0, gun, "RPC_attach", [arm.hand.get_path(), arm.get_path()])
+	# A temporary injury must not change the player's preferred hand.
+	var arm: Arm = human.armL_manager if _left_handed.get(id, false) else human.armR_manager
+	if arm.hand.disabled:
+		arm = arm.other_arm
+	if not arm.hand.disabled:
+		if is_instance_valid(arm.attached_item):
+			var held = arm.attached_item
+			Network.send(0, held, "RPC_detach")
+			if held == bandages.get(id):
+				human.RPC_equip_item(Network.steam_id, 0, str(held.get_path()))
+				Network.send(id, self, "RPC_gg_slot", [held.get_path()])
+		Network.send(0, gun, "RPC_attach", [arm.hand.get_path(), arm.get_path()])
+	gun.attached.connect(_remember_hand.bind(gun, id))
 	if gun.has_meta("fk_model"):
 		# The same native magazine and chambering path as the Armory. Field
 		# Kit fills internal chambers when each gun spawns on every peer.
@@ -235,6 +321,12 @@ func _equip(human: Human) -> void:
 		Network.send(0, self, "RPC_load_gun", [gun.get_path()])
 	issued[id] = gear
 	without_gun.erase(id)
+
+func RPC_gg_slot(sender: int, path: NodePath) -> void:
+	if sender != Network.get_host_member_id():return
+	var item := get_node_or_null(path) as Medicine
+	if item and item == bandages.get(Network.steam_id):
+		_quick_slot(item, Network.steam_id)
 
 func RPC_load_gun(remote_id: int, path: NodePath) -> void:
 	if not Network.is_member_host(remote_id):
@@ -269,7 +361,7 @@ func _physics_process(delta: float) -> void:
 		return
 	for id in issued.keys():
 		var human: Human = Globals.get_human_by_id(id)
-		if not is_instance_valid(human) or not human.alive:
+		if not is_instance_valid(human) or not human.alive or (human.hand_L.disabled and human.hand_R.disabled):
 			continue
 		var gun = issued[id][0]
 		if is_instance_valid(gun) and gun.is_attached and Network.get_authority(gun) == id:
@@ -295,6 +387,7 @@ func human_killed(victim: Human):
 		return
 	respawning[victim.id] = true
 	_retire(victim.id)
+	_clear_bandages(victim.id)
 	var demoted := not target and demote_on_death
 	if demoted:
 		_begin_stage(victim.id, maxi(0, scores[victim.id] - 1))
@@ -325,6 +418,8 @@ func _award(victim: Human) -> bool:
 	if victim.get_meta("gg_stage", 0) != _stage_tokens[id] or hit[2] != GUNS[scores[id]]:
 		return false
 	Globals.log_action(id, Globals.ACTION_TYPE.KILL, 1)
+	var killer: Human = Globals.get_human_by_id(id)
+	_give_bandage(killer)
 	stage_kills[id] += 1
 	if stage_kills[id] < kills_per_stage:
 		_publish()
@@ -334,7 +429,6 @@ func _award(victim: Human) -> bool:
 	if scores[id] == GUNS.size():
 		_finish(id)
 		return true
-	var killer: Human = Globals.get_human_by_id(id)
 	if is_instance_valid(killer) and killer.alive:
 		_retire(id)
 		_equip(killer)
@@ -356,6 +450,8 @@ func remove_player_stats(player_id: int):
 		scores.erase(player_id)
 		stage_kills.erase(player_id)
 		_stage_tokens.erase(player_id)
+		_left_handed.erase(player_id)
+		_clear_bandages(player_id)
 		_publish()
 
 func _leader() -> int:

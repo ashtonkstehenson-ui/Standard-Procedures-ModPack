@@ -2,6 +2,8 @@
 
 **Night gear** is available to both teams. Press **B → Armory → Night** during setup. **N** lowers or raises night vision goggles. **L** cycles the flashlight on a held weapon.
 
+**Gun Game** gives you one bandage per life and another for each credited kill. Swap hands with **X** and your weapon stays on the chosen side through reloads, unlimited resupplies and weapon upgrades.
+
 This release includes the 1.9.1 fix for a crash when quitting after a match. It also updates the lobby version to `1.0.6-cr7maps1100`.
 
 **New in 1.9.0** — Select a mode in the lobby and press **F6** to [edit match rules](#match-rules-host). Build your own Gun Game order, choose from nine presets or play up to 100 stages.
@@ -10,7 +12,7 @@ This release includes the 1.9.1 fix for a crash when quitting after a match. It 
 
 The same launcher includes Double Stitch’s 127 extra wearable choices, Defusal, Gun Game, Cash Run, Bank Raid, all seven community maps and the Windows mouse fix.
 
-Use the supplied setup EXE or portable ZIP and verify it against `SHA256SUMS.txt`. Invited accounts can find published builds under [GitHub Releases](https://github.com/ashtonkstehenson-ui/Standard-Procedures-ModPack/releases). Everyone in the lobby needs the same version.
+Invited friends can use the [Windows installer](https://github.com/ashtonkstehenson-ui/Standard-Procedures-ModPack/releases/download/v1.10.0/Cash-Run-Map-Pack-1.10.0-Setup.exe) or the [portable ZIP](https://github.com/ashtonkstehenson-ui/Standard-Procedures-ModPack/releases/download/v1.10.0/Cash-Run-Map-Pack-1.10.0.zip). Sign in to GitHub and check the file against [SHA256SUMS.txt](https://github.com/ashtonkstehenson-ui/Standard-Procedures-ModPack/releases/download/v1.10.0/SHA256SUMS.txt). Everyone in the lobby needs the same version.
 
 ![Mountainside in Standard Procedures](Intruder%20Maps/Maps/mountainside/thumbnail.png)
 
@@ -27,7 +29,7 @@ Look for **CASH RUN / 4 MODES / 7 MAPS / DOUBLE STITCH / FIELD KIT** above **HOS
 
 Setup shows the resolved paths before installation. Select **Details & removal** to view or copy them. Later, open **File locations.cmd** from the pack folder, even with Steam closed.
 
-* The default install is `%LOCALAPPDATA%\Standard Procedures Mods\Cash Run Map Pack\1.10.0`. A portable copy lives where you extract it. Allow about 1.04 GiB for the pack, including 408 MiB in its private `Game` folder. Allow extra space for temporary files and the roughly 501 MiB download.
+* The default install is `%LOCALAPPDATA%\Standard Procedures Mods\Cash Run Map Pack\1.10.0`. A portable copy lives where you extract it. Allow about 1.04 GiB for the pack, including 408 MiB in its private `Game` folder. Allow extra space for temporary files and the roughly 530 MiB download.
 * The game keeps outfit choices, settings, logs and cached shaders in `%APPDATA%\Godot\app_userdata\Standard Procedures - Cash Run Map Pack 1.7`. The first-run helper may also leave settings in `%APPDATA%\Godot\app_userdata\SP Double Stitch Builder`.
 * The installer can create a versioned desktop shortcut. You can remove the download after installation. The pack stays on disk when closed and needs no background service. Keep the settings folders to preserve your outfits and preferences.
 
@@ -153,7 +155,11 @@ On Tutorial, walk through the opening in the gallery and press **J** at the ladd
 
 ### Gun Game
 
-Join **ZELENOMASH** to compete. Everyone plays for themselves. The camera stays overhead during setup. At the start you receive a loaded PM. Each kill with your issued weapon advances you one stage. Finish with the PB to win. A dropped or empty gun is replaced after three seconds. Death costs three seconds and preserves your stage.
+Join **ZELENOMASH** to compete. Everyone plays for themselves. The camera stays overhead during setup. With the default rules you start with a loaded PM, advance one stage per kill with your issued weapon and finish with the PB to win. Death costs three seconds and preserves your stage.
+
+**Bandages** start at one on every spawn. Each credited kill adds one use, even when the stage takes several kills. The HUD shows the total. Press **4** when prompted to draw the stack into a free hand. Hold that hand’s use button to heal. If slot 4 is already taken, open the inventory with **Tab**. Unused bandages expire on death.
+
+**Weapon hand** follows your last **X** swap. Reloads, weapon upgrades and respawns preserve your chosen side while that hand is usable. Empty or dropped guns get a fully loaded replacement after three seconds by default. Resupplies are unlimited and leave the bandage count alone.
 
 **PM → ROOK 9 → STECHKIN → HUSH 20 → REGENT .50 → KEDR → LYNX 9 → MP5 → SWIFT SD → VORTEX 9 → AKS-74U → KESTREL 54 → AKMS → JACKAL 762 → AS VAL → WARDEN L → ATLAS 100 → SVD → ARGUS 76 → FALCON DMR → PIKE LR → BISON 6 → SABLE 2 → SAWED-OFF → PB**
 

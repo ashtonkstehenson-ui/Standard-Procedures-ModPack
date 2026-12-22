@@ -57,6 +57,7 @@ func _play_ladder():
 				if mode.scores[uid] != stage: break
 		if not check(is_instance_valid(target) and not target.alive and target.get_meta("gg_hit", []) == [target.death_contributors.size(), uid, id], "lethal hit credited to " + id): return
 		if not check(mode.scores[uid] == stage + 1 and mode.hud.ranks[uid] == stage + 1, "one promotion to %d/%d" % [stage + 1, total]): return
+		if not check(mode.bandage_count(uid) == stage + 2, "one starter and %d kill bandages" % (stage + 1)): return
 		if stage + 1 < mode.GUNS.size():
 			await frames(120)
 			if not check(not is_instance_valid(target) and gear.all(func(item): return not is_instance_valid(item)), "target and old equipment removed"): return

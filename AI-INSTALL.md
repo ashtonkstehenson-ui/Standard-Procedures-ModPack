@@ -6,6 +6,8 @@
 
 ## Verify the package
 
+Invited friends can sign in to the [private 1.10.0 release](https://github.com/ashtonkstehenson-ui/Standard-Procedures-ModPack/releases/tag/v1.10.0) and choose the named setup EXE or portable ZIP under Assets. GitHub’s automatic source archives are for development.
+
 1. Confirm Windows x64 and **Standard Procedures 1.0.6** from Steam, app **3585490**, build **27543873**. Check `steamapps\appmanifest_3585490.acf` in the game's library. Keep Steam signed in and close the game with the player's approval.
 2. Obtain permission before downloading anything. Use the supplied Cash-Run-Map-Pack-1.10.0-Setup.exe or Cash-Run-Map-Pack-1.10.0.zip. Each contains Field Kit, Double Stitch, the seven community maps, Defusal, Gun Game, Cash Run and Bank Raid. No additional mod, Workshop subscription, Intruder installation, Python or administrator access is needed.
 3. Compare the complete SHA-256 of the selected file with its matching entry in the supplied SHA256SUMS.txt. In PowerShell, replace the example path with the actual downloaded file.
@@ -56,6 +58,8 @@ With launch approval, open the new shortcut or double-click **Play Cash Run.cmd*
 - For an optional night test, choose Cash Run in the offline lobby. Set **F6 → Player Rules → Lighting → Night → Apply**. During setup choose the free **Field Medic** kit, then buy goggles for 125 P under [Armory → Night](images/Night-Armory.png). Close the shop and hold the Hush 20. Aim to check the flashlight. Cycle **L** through On, Off and Auto. Press **N** twice and confirm the view brightens in green, then returns to normal. Restore the previous lighting setting after the test.
 - In an offline lobby select **Gun Game** and open **Match Rules** or press **F6**. Confirm that Marathon previews 50 stages and that **Player Rules** offers the match clock. Use **Cancel** to leave existing settings alone. Do not overwrite the player's saved presets. Other modes should show controls for player settings and, where applicable, objectives.
 - Report the exact command-file path, hash result, preparation status and in-game checks actually completed. If launch permission was withheld, leave the game closed and report startup as unverified.
+
+- In offline Gun Game, check for one bandage on spawn. Hit **X**, empty the starting PM and confirm the replacement comes back on that side. Shoot the practice target for a second bandage. Check that pressing **4** when prompted draws it into the free hand. After a death, confirm the next life begins with one bandage.
 
 Every friend should open the same release before joining a private lobby through Steam. Live multiplayer remains unverified. This release includes the 1.9.1 item preview cleanup for shutdown.
 

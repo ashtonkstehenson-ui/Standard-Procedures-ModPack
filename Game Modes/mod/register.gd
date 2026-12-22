@@ -32,6 +32,18 @@ func _watch_level(node: Node) -> void:
 	if node is Level:
 		node.child_entered_tree.connect(_watch_mode)
 
+# The native player removes the next action label from its queue after
+# processing a swap or reload. Free that detached label once removal finishes.
+func _watch_player(node: Node) -> void:
+	if node is Player:
+		var queue := node.get_node_or_null("CanvasLayer/queue_vbox")
+		if queue and not queue.child_exiting_tree.is_connected(_release_action):
+			queue.child_exiting_tree.connect(_release_action, CONNECT_DEFERRED)
+
+func _release_action(child: Node) -> void:
+	if is_instance_valid(child) and child is Label and not child.get_parent():
+		child.queue_free()
+
 # The native item list builds a temporary 3D scene per entry. It never adds
 # those previews to the tree, so removing the menu cannot release them.
 # Keep the original buttons, icons, filters, colours and input handlers.
@@ -124,6 +136,7 @@ func _ready() -> void:
 	# selections, level load request, or spawned object exists.
 	spawner.set_script(RuleSpawner)
 	spawner.child_entered_tree.connect(_watch_level)
+	get_tree().node_added.connect(_watch_player)
 	spawner.child_entered_tree.connect(TeamSpawns.on_level)
 	Signalbuffer.human_spawned.connect(Rules.on_spawn)
 	await get_tree().process_frame
