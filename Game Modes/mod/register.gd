@@ -32,8 +32,50 @@ func _watch_level(node: Node) -> void:
 	if node is Level:
 		node.child_entered_tree.connect(_watch_mode)
 
+# The native item list builds a temporary 3D scene per entry. It never adds
+# those previews to the tree, so removing the menu cannot release them.
+# Keep the original buttons, icons, filters, colours and input handlers.
+class ItemPreview extends SpawnableListing:
+	func setup(id: String) -> String:
+		var preview: Node3D = Globals.object_list[id].instantiate()
+		var ammunition := ""
+		if not is_instance_valid(preview):
+			queue_free()
+			return ammunition
+		if preview.is_in_group("magazine") and id != "vog_grenade":
+			queue_free()
+		else:
+			icon_texturerect.texture = Globals.get_item_inventory_icon(id)
+			text = preview.inventory_name if preview is Item else id.capitalize()
+			keywords.append(id)
+			if preview is Item:
+				keywords.append(text)
+			if preview is Melee:
+				keywords.append("melee")
+			if preview is Medicine:
+				keywords.append("medicine")
+			if preview is Weapon:
+				keywords.append("weapon")
+				if not preview.valid_magazine_ids.is_empty():
+					ammunition = preview.valid_magazine_ids.front()
+			set_color(preview)
+			if not preview is PhysicsObject:
+				queue_free()
+		preview.free()
+		return ammunition
+
+func _prepare_listing(button: Node) -> void:
+	if button is SpawnableListing:
+		button.set_script(ItemPreview)
+
 func _watch_mode(node: Node) -> void:
-	if node is GamemodeManager and node.gamemode_reference in Globals.gamemode_references:
+	if not node is GamemodeManager:
+		return
+	# Called before the mode's children enter the tree. Only observe this
+	# menu's list so the hook also goes away when the match ends.
+	for box in node.find_children("spawnable_item_box", "HFlowContainer", true, false):
+		box.child_entered_tree.connect(_prepare_listing)
+	if node.gamemode_reference in Globals.gamemode_references:
 		Rules.resolve(node)
 
 func _ready() -> void:

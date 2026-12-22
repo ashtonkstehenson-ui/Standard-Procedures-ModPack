@@ -1,3 +1,3 @@
 # Install Cash Run
 
-Use the [combined installation instructions](../AI-INSTALL.md) for Standard Procedures ModPack 1.9.0. Launch **Play Cash Run.cmd** beside Play.exe at the root of the package to enable Field Kit, Double Stitch, all four modes, the Windows mouse fix and all seven maps.
+Use the [combined installation instructions](../AI-INSTALL.md) for Standard Procedures ModPack 1.9.1. Launch **Play Cash Run.cmd** beside Play.exe at the root of the package to enable Field Kit, Double Stitch, all four modes, the Windows mouse fix and all seven maps.

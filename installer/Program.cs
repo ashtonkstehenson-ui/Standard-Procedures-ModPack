@@ -12,12 +12,12 @@ using Microsoft.Win32;
 
 [assembly: AssemblyTitle("Cash Run Map Pack")]
 [assembly: AssemblyProduct("Standard Procedures Mods")]
-[assembly: AssemblyVersion("1.9.0.0")]
+[assembly: AssemblyVersion("1.9.1.0")]
 
 internal static class Package {
     internal const string Title = "Cash Run Map Pack";
     internal const string GameExe = "Standard_Procedures.exe";
-    internal const string Version = "1.9.0";
+    internal const string Version = "1.9.1";
     const string PackName = "Standard_Procedures.pck";
     const string PatchedPack = "68C27D7A0CFBE5223B9653A513BC2B64B0000CE96FBB350430F0393FF62C7F76";
     const string PatchDigest = "EF5CF633755AFC564FA66D0E6F01F9C236879CABA8295CB4087BC73F213CE6F3";
