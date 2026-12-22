@@ -14,7 +14,7 @@ var initialized = false
 
 func _ready():
 	if not has_node("/root/GameModes"):
-		ProjectSettings.set_setting("application/config/version", "1.0.6-stitch1")
+		ProjectSettings.set_setting("application/config/version", "1.0.6-stitch2")
 	tables = [CosmeticLayerManager.accessory_type_lookup, CosmeticLayerManager.top_type_lookup, CosmeticLayerManager.pants_type_lookup]
 	for team in [1,2]:
 		for slot in 3:
@@ -36,6 +36,7 @@ func _ready():
 	for row in rack.DENIM + rack.LOUNGE: garment(1,2,row)
 	for row in rack.FIELD + rack.RESPONSE + rack.PARADE: garment(2,1,row)
 	for row in rack.BOOTS + rack.PARADE_PANTS: garment(2,2,row)
+	var disguise=load(folder.path_join("incognito.gd")).new().disguise()
 	for t in [1,2]:
 		var designer=load(folder.path_join("millinery.gd" if t==1 else "headgear.gd")).new()
 		var rows=rack.HATS if t==1 else rack.HELMETS
@@ -48,6 +49,8 @@ func _ready():
 		if t==1:
 			tables[0][1][-1].set_meta("ds_rotor",comic.rotor())
 			tables[0][1][-1].set_meta("ds_hub",comic.hub())
+		# Append after all existing indices, including Whirlybird's rotor.
+		headwear(t,0,["Incognito","15151b","211e25","Bushy brows, thick glasses and a very convincing fake nose."],disguise,false,true)
 		print("[Double Stitch] Team ",t," tops ",tables[1][t].size()," pants ",tables[2][t].size()," accessories ",tables[0][t].size())
 	icons=load(folder.path_join("candy_icon.gd")).new().install()
 	Globals.object_list["ds_lollipop"]=load(folder.path_join("lollipop.tscn"))
@@ -244,8 +247,8 @@ func style_cut(ref,cut,primary,accent,slot):
 		if i==1 and ref.forced_pants_resource!=null: channels.append("custom1")
 		swatches(ref,i,options if channels.has("custom%d"%i) else [])
 
-func headwear(team,index,row,extra,comic=false):
-	var is_hat=team==1
+func headwear(team,index,row,extra,comic=false,face=false):
+	var is_hat=team==1 or face
 	var base=tables[0][2][1 if is_hat or comic else index%9]
 	var ref=base.duplicate()
 	ref.name=row[0]

@@ -180,7 +180,7 @@ internal sealed class FileLocations : Form {
         Line(box,Package.Root,false);
         Line(box,"Private game copy   /   408 MiB included",true);
         Line(box,Package.GamePath,false);
-        Line(box,"Outfits and settings shared by 1.5 and 1.6, plus logs and shader cache",true);
+        Line(box,"Outfits, settings, logs and shader cache for 1.7",true);
         Line(box,Package.DataPath(Package.ProfileName),false);
         Line(box,"Setup helper settings",true);
         Line(box,Package.DataPath(Package.BuilderName),false);
@@ -201,7 +201,7 @@ internal sealed class FileLocations : Form {
             Line(box,"Keeping or removing the pack",true);
             Line(box,"The pack stays on disk after you quit. It uses about 1.04 GiB plus settings and cache. Allow extra room during setup. Nothing needs to run in the background.",false);
             Line(box,"You can remove the downloaded installer or ZIP once setup succeeds. To uninstall, close the game and remove the pack folder and its shortcut. This also removes the private game copy. Steam files stay unchanged.",false);
-            Line(box,"Keep both settings folders to preserve your data. Versions 1.5 and 1.6 use the same 1.5 profile for outfits and preferences. Double Stitch also uses the setup helper folder.",false);
+            Line(box,"Keep both settings folders to preserve your data. Version 1.7 keeps new accessory choices separate from older outfits and settings. Double Stitch also uses the setup helper folder.",false);
             Line(box,"Open File locations.cmd inside the pack to see this list again. Select any path and press Ctrl+C to copy it.",false);
         }
         box.Select(0,0);

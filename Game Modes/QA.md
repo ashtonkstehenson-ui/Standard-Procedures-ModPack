@@ -1,4 +1,12 @@
-# Standard Procedures ModPack 1.4.2 verification
+# Standard Procedures ModPack verification
+
+## 1.7.0 Gun Game
+
+Use the `SP Pack Lab` profile, the six normal autoloads in launcher order and `Game Modes/tests/arsenal.gd` as the final test autoload. Set `MP_RESULTS` to a separate writable folder and run offline at 60 fixed frames per second. Allow at least 12,000 frames.
+
+On Street, 10 stock guns and 12 Field Kit guns each received one credited kill. The test aims the muzzle by script, then activates the weapon, checks live projectiles, tracks damage and observes the stage change. It reached a PB win and returned to the lobby. The separate `modes.gd` run with `-- all guns` verified spawn, death and re-equipping on eleven maps. Several tests exited abnormally during shutdown after recording their final result. Separate-account multiplayer remains untested.
+
+## 1.4.2 archive
 
 Windows, Standard Procedures 1.0.6, Steam build 27543873. Use the same pack on every machine. The version in the game log should be `1.0.6-cr7maps142`. Earlier desktop launchers can still open older copies.
 

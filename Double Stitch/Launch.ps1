@@ -111,7 +111,7 @@ try {
     Assert-DoubleStitchPath $builder
     Assert-DoubleStitchPath $wardrobe
     $mod = Join-Path $PSScriptRoot 'mod'
-    foreach ($entry in 'collection.gd','picker.gd','headgear.gd','millinery.gd','mascots.gd',
+    foreach ($entry in 'collection.gd','picker.gd','headgear.gd','millinery.gd','incognito.gd','mascots.gd',
         'novelty.gd','spinner.gd','sweets.gd','lollipop.gd','lollipop.tscn','candy_icon.gd','fabric/colors.json') {
         Assert-DoubleStitchPath (Join-Path $mod $entry)
     }

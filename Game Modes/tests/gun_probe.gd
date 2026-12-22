@@ -148,7 +148,7 @@ func exercise():
 			if not check(not is_instance_valid(previous) and replacement.alive and replacement.is_grounded and equipped(2), "respawn preserved rank"):
 				return
 			await shot("respawn")
-		if stage == 8:
+		if stage == mode.GUNS.size()-2:
 			await shot("final-weapon")
 	await frames(90)
 	if not check(mode.current_phase == mode.PHASE.FINALWIN and mode.winner_id == player_id, "single winner"):
@@ -203,6 +203,9 @@ func equipped(stage: int) -> bool:
 		return false
 	if gun is Barrel:
 		return gun.get_current_chamber_state() == Barrel.CHAMBER_STATE.ACTIVE
+	if gun.id in ["fk_pike","fk_bison"]:
+		return gun.get("is_chambered_shell_active") and gun.bullets_left==gun.max_bullets
+	if gun.id in ["fk_warden","fk_atlas"] and not gun.get("is_locked_in"):return false
 	var mag = gun.find_attachment("magazine")
 	return mag and mag.bullets_left > 0 and mag.id in gun.valid_magazine_ids
 

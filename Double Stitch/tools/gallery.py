@@ -15,6 +15,7 @@ OUT = ROOT / "Release/Fit Review"
 SLOTS = ("top", "pants", "accessory")
 N = ((18, 7, 3), (13, 3, 9))
 WHIRLYBIRD = (0, 2, 13)  # Zelenomash accessory number 13 has its own capture pass.
+INCOGNITO = ((0, 2, 14), (1, 2, 31))  # Same accessory name, separate team selectors.
 # These one-based Zelenomash entries include suits, coveralls and long coats.
 # Favor individually selected trousers with a short jacket in both pose sets.
 EXCLUDE_TOP = ({25, 26, 29, 30, 31, 32, 33, 36, 48, 49, 54}, set())
@@ -35,7 +36,7 @@ def read_entries(lines):
     definitions = (ROOT / "mod/collection.gd").read_text(encoding="utf-8")
     palette = json.loads((ROOT / "mod/fabric/colors.json").read_text(encoding="utf-8"))
     pages = read_list((ROOT / "mod/picker.gd").read_text(encoding="utf-8"), "PAGES")
-    require(len(lines) in (106, 124, 125), "Expected 106, 124 or 125 menu entries")
+    require(len(lines) in (106, 124, 125, 127), "Expected 106, 124, 125 or 127 menu entries")
     extra = 3 if len(lines) >= 124 else 0
     groups = ["STREET", "AFTER", "DENIM", "FIELD", "RESPONSE", "BOOTS", "HATS", "HELMETS"]
     if extra:
@@ -58,12 +59,18 @@ def read_entries(lines):
         key = team, kind, number
         require(key not in records and team in (0, 1), f"Bad catalog entry {line}")
         count = N[team][kind]
-        if key == WHIRLYBIRD and len(lines) == 125:
-            # An additional hat does not increase either clothing range.
-            sources.setdefault(name, ("A Zelenomash propeller cap with a lollipop.", "#ebbc6d"))
+        if key in INCOGNITO and len(lines) == 127:
+            # This shared piece is appended in wardrobe.gd once per team.
+            require(name == "Incognito", f"Expected Incognito at {line}")
+            description, color = "Bushy brows, thick glasses and a very convincing fake nose.", "#15151b"
         else:
-            require(count < number <= count * 3 + extra, f"Invalid selector {line}")
-        description, color = sources.pop(name)
+            if key == WHIRLYBIRD and len(lines) >= 125:
+                # An additional hat does not increase either clothing range.
+                sources.setdefault(name, ("A Zelenomash propeller cap with a lollipop.", "#ebbc6d"))
+            else:
+                require(count < number <= count * 3 + extra, f"Invalid selector {line}")
+            require(name in sources, f"Unrecognized or repeated item {line}")
+            description, color = sources.pop(name)
         page = "Silly" if number > 3 * count else pages[team][(kind + 1) % 3][(number - 1) // count]
         records[key] = dict(team=team, slot=kind, num=number, name=name,
                             page=page, desc=description, chip=color)
@@ -77,6 +84,8 @@ def outfit(team, i, armed):
     if team == 0 and i == 57:
         # Dedicated accessory capture. There are no new top or pants selectors.
         return (55, 22, WHIRLYBIRD[2])
+    if i == (58, 42)[team]:
+        return (3 * tops + 1, 3 * pants + 1, INCOGNITO[team][2])
     require(tops <= i < tops * 3 + 3, f"Unexpected top {i}")
     if i >= 3 * tops:
         # Each bonus outfit is captured together in all five poses.
@@ -122,6 +131,7 @@ def link_views(entries):
         106: dict(t0=144, w0=36, h0=24, t1=104, w1=26, h1=72),
         124: dict(t0=156, w0=39, h0=36, t1=116, w1=29, h1=84),
         125: dict(t0=160, w0=40, h0=40, t1=116, w1=29, h1=84),
+        127: dict(t0=164, w0=41, h0=44, t1=120, w1=30, h1=88),
     }[len(entries)]
     require(Counter(name[:2] for name in images) == expected, "Wrong image coverage")
     return sorted(images)

@@ -38,7 +38,7 @@ func _ready():
 			var row=rows[slot]
 			var refs=tab.get_cosmetic_references(slot)
 			var names=[]
-			check(refs.size()==row.size*3+3+(1 if team==1 and slot==0 else 0),"wrong slot count")
+			check(refs.size()==row.size*3+3+(1 if team==1 and slot==0 else 0)+(1 if slot==0 else 0),"wrong slot count")
 			for i in refs.size():
 				var page=mini(3,int(i/row.size))
 				var b=tab.find_cosmetic_selector(slot,i)

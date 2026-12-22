@@ -5,8 +5,19 @@ extends "res://levels/gamemodes/arena/gamemode_arena.gd"
 const HUD = preload("gun_hud.gd")
 const Sites = preload("sites.gd")
 const RANDOM_SPAWN = preload("res://levels/mechanics/random_spawnpoint.tscn")
-const GUNS := ["pm", "aps", "kedr", "mp", "suchka", "akms", "devyatka", "svds", "toz", "pb"]
-const TITLES := ["PM", "STECHKIN", "KEDR", "MP5", "AKS-74U", "AKMS", "AS VAL", "SVD", "SAWED-OFF", "PB"]
+# Keep stock stages in order and leave PB as the finisher.
+const GUNS := [
+	"pm", "fk_rook", "aps", "fk_hush", "kedr", "fk_lynx",
+	"mp", "fk_swift", "suchka", "fk_kestrel", "akms", "fk_jackal",
+	"devyatka", "fk_warden", "fk_atlas", "svds", "fk_argus", "fk_pike",
+	"fk_bison", "fk_sable", "toz", "pb"
+]
+const TITLES := [
+	"PM", "ROOK 9", "STECHKIN", "HUSH 20", "KEDR", "LYNX 9",
+	"MP5", "SWIFT SD", "AKS-74U", "KESTREL 54", "AKMS", "JACKAL 762",
+	"AS VAL", "WARDEN L", "ATLAS 100", "SVD", "ARGUS 76", "PIKE LR",
+	"BISON 6", "SABLE 2", "SAWED-OFF", "PB"
+]
 const RESPAWN := 3.0
 const RESUPPLY := 3.0
 
@@ -179,11 +190,21 @@ func _equip(human: Human) -> void:
 	if is_instance_valid(arm.attached_item):
 		Network.send(0, arm.attached_item, "RPC_detach")
 	Network.send(0, gun, "RPC_attach", [arm.hand.get_path(), arm.get_path()])
-	if not gun is Barrel:
-		var mag: Item = Globals.spawn_object("magazine_" + gun.id, id, human.hips.global_position)
-		Network.send(0, mag, "RPC_attach", [gun.magazine_point.get_path(), gun.get_path()])
-		gear.append(mag)
-	Network.send(0, self, "RPC_load_gun", [gun.get_path()])
+	if gun.has_meta("fk_model"):
+		# The same native magazine and chambering path as the Armory. Field
+		# Kit fills internal chambers when each gun spawns on every peer.
+		var kit=get_node("/root/FieldKit")
+		var model:String=gun.get_meta("fk_model")
+		if model not in kit.INTERNAL:
+			var magazine:Item=Globals.spawn_object(kit.Catalog.WEAPONS[model].mag,id,human.hips.global_position)
+			kit._load(gun,magazine)
+			gear.append(magazine)
+	else:
+		if not gun is Barrel:
+			var mag: Item = Globals.spawn_object("magazine_" + gun.id, id, human.hips.global_position)
+			Network.send(0, mag, "RPC_attach", [gun.magazine_point.get_path(), gun.get_path()])
+			gear.append(mag)
+		Network.send(0, self, "RPC_load_gun", [gun.get_path()])
 	issued[id] = gear
 	without_gun.erase(id)
 

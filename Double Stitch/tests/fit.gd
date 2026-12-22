@@ -2,6 +2,27 @@ extends Node
 # Capture each cut through the actual dressing room. No changes to preferences.
 var out=OS.get_executable_path().get_base_dir()+"/fit"
 var menu
+const INCOGNITO_ROWS=[58,42]
+const WHIRLYBIRD_ROW=57
+
+# The appended hats have dedicated captures but no extra tops or pants.
+# Keep Whirlybird and both Incognito outfits on the first Silly outfit.
+func capture_rows(team,args):
+	if args.has("spin"): return [WHIRLYBIRD_ROW] if team==0 else []
+	if args.has("incognito"): return [INCOGNITO_ROWS[team]]
+	return range(INCOGNITO_ROWS[team]+1)
+
+func outfit(team,i,armed):
+	var n=[18,13][team]
+	var pants=[7,3][team]
+	var acc=[3,9][team]
+	if i>=3*n:
+		var extra=i-3*n
+		var suit=extra if extra<3 else 0
+		return [3*acc+extra,3*n+suit,3*pants+suit]
+	if i<n: return [i%acc,i,i%pants]
+	return [acc+(i-n)%(2*acc),i,pants+(i-n+(5 if armed else 0))%(2*pants)]
+
 func frames(count):
 	for i in count: await get_tree().process_frame
 
@@ -30,11 +51,11 @@ func _ready():
 		var tab=menu.Tabs.get_tab_control(j)
 		await frames(12)
 		var n=[18,13][j]
-		var pants=[7,3][j]
 		var acc=[3,9][j]
-		for i in range(n*3+3 if args.has("spin") else 0,n*3+(4 if j==0 else 3)):
-			var own=[3*acc+i-n*3,i,3*pants+i-n*3] if i>=n*3 else [i%acc if i<n else acc+(i-n)%(2*acc),i,i%pants if i<n else pants+(i-n)%(2*pants)]
-			if i==57: own=[12,54,21]
+		var rows=capture_rows(j,args)
+		if rows.is_empty(): continue
+		for i in rows:
+			var own=outfit(j,i,false)
 			for s in [1,2,0]:
 				var b=tab.find_cosmetic_selector(s,own[s])
 				if b.can_process(): b.pressed.emit()
@@ -53,11 +74,10 @@ func _ready():
 			menu._on_rotation_slider_value_changed(PI)
 			menu._on_weapon_button_pressed()
 			await frames(100)
-			for i in range(n*3+3 if args.has("spin") else 0,n*3+(4 if j==0 else 3)):
+			for i in rows:
+				var own=outfit(j,i,true)
 				for s in [1,2,0]:
-					var ix=[3*acc+i-n*3,i,3*pants+i-n*3][s] if i>=n*3 else [i%acc if i<n else acc+(i-n)%(acc*2),i,i%pants if i<n else pants+(i-n+5)%(pants*2)][s]
-					if i==57: ix=[12,54,21][s]
-					var b=tab.find_cosmetic_selector(s,ix)
+					var b=tab.find_cosmetic_selector(s,own[s])
 					if b.can_process(): b.pressed.emit()
 					await frames(2)
 				await frames(5)

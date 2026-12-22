@@ -8,10 +8,18 @@ Open **Customize** and choose **Zelenomash** or **SMOG**. Each row has four page
 
 | Team | Tops | Pants | Accessories | Total | Added |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Zelenomash | 57 | 24 | 13 | 94 | 66 |
-| SMOG | 42 | 12 | 30 | 84 | 59 |
+| Zelenomash | 57 | 24 | 14 | 95 | 67 |
+| SMOG | 42 | 12 | 31 | 85 | 60 |
 
 Stock items keep their original order, including the empty accessory choice. New clothes use the game's own garment cuts with custom tailoring, patterns and finishes. Each team's regular pages and Silly page contain new choices. SMOG can mix pants independently. A few Zelenomash outfits have matching trousers built into the top.
+
+Matching trousers take the top's color while equipped. Your independent pants colors return when you switch back, even after you save.
+
+## Incognito
+
+For glasses with bushy eyebrows, a rubber nose and a mustache, choose **Accessory → Silly → 14** on Zelenomash or **Accessory → Silly → 31** on SMOG. Pick the frame and hair finishes, then click **Apply Changes**. A gas mask hides the disguise until you take the mask off.
+
+All hats, helmets and disguises are cosmetic. A shot passing through the part that sticks out beyond the head does no damage there. The usual armor and head damage still apply when a bullet hits the head.
 
 ## Whirlybird
 

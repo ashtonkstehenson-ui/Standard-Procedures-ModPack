@@ -1,10 +1,10 @@
-# Field Kit • Standard Procedures ModPack 1.6.0
+# Field Kit • Standard Procedures ModPack 1.7.0
 
 **Press B during round setup.** Choose **Kits** for a complete loadout or **Armory** in the upper right for individual weapons, parts and extra kits. If you rebound Buy Menu, use that key instead.
 
 Start the combined pack with **Play Cash Run.cmd** in the root folder. See the [installation guide](../AI-INSTALL.md). Every participant needs the same combined version. Select **Host → Offline → Cash Run** to practice. Join a team and start the round. Try Trooper for 200 P, then buy a compact suppressor for its Kestrel from **Armory → Barrel** for 50 P.
 
-The regular buy phase supports Field Kit in Cash Run, Defusal and Bank Raid. Gun Game assigns its own weapons. Briefing-only rounds and the Melee Kits or Free Market Kits settings retain their original rules.
+The regular buy phase supports Field Kit in Cash Run, Defusal and Bank Raid. Gun Game assigns all 12 Field Kit firearms and the 10 original guns across 22 stages. Everyone starts with a PM and finishes with a PB. The shop stays closed in that mode. Briefing-only rounds and the Melee Kits or Free Market Kits settings retain their original rules.
 
 ## Buy menu
 

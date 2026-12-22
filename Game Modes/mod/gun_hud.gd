@@ -21,8 +21,8 @@ func setup(manager) -> void:
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(panel)
 	panel.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	panel.offset_left = -190
-	panel.offset_right = 190
+	panel.offset_left = -225
+	panel.offset_right = 225
 	panel.offset_top = 18
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color("0a1019e6")

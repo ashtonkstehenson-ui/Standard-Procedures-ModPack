@@ -12,6 +12,21 @@ The first command runs the real clothing selectors, swatches and presets. It rep
 
 The verifier invokes `Launch.ps1 -PrepareOnly`, which validates the installed game and refreshes the player cache's reference to this source folder. It copies the five verified files to `Lab\Verify-27543873`. Only this separate copy loads the tests. To use another Steam library, append `-GameDir "D:\Steam\steamapps\common\Standard Procedures"` with the correct location. The player cache and test copy each use about 405 MiB, plus any captures.
 
+## Accessory hits and saved outfits
+
+Run the following from the Double Stitch source directory. Keep the two linked-outfit runs in order. These tests use dedicated Hits and Linked lab profiles.
+
+```powershell
+.\tests\Verify.ps1 hits -Extra 1
+.\tests\Verify.ps1 hits -Extra 2
+.\tests\Verify.ps1 projectile -Extra 1
+.\tests\Verify.ps1 projectile -Extra 2
+.\tests\Verify.ps1 linked
+.\tests\Verify.ps1 linked -Extra reload
+```
+
+The ray test compares all accessories against the original head after spawn protection expires. The headless projectile test fires through Catch of the Day or Duck Patrol, then checks a direct hit. The linked tests check color changes, switching teams, Apply Changes and restoring the saved outfit. For Incognito close-ups run `tests\Verify.ps1 fit -Extra '0 1 incognito'`.
+
 ## Rendered checks
 
 ```powershell

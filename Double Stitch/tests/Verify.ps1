@@ -14,7 +14,10 @@ $ErrorActionPreference = 'Stop'
 Import-Module "$PSHOME\Modules\Microsoft.PowerShell.Utility"
 $root = Split-Path -Parent $PSScriptRoot
 $testFile = Join-Path $PSScriptRoot "$Test.gd"
-$profileDir = Join-Path ([Environment]::GetFolderPath('ApplicationData')) 'Godot\app_userdata\SP Double Stitch Lab'
+$profileName = 'SP Double Stitch Lab'
+if ($Test -eq 'linked') { $profileName += ' Linked' }
+if ($Test -in 'hits','projectile') { $profileName += ' Hits' }
+$profileDir = Join-Path ([Environment]::GetFolderPath('ApplicationData')) "Godot\app_userdata\$profileName"
 $cache = Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'SPDoubleStitch\Game-27543873'
 $projectLab = Join-Path $root 'Lab'
 $lab = Join-Path $projectLab 'Verify-27543873'
@@ -32,8 +35,28 @@ if ($Test -eq 'round' -and ($visual -or $Extra -notmatch '^[12]( |$)')) {
 if ($Test -eq 'round' -and ![IO.File]::Exists((Join-Path $profileDir 'preferences.save'))) {
     throw 'Run catalog first to create an outfit in the dedicated test profile.'
 }
-if ($Test -eq 'fit' -and $Extra -and $Extra -notmatch '(^| )[01]( |$)') {
-    throw 'Fit expects no filter, or a team number 0 or 1 with optional head, body or spin.'
+if ($Test -in 'linked','hits','projectile' -and $Vanilla) {
+    throw "$Test requires the Double Stitch autoload."
+}
+if ($Test -eq 'linked') {
+    if ($Extra -cnotin '','reload') { throw 'Run linked first and linked -Extra reload second.' }
+    if ($Extra -eq 'reload' -and ![IO.File]::Exists((Join-Path $profileDir 'preferences.save'))) {
+        throw 'Run linked without -Extra first to save the independent trouser colors.'
+    }
+}
+if ($Test -eq 'hits' -and $Extra -notmatch '^[12]$') {
+    throw 'Run hits with -Extra 1 or -Extra 2.'
+}
+if ($Test -eq 'projectile' -and ($visual -or $Extra -notmatch '^[12]( +[0-9]+)?$')) {
+    throw 'Run projectile headless with -Extra 1 or -Extra 2 and an optional zero-based tall accessory index.'
+}
+if ($Test -eq 'fit' -and $Extra) {
+    $tokens = $Extra -split ' +'
+    if ($Extra -cnotmatch '(^| )[01]( |$)' -or ($tokens -cnotmatch '^(0|1|head|body|spin|incognito)$') -or
+        ('head' -in $tokens -and 'body' -in $tokens) -or
+        ('spin' -in $tokens -and ('0' -notin $tokens -or 'incognito' -in $tokens))) {
+        throw 'Fit accepts 0 or 1 with optional head or body, plus incognito for either team or spin for team 0.'
+    }
 }
 if ($root -match '\\steamapps\\common\\' -or [IO.File]::Exists((Join-Path $root 'Standard_Procedures.pck'))) {
     throw 'Extract this source package outside the Steam game before running tests.'
@@ -107,7 +130,7 @@ function Initialize-VerifierLab {
             throw "Unexpected lab file $to. Move the lab aside and retry."
         }
     }
-    $config = @($marker,'[application]','run/flush_stdout_on_print=true','config/name="SP Double Stitch Lab"','[autoload]')
+    $config = @($marker,'[application]','run/flush_stdout_on_print=true',('config/name="' + $profileName + '"'),'[autoload]')
     if (!$Vanilla) { $config += 'DoubleStitch="*' + $root.Replace('\','/') + '/mod/wardrobe.gd"' }
     $config += 'DSCheck="*' + $testFile.Replace('\','/') + '"'
     [IO.File]::WriteAllLines($cfg,[string[]]$config,$utf8)
@@ -115,11 +138,11 @@ function Initialize-VerifierLab {
 
 function Test-VerifierLog([string] $LogPath) {
     $lines = @(Get-Content -LiteralPath $LogPath -Encoding UTF8)
-    $lines | Where-Object { $_ -match '^(\[Double Stitch\]|TEST |READ |PROFILE |SCRIPT ERROR)' } | Write-Host
+    $lines | Where-Object { $_ -match '^(\[Double Stitch\]|TEST |PROJECTILE |READ |PROFILE |SCRIPT ERROR)' } | Write-Host
     $known = 0
     for ($i = 0; $i -lt $lines.Count; $i++) {
         $line = $lines[$i]
-        if ($line -match '^(SCRIPT ERROR|TEST (?:ROUND )?FAIL\b)') { throw $line }
+        if ($line -match '^(SCRIPT ERROR|TEST (?:(?:ROUND|LINKED|HITS) )?FAIL\b|PROJECTILE FAIL\b)') { throw $line }
         if ($line -notmatch '^ERROR:') { continue }
         # The dummy rendering backend emits these diagnostics in stock tests too.
         # Match both message and source so other material errors remain fatal.
@@ -135,8 +158,11 @@ function Test-VerifierLog([string] $LogPath) {
     }
     if ($known) { Write-Warning "Observed $known known headless renderer diagnostics. Full messages remain in the log." }
     $ok = switch ($Test) {
-        'catalog' { '^TEST TOTAL items=\d+ additions=\d+ outfits=\d+ dye_channels=\d+ failures=0$' }
+        'catalog' { '^TEST TOTAL items=180 additions=127 outfits=\d+ dye_channels=\d+ failures=0$' }
         'round' { '^TEST ROUND PASS team=' + $Extra.Substring(0,1) + '\b' }
+        'linked' { if ($Extra) { '^TEST LINKED reload errors=0$' } else { '^TEST LINKED save errors=0$' } }
+        'hits' { if ($Extra -eq '1') { '^TEST HITS PASS team=1 accessories=14\b' } else { '^TEST HITS PASS team=2 accessories=31\b' } }
+        'projectile' { '^PROJECTILE PASS team=' + $Extra.Substring(0,1) + '\b' }
         'fit' { '^TEST FIT PASS$' }
         'look' { '^TEST done$' }
         'preview' { '^TEST clip 768$' }
@@ -194,8 +220,9 @@ try {
                     if ('spin' -in $tokens -and $team -eq '1') { continue }
                     # Four body angles and a weapon pose per outfit. Headwear
                     # close-ups have four angles each, including stock pieces.
-                    $bodies = if ('spin' -in $tokens) { 1 } elseif ($team -eq '0') { 58 } else { 42 }
-                    $hats = if ('spin' -in $tokens) { 1 } elseif ($team -eq '0') { 13 } else { 30 }
+                    $single = 'spin' -in $tokens -or 'incognito' -in $tokens
+                    $bodies = if ($single) { 1 } elseif ($team -eq '0') { 59 } else { 43 }
+                    $hats = if ($single) { 1 } elseif ($team -eq '0') { 14 } else { 31 }
                     if ('head' -notin $tokens) { $total += $bodies * 5 }
                     if ('body' -notin $tokens) { $total += $hats * 4 }
                 }

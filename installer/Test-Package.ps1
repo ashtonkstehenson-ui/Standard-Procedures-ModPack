@@ -13,7 +13,7 @@ $patchedPack = '68C27D7A0CFBE5223B9653A513BC2B64B0000CE96FBB350430F0393FF62C7F76
 $sourcePck = Join-Path $GameDir 'Standard_Procedures.pck'
 if ((Get-FileHash -LiteralPath $sourcePck).Hash -ne $originalPack) { throw 'Wrong source game pack.' }
 $title = 'Cash Run Map Pack'
-$version = '1.6.0'
+$version = '1.7.0'
 $base = "Cash-Run-Map-Pack-$version"
 $hashes = Get-Content -LiteralPath (Join-Path $OutputDir 'SHA256SUMS.txt')
 foreach ($name in "$base-Setup.exe","$base.zip") {
@@ -66,7 +66,7 @@ foreach ($pack in $installed,$portable) {
     }
     $wardrobe = Join-Path $pack 'Double Stitch'
     foreach ($name in 'README.md','tools/prepare.gd','mod/wardrobe.gd','mod/collection.gd','mod/picker.gd',
-            'mod/novelty.gd','mod/mascots.gd','mod/millinery.gd','mod/headgear.gd','mod/spinner.gd',
+            'mod/novelty.gd','mod/mascots.gd','mod/millinery.gd','mod/incognito.gd','mod/headgear.gd','mod/spinner.gd',
             'mod/lollipop.gd','mod/lollipop.tscn','mod/candy_icon.gd','mod/sweets.gd','mod/fabric/colors.json') {
         if (!(Test-Path -LiteralPath (Join-Path $wardrobe $name) -PathType Leaf)) { throw "Missing $name in $wardrobe" }
     }
@@ -83,7 +83,7 @@ foreach ($pack in $installed,$portable) {
         }
     }
     $manifest = Get-Content -LiteralPath (Join-Path $pack 'Intruder Maps\maps.json') -Raw | ConvertFrom-Json
-    if ($manifest.version -cne '1.0.6-cr7maps160') { throw "Incorrect lobby version in $pack" }
+    if ($manifest.version -cne '1.0.6-cr7maps170') { throw "Incorrect lobby version in $pack" }
     $maps = Join-Path $pack 'Intruder Maps\Maps'
     if (@(Get-ChildItem -File -Recurse -LiteralPath $maps).Count -ne 363) { throw "Incorrect map asset count in $pack" }
     $vents = @{mountainside=14; riverside=8; cliffside=4; headquarters=6; tutorial=1; cleanlevel3=0}
@@ -97,7 +97,7 @@ foreach ($pack in $installed,$portable) {
         "; $title $version",
         '[application]',
         'run/flush_stdout_on_print=true',
-        'config/name="Standard Procedures - Cash Run Map Pack 1.5"',
+        'config/name="Standard Procedures - Cash Run Map Pack 1.7"',
         '[input_devices]',
         'compatibility/windows/disable_raw_event_bulk_processing=true',
         '[autoload]',
@@ -154,7 +154,7 @@ function Test-PackageRejection([string]$Relative, [string]$Expected) {
         if ((Get-FileHash -LiteralPath $target).Hash -ne $digest) { throw "Failed to restore $Relative" }
     }
 }
-foreach ($name in 'Game Modes/mod/sites.gd','Double Stitch/tools/prepare.gd','Double Stitch/mod/wardrobe.gd',
+foreach ($name in 'Game Modes/mod/sites.gd','Double Stitch/tools/prepare.gd','Double Stitch/mod/wardrobe.gd','Double Stitch/mod/incognito.gd',
         'Field Kit/Armory/register.gd','Field Kit/Armory/icons/rook.png') {
     Test-PackageRejection $name "Missing or changed $name."
 }

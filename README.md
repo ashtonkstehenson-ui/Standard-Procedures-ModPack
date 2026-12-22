@@ -1,12 +1,12 @@
-# Standard Procedures ModPack 1.6.0
+# Standard Procedures ModPack 1.7.0
 
 **Field Kit** brings 12 firearms, a knife, a baton, 12 modeled attachments and 10 starting kits to the pre-round shop. Press **B** during setup, then choose **Kits** or **Armory**.
 
-The same launcher includes Double Stitch’s 125 extra wearable choices, Defusal, Gun Game, Cash Run, Bank Raid, all seven community maps and the Windows mouse fix.
+The same launcher includes Double Stitch’s 127 extra wearable choices, Defusal, Gun Game, Cash Run, Bank Raid, all seven community maps and the Windows mouse fix.
 
-[**Windows installer**](https://github.com/ashtonkstehenson-ui/Standard-Procedures-ModPack/releases/download/v1.6.0/Cash-Run-Map-Pack-1.6.0-Setup.exe) · [Portable ZIP](https://github.com/ashtonkstehenson-ui/Standard-Procedures-ModPack/releases/download/v1.6.0/Cash-Run-Map-Pack-1.6.0.zip) · [Checksums](https://github.com/ashtonkstehenson-ui/Standard-Procedures-ModPack/releases/download/v1.6.0/SHA256SUMS.txt)
+[**Windows installer**](https://github.com/ashtonkstehenson-ui/Standard-Procedures-ModPack/releases/download/v1.7.0/Cash-Run-Map-Pack-1.7.0-Setup.exe) · [Portable ZIP](https://github.com/ashtonkstehenson-ui/Standard-Procedures-ModPack/releases/download/v1.7.0/Cash-Run-Map-Pack-1.7.0.zip) · [Checksums](https://github.com/ashtonkstehenson-ui/Standard-Procedures-ModPack/releases/download/v1.7.0/SHA256SUMS.txt)
 
-Sign in with an invited GitHub account to download. Use the same version as your friends.
+Sign in with an invited GitHub account to download. Everyone in the lobby needs the same version.
 
 ![Mountainside in Standard Procedures](Intruder%20Maps/Maps/mountainside/thumbnail.png)
 
@@ -14,18 +14,18 @@ Sign in with an invited GitHub account to download. Use the same version as your
 
 Use **Standard Procedures 1.0.6**, Steam build **27543873**. Sign in to Steam and close the game. You only need one package. No separate loader, Python, Workshop subscription or Intruder installation is required. Check the unsigned installer or ZIP against the supplied SHA256SUMS.txt before opening it.
 
-* **Installer** — Run `Cash-Run-Map-Pack-1.6.0-Setup.exe`. If needed, browse to the folder containing `Standard_Procedures.exe`. Choose **Install**, then **Play**. The optional **Cash Run Map Pack 1.6.0** desktop shortcut opens the pack.
-* **Portable** — Extract the whole `Cash-Run-Map-Pack-1.6.0.zip` to a fresh writable folder outside Steam. Open **Play Cash Run.cmd** beside **Play.exe** in the root folder. The same command works in a complete source checkout after a matching build.
+* **Installer** — Run `Cash-Run-Map-Pack-1.7.0-Setup.exe`. If needed, browse to the folder containing `Standard_Procedures.exe`. Choose **Install**, then **Play**. The optional **Cash Run Map Pack 1.7.0** desktop shortcut opens the pack.
+* **Portable** — Extract the whole `Cash-Run-Map-Pack-1.7.0.zip` to a fresh writable folder outside Steam. Open **Play Cash Run.cmd** beside **Play.exe** in the root folder. The same command works in a complete source checkout after a matching build.
 
-Look for **CASH RUN / 4 MODES / 7 MAPS / DOUBLE STITCH / FIELD KIT** above **HOST**. The launcher creates an isolated copy of the game. First preparation briefly runs that copy without a window to enable the wardrobe. Versions 1.5 and 1.6 share the same wardrobe and preferences. The 1.6.0 launcher has its own game folder. Starting the original game from Steam still opens vanilla. Keep previous releases separate. See the [installation checklist](AI-INSTALL.md).
+Look for **CASH RUN / 4 MODES / 7 MAPS / DOUBLE STITCH / FIELD KIT** above **HOST**. The launcher creates an isolated copy of the game. First preparation briefly runs that copy without a window to enable the wardrobe. Version 1.7 starts with a fresh profile. Your older outfits and preferences stay in their original folder. Starting the original game from Steam still opens vanilla. Keep previous releases separate. See the [installation checklist](AI-INSTALL.md).
 
 ## Where the files go
 
 Setup shows the resolved paths before installation. Select **Details & removal** to view or copy them. Later, open **File locations.cmd** from the pack folder, even with Steam closed.
 
-* The default install is `%LOCALAPPDATA%\Standard Procedures Mods\Cash Run Map Pack\1.6.0`. A portable copy lives where you extract it. Allow about 1.04 GiB for the pack, including 408 MiB in its private `Game` folder. Allow extra space for temporary files and the roughly 501 MiB download.
-* The game keeps outfit choices, settings, logs and cached shaders in `%APPDATA%\Godot\app_userdata\Standard Procedures - Cash Run Map Pack 1.5`. The first-run helper may also leave settings in `%APPDATA%\Godot\app_userdata\SP Double Stitch Builder`.
-* The installer can create a versioned desktop shortcut. You can remove the download after installation. The pack stays on disk when closed and needs no background service. Keep the settings folders if you use another 1.5 or 1.6 build or Double Stitch.
+* The default install is `%LOCALAPPDATA%\Standard Procedures Mods\Cash Run Map Pack\1.7.0`. A portable copy lives where you extract it. Allow about 1.04 GiB for the pack, including 408 MiB in its private `Game` folder. Allow extra space for temporary files and the roughly 501 MiB download.
+* The game keeps outfit choices, settings, logs and cached shaders in `%APPDATA%\Godot\app_userdata\Standard Procedures - Cash Run Map Pack 1.7`. The first-run helper may also leave settings in `%APPDATA%\Godot\app_userdata\SP Double Stitch Builder`.
+* The installer can create a versioned desktop shortcut. You can remove the download after installation. The pack stays on disk when closed and needs no background service. Keep the settings folders to preserve your outfits and preferences.
 
 ## Pick your kit
 
@@ -34,15 +34,19 @@ Start Cash Run, Defusal or Bank Raid with the normal buying rules. While the set
 - **Kits** offers Patrol and Field Medic for free. Trooper and Ranger come with sights and extra handling upgrades. **More Kits** adds six specialist choices.
 - **Armory → Weapons** has three pages, including the Talon knife and Cobalt baton on page three. Every gun arrives loaded with a spare.
 - **Sights, Handling and Barrel** show prices, compatibility and stat changes. Use the arrows next to **Fit to** to switch guns. Drag a preview to rotate it.
-- Gun Game keeps its assigned weapons. Melee Kits, Free Market Kits and briefing-only rounds keep their original rules. Skipping kit selection in Bank Raid preserves the team’s mission equipment.
+- Gun Game issues all 12 Field Kit firearms alongside the 10 original guns. Buying stays disabled. Melee Kits, Free Market Kits and briefing-only rounds keep their original rules. Skipping kit selection in Bank Raid preserves the team’s mission equipment.
 
-Try Trooper and add the compact suppressor for a combined 250 P. Scroll up to aim and keep the support hand free for the vertical grip. See the [Field Kit guide](Field%20Kit/README.md) for the full list and weapon controls. Everyone in the lobby needs version 1.6.0, shown in-game as `1.0.6-cr7maps160`.
+Try Trooper and add the compact suppressor for a combined 250 P. Scroll up to aim and keep the support hand free for the vertical grip. See the [Field Kit guide](Field%20Kit/README.md) for the full list and weapon controls. Everyone in the lobby needs version 1.7.0, shown in-game as `1.0.6-cr7maps170`.
 
 ## Choose a look
 
-Open **Customize**, choose your team and try the quick outfits on the right. Zelenomash has 94 selections and SMOG has 84. Mix pieces from different pages, cycle the fabrics and click **Apply Changes** before joining a lobby.
+Open **Customize**, choose your team and try the quick outfits on the right. Zelenomash has 95 selections and SMOG has 85. Mix pieces from different pages, cycle the fabrics and click **Apply Changes** before joining a lobby.
 
-For the propeller beanie, pick **Zelenomash → Accessory → Silly → 13**. Whirlybird gives its wearer a giant rainbow lollipop at spawn. Hold the item action for that hand and move the mouse to swing it harmlessly. Put it away with **Z** to free a hand. See the [wardrobe guide](Double%20Stitch/README.md) for controls and all seven novelty hats.
+For the **Incognito** disguise, open **Accessory → Silly** and choose **14** on Zelenomash or **31** on SMOG. The glasses, bushy eyebrows, rubber nose and mustache come together. Gas masks hide the disguise. Hats and helmets leave the original head hit area and team armor unchanged.
+
+![Zelenomash wearing Incognito](images/Incognito-Zelenomash.png) ![SMOG wearing Incognito](images/Incognito-SMOG.png)
+
+For the propeller beanie, pick **Zelenomash → Accessory → Silly → 13**. Whirlybird gives its wearer a giant rainbow lollipop at spawn. Hold the item action for that hand and move the mouse to swing it harmlessly. Put it away with **Z** to free a hand. See the [wardrobe guide](Double%20Stitch/README.md) for controls.
 
 ### Built-in Windows mouse fix
 
@@ -59,7 +63,7 @@ The setting applies only to the modded copy. The intermittent turning issue stil
 
 ## Start a match
 
-Choose **Host → Offline** for solo practice. For a private match, everyone must launch 1.6.0 before joining through Steam. The host picks the mode and map, then holds **Start**. Choose a team and hold **Start Round**. The lobby stays friends-only and modded. Separate-account multiplayer has yet to be tested.
+Choose **Host → Offline** for solo practice. For a private match, everyone must launch 1.7.0 before joining through Steam. The host picks the mode and map, then holds **Start**. Choose a team and hold **Start Round**. The lobby stays friends-only and modded. Separate-account multiplayer has yet to be tested.
 
 ### Team starts
 
@@ -103,9 +107,9 @@ On Tutorial, walk through the opening in the gallery and press **J** at the ladd
 
 Join **ZELENOMASH** to compete. Everyone plays for themselves. The camera stays overhead during setup. At the start you receive a loaded PM. Each kill with your issued weapon advances you one stage. Finish with the PB to win. A dropped or empty gun is replaced after three seconds. Death costs three seconds and preserves your stage.
 
-**PM → Stechkin → KEDR → MP5 → AKS-74U → AKMS → AS VAL → SVD → Sawed-off → PB**
+**PM → ROOK 9 → STECHKIN → HUSH 20 → KEDR → LYNX 9 → MP5 → SWIFT SD → AKS-74U → KESTREL 54 → AKMS → JACKAL 762 → AS VAL → WARDEN L → ATLAS 100 → SVD → ARGUS 76 → PIKE LR → BISON 6 → SABLE 2 → SAWED-OFF → PB**
 
-The default time limit is ten minutes. In a private match the sole leader wins on time. Tied leaders draw. Cash and profit settings have no effect. In solo practice, shoot the marked stationary targets and finish all ten stages before timeout. There are no combat bots.
+The default time limit is ten minutes. In a private match the sole leader wins on time. Tied leaders draw. Cash and profit settings have no effect. In solo practice, shoot the marked stationary targets and finish all 22 stages before timeout. There are no combat bots.
 
 ## Cash Run
 
@@ -137,7 +141,7 @@ See the [Intruder map controls and limits](Intruder%20Maps/README.md), [Sperm Ba
 
 ## Troubleshooting and removal
 
-- **Missing the banner?** Close the game and open **Play Cash Run.cmd** from this pack. The installer places it in `%LOCALAPPDATA%\Standard Procedures Mods\Cash Run Map Pack\1.6.0`. Earlier shortcuts can still open older versions. To confirm this build, open `Game\override.cfg` in the prepared pack. The first line should read `; Cash Run Map Pack 1.6.0`.
+- **Missing the banner?** Close the game and open **Play Cash Run.cmd** from this pack. The installer places it in `%LOCALAPPDATA%\Standard Procedures Mods\Cash Run Map Pack\1.7.0`. Earlier shortcuts can still open older versions. To confirm this build, open `Game\override.cfg` in the prepared pack. The first line should read `; Cash Run Map Pack 1.7.0`.
 - **Checking without starting a match?** Open Command Prompt in the launcher folder and run `".\Play Cash Run.cmd" --prepare-only`. A successful check returns exit code 0 and prepares the separate game copy without starting a playable session.
 - **Game folder missing?** Use the command below with your actual Steam game path. The launcher reads the original files and prepares an isolated copy in `Game` beside the command file. Your Steam game files stay unchanged.
 
@@ -145,7 +149,7 @@ See the [Intruder map controls and limits](Intruder%20Maps/README.md), [Sperm Ba
 ".\Play Cash Run.cmd" --game-dir "D:\SteamLibrary\steamapps\common\Standard Procedures"
 ```
 
-To uninstall, close the game and remove only the installed `1.6.0` folder or the extracted portable folder, plus the shortcut if present. The `Game` copy is inside that folder. Keep settings and logs in `%APPDATA%\Godot\app_userdata\Standard Procedures - Cash Run Map Pack 1.5`.
+To uninstall, close the game and remove only the installed `1.7.0` folder or the extracted portable folder, plus the shortcut if present. The `Game` copy is inside that folder. Keep settings and logs in `%APPDATA%\Godot\app_userdata\Standard Procedures - Cash Run Map Pack 1.7`.
 
 ## Compatibility and credits
 

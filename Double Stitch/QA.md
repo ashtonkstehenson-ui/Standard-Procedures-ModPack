@@ -1,5 +1,12 @@
 # Double Stitch verification
 
+## Pack 1.7.0
+
+* All 180 wardrobe items, 23 quick outfits and 249 dye or finish controls on the 127 additions passed the catalog check. Both teams restored Incognito in Street Freeplay and passed the first-person visibility and gas mask checks.
+* The 45 accessory slots matched the original head in 78,030 shot paths from three axes. There were 63,000 misses and 15,030 head contacts. Projectiles passed through the parts of Catch of the Day and Duck Patrol extending above the head. Direct shots retained native armor and damage behavior.
+* Linked outfits now leave each team's independent pants swatches intact when saved. Separate save and reload checks passed. A Whirlybird wearer kept one lollipop alongside the issued pistol on Gun Game spawn and respawn.
+* Tests used local offline profiles. Several match processes faulted on shutdown after completing their assertions. These checks do not verify separate Steam clients.
+
 ![Whirlybird in Customize](../images/06-Whirlybird.png)
 
 ![Duck Patrol in Customize](../images/07-Duck-Patrol.png)

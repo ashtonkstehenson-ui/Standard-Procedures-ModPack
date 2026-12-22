@@ -108,6 +108,13 @@ func install(customize,counts):
 			desc.add_theme_color_override("font_color",Color("b7b7b7"))
 			show_page(tab.team,slot,mini(3,int(tab.get_selected_cosmetic(slot).index/n)))
 		add_sets(tab)
+		# Top selection fires after spawning the garment, before the native
+		# picker copies the linked top's swatches into the pants buttons.
+		_remember_trousers(-1,tab)
+		tab.top_cosmetic_selected.connect(_remember_trousers.bind(tab))
+		for k in range(1,5):
+			tab["top_pattern%d"%k].pattern_selected.connect(_sync_trousers.bind(tab).unbind(2))
+		tab.skincolor_slider.value_changed.connect(_sync_trousers.bind(tab).unbind(1))
 		lock_state(tab)
 	menu.Tabs.tab_changed.connect(frame_hat)
 	menu.rotation_slider.value_changed.connect(frame_hat)
@@ -127,10 +134,52 @@ func show_page(team,slot,page):
 		b.visible=b.index>=row.size*page and (page==3 or b.index<row.size*(page+1))
 	row.pages[page].button_pressed=true
 
+func _remember_trousers(_index,tab):
+	var dyes=[]
+	for k in range(1,5):
+		dyes.append(tab["pants_pattern%d"%k].selected)
+	rows[tab.team][2].trouser_dyes=dyes
+
+func _sync_trousers(tab):
+	var row=rows[tab.team][2]
+	var top=tab.get_cosmetic_reference(1,tab.get_selected_cosmetic(1).index)
+	var linked=top.forced_pants_resource!=null
+	# A replaced top is queued for deletion and can still mirror its colors
+	# during the click that unlocks pants. Repair that transition as well.
+	if not linked and not row.get("linked",false): return
+	for k in range(1,5):
+		var swatch=tab["pants_pattern%d"%k]
+		# Apply Changes reads these four buttons for each team. Restore both
+		# the index and chip without emitting another pattern_selected signal.
+		if swatch.patterns.is_empty():
+			if swatch.selected!=-1: swatch.reset_selected()
+		else:
+			var dye=clampi(row.trouser_dyes[k-1],0,swatch.patterns.size()-1)
+			swatch.on_pattern_selected(dye,swatch.patterns[dye])
+	if tab!=menu.Tabs.get_current_tab_control(): return
+	# Linked bottoms draw the top's colors on the actual preview layer, even
+	# after a skin-color change refreshes all garments from the widgets.
+	var source="top" if linked else "pants"
+	for layer in menu.human.visual_layer_manager.get_layers_of_type(CosmeticReference.TYPES.PANTS):
+		if layer.is_queued_for_deletion(): continue
+		var changed=false
+		for k in range(1,5):
+			var prop="pattern%d_index"%k
+			var value=maxi(0,tab["%s_pattern%d"%[source,k]].selected)
+			if layer[prop]!=value:
+				layer[prop]=value
+				changed=true
+		if changed: layer.update_materials()
+
 func lock_state(tab):
 	var top=tab.get_cosmetic_reference(1,tab.get_selected_cosmetic(1).index)
 	var locked=top.forced_pants_resource!=null
+	rows[tab.team][2].linked=locked
 	for b in rows[tab.team][2].pages: b.disabled=locked
+	# A linked outfit is dyed from the top row. Keep the independent chip
+	# controls in the layout for saving without showing unrelated colors.
+	for k in range(1,5):
+		tab["pants_pattern%d"%k].modulate.a=0.0 if locked else 1.0
 	var cell=rows[tab.team][2].cell
 	if locked:
 		cell.get_node("Title").text="Matching pants"
@@ -142,7 +191,9 @@ func lock_state(tab):
 
 func after_pick(tab,slot,idx):
 	show_page(tab.team,slot,mini(3,int(idx/rows[tab.team][slot].size)))
-	if slot==1: lock_state(tab)
+	if slot==1:
+		_sync_trousers(tab)
+		lock_state(tab)
 	if slot==0: frame_hat()
 
 func add_sets(tab):

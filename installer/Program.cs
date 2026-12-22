@@ -12,12 +12,12 @@ using Microsoft.Win32;
 
 [assembly: AssemblyTitle("Cash Run Map Pack")]
 [assembly: AssemblyProduct("Standard Procedures Mods")]
-[assembly: AssemblyVersion("1.6.0.0")]
+[assembly: AssemblyVersion("1.7.0.0")]
 
 internal static class Package {
     internal const string Title = "Cash Run Map Pack";
     internal const string GameExe = "Standard_Procedures.exe";
-    internal const string Version = "1.6.0";
+    internal const string Version = "1.7.0";
     const string PackName = "Standard_Procedures.pck";
     const string PatchedPack = "68C27D7A0CFBE5223B9653A513BC2B64B0000CE96FBB350430F0393FF62C7F76";
     const string PatchDigest = "EF5CF633755AFC564FA66D0E6F01F9C236879CABA8295CB4087BC73F213CE6F3";
@@ -119,7 +119,7 @@ internal static class Package {
         foreach (string required in new[] {Builder, Wardrobe, "Double Stitch/README.md", "Double Stitch/mod/fabric/colors.json",
                                            FieldKit, "Field Kit/README.md"})
             if (!files.ContainsKey(required)) throw new InvalidDataException("Missing " + required + ".");
-        foreach (string file in new[] {"collection.gd","headgear.gd","millinery.gd","picker.gd","mascots.gd","novelty.gd",
+        foreach (string file in new[] {"collection.gd","headgear.gd","millinery.gd","incognito.gd","picker.gd","mascots.gd","novelty.gd",
                                       "spinner.gd","sweets.gd","lollipop.gd","lollipop.tscn","candy_icon.gd"})
             if (!files.ContainsKey("Double Stitch/mod/" + file))
                 throw new InvalidDataException("Missing wardrobe file " + file + ".");
@@ -202,8 +202,8 @@ internal static class Package {
     }
 #endif
 
-    // Keep the same wardrobe and user settings across 1.5 and 1.6 installations.
-    internal const string ProfileName = "Standard Procedures - Cash Run Map Pack 1.5";
+    // Keep the new accessory IDs out of older releases that cannot load them.
+    internal const string ProfileName = "Standard Procedures - Cash Run Map Pack 1.7";
     internal const string BuilderName = "SP Double Stitch Builder";
     internal static string ShortcutPath { get { return Path.Combine(Desktop, Title + " " + Version + ".lnk"); } }
     internal static string DataPath(string profile) {
