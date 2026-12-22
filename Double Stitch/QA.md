@@ -6,16 +6,16 @@
 
 ![Large rainbow lollipop in Street Freeplay](../images/08-Lollipop.png)
 
-## Pack 1.5.0
+## Pack 1.5.1
 
-The 625-file portable archive and installer were built together. Both passed fresh preparation and repeat verification, the shortcut check, the mouse setting, all five autoloads in order, and rejection of altered scripts and an altered game copy. A rendered startup of the prepared portable copy reached the menu with version `1.0.6-cr7maps150` and exited cleanly on repeat. The first hidden startup was stopped while it appeared unresponsive.
+The 626-file portable archive and installer were built together. Both passed fresh preparation and repeat verification, the shortcut check, the mouse setting, all five autoloads in order, and rejection of altered scripts and an altered game copy. A rendered startup of the prepared portable copy reached the menu with version `1.0.6-cr7maps150` and exited cleanly on repeat. The first hidden startup was stopped while it appeared unresponsive.
 
 | Offline run | Combinations | Checks |
 | --- | ---: | ---: |
 | Default gear | 28 | 457 |
 | Silly outfits after cleanup fix | 28 | 623 |
 
-The matrix includes seven Cash Run maps, Bank Raid on Sperm Bank, nine Defusal maps and eleven Gun Game maps. Each returned to the lobby. The Silly pass checked the meshes on 48 live spawns. All 39 Whirlybird spawns had one candy, while the nine SMOG spawns had none. The 22 Gun Game spawns and respawns kept the pistol in the right hand and candy in the left. A separate five-respawn check also found one lollipop in the world after another 15 seconds.
+The 1.5.1 installer adds the file list. Its runtime scripts and art are unchanged from the tested 1.5.0 build. The matrix includes seven Cash Run maps, Bank Raid on Sperm Bank, nine Defusal maps and eleven Gun Game maps. Each returned to the lobby. The Silly pass checked the meshes on 48 live spawns. All 39 Whirlybird spawns had one candy, while the nine SMOG spawns had none. The 22 Gun Game spawns and respawns kept the pistol in the right hand and candy in the left. A separate five-respawn check also found one lollipop in the world after another 15 seconds.
 
 For source regression checks, use the isolated SP Pack Lab profile as in the [base tests](../Cash%20Run/tests/check_seven.gd). Set MP_RESULTS to an existing empty directory for each run. Add the test as the final autoload in the prepared **test copy** only. Run check_seven.gd and [modes.gd](../Game%20Modes/tests/modes.gd) once each with default gear and again with the environment variable DS_SILLY set to 1. Both passes should finish with RESULT complete. Inspect the exit code separately.
 

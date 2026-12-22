@@ -13,7 +13,7 @@ $patchedPack = '68C27D7A0CFBE5223B9653A513BC2B64B0000CE96FBB350430F0393FF62C7F76
 $sourcePck = Join-Path $GameDir 'Standard_Procedures.pck'
 if ((Get-FileHash -LiteralPath $sourcePck).Hash -ne $originalPack) { throw 'Wrong source game pack.' }
 $title = 'Cash Run Map Pack'
-$version = '1.5.0'
+$version = '1.5.1'
 $base = "Cash-Run-Map-Pack-$version"
 $hashes = Get-Content -LiteralPath (Join-Path $OutputDir 'SHA256SUMS.txt')
 foreach ($name in "$base-Setup.exe","$base.zip") {
@@ -37,6 +37,10 @@ $extract = Join-Path $test 'Portable'
 [IO.Compression.ZipFile]::ExtractToDirectory($zip, $extract)
 $portable = Join-Path $extract $title
 foreach ($pack in $installed,$portable) {
+    $locations = Join-Path $pack 'File locations.cmd'
+    if (![IO.File]::Exists($locations) -or [IO.File]::ReadAllText($locations) -notmatch 'Play\.exe"?\s+--files\b') {
+        throw "Missing or incorrect File locations.cmd in $pack"
+    }
     foreach ($file in 'team_spawns.gd','intruder_starts.gd','vip_spawns.gd','vip_spawns.tscn') {
         if (!(Test-Path -LiteralPath (Join-Path $pack "Game Modes\mod\$file") -PathType Leaf)) {
             throw "Missing $file in $pack"

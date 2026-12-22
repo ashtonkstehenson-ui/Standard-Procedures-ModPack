@@ -12,12 +12,12 @@ using Microsoft.Win32;
 
 [assembly: AssemblyTitle("Cash Run Map Pack")]
 [assembly: AssemblyProduct("Standard Procedures Mods")]
-[assembly: AssemblyVersion("1.5.0.0")]
+[assembly: AssemblyVersion("1.5.1.0")]
 
 internal static class Package {
     internal const string Title = "Cash Run Map Pack";
     internal const string GameExe = "Standard_Procedures.exe";
-    internal const string Version = "1.5.0";
+    internal const string Version = "1.5.1";
     const string PackName = "Standard_Procedures.pck";
     const string PatchedPack = "68C27D7A0CFBE5223B9653A513BC2B64B0000CE96FBB350430F0393FF62C7F76";
     const string PatchDigest = "EF5CF633755AFC564FA66D0E6F01F9C236879CABA8295CB4087BC73F213CE6F3";
@@ -174,7 +174,7 @@ internal static class Package {
     static void Shortcut() {
         CheckDestination(Desktop);
         Directory.CreateDirectory(Desktop);
-        string path = Path.Combine(Desktop, Title + " " + Version + ".lnk");
+        string path = ShortcutPath;
         dynamic shell = Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell"));
         dynamic link = shell.CreateShortcut(path);
         string target = Path.Combine(Root, "Play Cash Run.cmd");
@@ -191,7 +191,16 @@ internal static class Package {
     }
 #endif
 
-    static string GamePath { get { return Path.Combine(Root, "Game"); } }
+    internal const string ProfileName = "Standard Procedures - Cash Run Map Pack 1.5";
+    internal const string BuilderName = "SP Double Stitch Builder";
+    internal static string ShortcutPath { get { return Path.Combine(Desktop, Title + " " + Version + ".lnk"); } }
+    internal static string DataPath(string profile) {
+        var roaming = Environment.GetEnvironmentVariable("APPDATA");
+        if (String.IsNullOrEmpty(roaming) || !Path.IsPathRooted(roaming))
+            roaming = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
+        return Path.Combine(roaming,"Godot","app_userdata",profile);
+    }
+    internal static string GamePath { get { return Path.Combine(Root, "Game"); } }
     static void NewText(string path, string value) {
         using (var f = new FileStream(path,FileMode.CreateNew,FileAccess.Write,FileShare.None))
         using (var w = new StreamWriter(f,Utf8)) w.Write(value);
@@ -263,7 +272,7 @@ internal static class Package {
         string cfg = Path.Combine(stage,"override.cfg");
         string builderPath = Path.Combine(Root,Builder).Replace('\\','/');
         NewText(cfg,String.Join("\r\n",new[] {
-            "[application]", "config/name=\"SP Double Stitch Builder\"",
+            "[application]", "config/name=\"" + BuilderName + "\"",
             "[autoload]", "StitchBuilder=\"*" + builderPath + "\"", ""
         }));
         string log = Path.Combine(stage,"prepare.log");
@@ -302,7 +311,7 @@ internal static class Package {
         string normalized = Path.GetFullPath(Root).TrimEnd('\\').Replace('\\','/');
         string config = String.Join("\r\n", new[] {
             Marker, "[application]", "run/flush_stdout_on_print=true",
-            "config/name=\"Standard Procedures - Cash Run Map Pack 1.5\"",
+            "config/name=\"" + ProfileName + "\"",
             "[input_devices]", "compatibility/windows/disable_raw_event_bulk_processing=true",
             "[autoload]",
             "BankRaid=\"*" + normalized + "/Sperm Bank/mod/register.gd\"",
@@ -378,12 +387,13 @@ internal static class Package {
     public static int Main(string[] args) {
         Application.EnableVisualStyles();
         Application.SetCompatibleTextRenderingDefault(false);
-        bool check = false, skipShortcut = false;
+        bool check = false, skipShortcut = false, filesOnly = false;
         string local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
         Desktop = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
         try {
             for (int i=0;i<args.Length;i++) {
                 switch (args[i]) {
+                case "--files": filesOnly = true; break;
                 case "--game-dir": Source = Path.GetFullPath(args[++i]); break;
                 case "--test-root":
                     var testDir = Path.GetFullPath(args[++i]);
@@ -403,6 +413,10 @@ internal static class Package {
 #else
             Root = Home.TrimEnd('\\');
 #endif
+            if (filesOnly) {
+                Application.Run(new FileLocations(File.Exists(ShortcutPath)));
+                return 0;
+            }
             if (Source == null) {
                 try { Source = FindSteamGame(); } catch { Source = ""; }
             }

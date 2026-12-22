@@ -1,4 +1,4 @@
-# Build Cash Run Map Pack 1.5.0
+# Build Cash Run Map Pack 1.5.1
 
 The repository includes four modes, seven maps, Double Stitch and the combined launcher. Players can [start here](../README.md).
 
@@ -49,4 +49,4 @@ When both packages pass, refresh the repository checksums before distributing th
 Copy-Item -LiteralPath .\Output\SHA256SUMS.txt -Destination .\SHA256SUMS
 ```
 
-Use the combined launcher at the root. Subfolder scripts are for developing individual mods. The older bank installer project remains under Sperm Bank for historical builds.
+Use the combined launcher at the root. The installer and ZIP include `File locations.cmd` beside it. This command opens `Play.exe --files` to show the pack’s file locations. Subfolder scripts are for developing individual mods. The older bank installer project remains under Sperm Bank for historical builds.

@@ -15,7 +15,7 @@ $BankRepo = Join-Path $CashRepo 'Sperm Bank'
 $MapDir = Join-Path $BankRepo 'Local'
 $Intruder = Join-Path $CashRepo 'Intruder Maps'
 $OutputDir = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($OutputDir)
-$base = 'Cash-Run-Map-Pack-1.5.0'
+$base = 'Cash-Run-Map-Pack-1.5.1'
 $prefix = 'Cash Run Map Pack/'
 $utf8 = [Text.UTF8Encoding]::new($false)
 $tempRoot = (Get-Item -LiteralPath ([IO.Path]::GetTempPath())).FullName.TrimEnd('\')
@@ -124,7 +124,7 @@ try {
     foreach ($source in 'Program.cs','Window.cs','app.manifest') {
         [IO.File]::Copy((Join-Path $CashRepo "installer\$source"), (Join-Path $stage $source))
     }
-    foreach ($name in 'README.md','AI-INSTALL.md','CREDITS.md','Play Cash Run.cmd','Cash Run/README.md','Sperm Bank/README.md','Sperm Bank/cache.json','Sperm Bank/cash-run.json','Intruder Maps/README.md','Intruder Maps/TESTS.md','Intruder Maps/maps.json') {
+    foreach ($name in 'README.md','AI-INSTALL.md','CREDITS.md','Play Cash Run.cmd','File locations.cmd','Cash Run/README.md','Sperm Bank/README.md','Sperm Bank/cache.json','Sperm Bank/cash-run.json','Intruder Maps/README.md','Intruder Maps/TESTS.md','Intruder Maps/maps.json') {
         Add-PayloadFile (Join-Path $CashRepo $name) $name
     }
 

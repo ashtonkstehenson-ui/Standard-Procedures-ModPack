@@ -36,6 +36,15 @@ internal sealed class Window : Form {
         Controls.Add(b);
     }
 
+#if SETUP
+    readonly RichTextBox files = new RichTextBox();
+    readonly Button details = new Button();
+    void ShowFiles() {
+        files.Clear();
+        FileLocations.Fill(files,shortcut.Checked,false);
+    }
+
+#endif
     internal Window(bool addShortcut) {
         SuspendLayout();
         AutoScaleDimensions = new SizeF(96,96);
@@ -47,7 +56,11 @@ internal sealed class Window : Form {
         ShowIcon=false;
         BackColor=ink;
         ForeColor=Color.White;
+        #if SETUP
+        ClientSize=new Size(606,577);
+#else
         ClientSize=new Size(606,402);
+#endif
         Font=new Font("Segoe UI",10);
         TextAt("STANDARD PROCEDURES     /     MODS  " + Package.Version,9,true,amber,28,22,540,22);
         TextAt(Package.Title,23,true,Color.White,25,46,560,49);
@@ -75,8 +88,19 @@ internal sealed class Window : Form {
         shortcut.Checked=addShortcut;
         shortcut.FlatStyle=FlatStyle.Standard;
         Controls.Add(shortcut);
-        TextAt("Install folder",9,true,muted,29,253,510,19);
-        TextAt(Package.Root,9,false,muted,29,274,546,45);
+        TextAt("FILE LOCATIONS    /    ABOUT 1.04 GiB INSTALLED",9,true,amber,29,253,380,20);
+        AddButton(details,"Details && removal",Color.FromArgb(50,58,71),Color.White,410,241,166,31);
+        details.Click+=delegate { using (var window = new FileLocations(shortcut.Checked)) window.ShowDialog(this); };
+        files.ReadOnly=true;
+        files.BorderStyle=BorderStyle.None;
+        files.BackColor=Color.FromArgb(32,38,49);
+        files.DetectUrls=false;
+        files.Bounds=new Rectangle(30,282,546,196);
+        files.AccessibleName="File locations";
+        files.TabStop=true;
+        Controls.Add(files);
+        shortcut.CheckedChanged+=delegate { ShowFiles(); };
+        ShowFiles();
         string label="Install";
 #else
         TextAt("Open CUSTOMIZE to change outfits, then HOST to pick a mode and map.",10,true,amber,29,231,546,53);
@@ -89,6 +113,11 @@ internal sealed class Window : Form {
         progress.Visible=false;
         Controls.Add(progress);
         AddButton(action,label,amber,ink,427,334,149,42);
+#if SETUP
+        progress.Top+=175;
+        status.Top+=175;
+        action.Top+=175;
+#endif
         action.Click+=delegate {Run();};
         AcceptButton=action;
         FormClosing+=delegate(object s,FormClosingEventArgs e) { if (working && e.CloseReason == CloseReason.UserClosing) e.Cancel=true; };
@@ -130,5 +159,72 @@ internal sealed class Window : Form {
 #endif
         };
         worker.RunWorkerAsync();
+    }
+}
+internal sealed class FileLocations : Form {
+    static readonly Color ink = Color.FromArgb(20,24,31);
+    static readonly Color gold = Color.FromArgb(255,201,86);
+    static readonly Color pearl = Color.FromArgb(226,231,241);
+    static readonly Font heading = new Font("Segoe UI",9,FontStyle.Bold);
+    static readonly Font body = new Font("Segoe UI",9);
+    static void Line(RichTextBox box, string value, bool title) {
+        box.Select(box.TextLength,0);
+        box.SelectionIndent=8;
+        box.SelectionRightIndent=8;
+        box.SelectionFont=title ? heading : body;
+        box.SelectionColor=title ? gold : pearl;
+        box.AppendText(value + "\n");
+    }
+    internal static void Fill(RichTextBox box, bool shortcut, bool full) {
+        Line(box,"Pack and launcher",true);
+        Line(box,Package.Root,false);
+        Line(box,"Private game copy   /   408 MiB included",true);
+        Line(box,Package.GamePath,false);
+        Line(box,"Outfits, settings, logs and shader cache",true);
+        Line(box,Package.DataPath(Package.ProfileName),false);
+        Line(box,"Setup helper settings",true);
+        Line(box,Package.DataPath(Package.BuilderName),false);
+        if (shortcut) {
+            Line(box,"Desktop shortcut",true);
+            Line(box,Package.ShortcutPath,false);
+        } else {
+            Line(box,"No new desktop shortcut",true);
+        }
+        if (full) {
+            Line(box,"Temporary files during setup",true);
+            Line(box,Path.Combine(Package.Root,"SPDoubleStitch","Stage-*"),false);
+#if SETUP
+            Line(box,Path.Combine(Path.GetDirectoryName(Package.Root),".staging-*"),false);
+            Line(box,"Installer download   /   about 501 MiB",true);
+            Line(box,Application.ExecutablePath,false);
+#endif
+            Line(box,"Keeping or removing the pack",true);
+            Line(box,"The pack stays on disk after you quit. It uses about 1.04 GiB plus settings and cache. Allow extra room during setup. Nothing needs to run in the background.",false);
+            Line(box,"You can remove the downloaded installer or ZIP once setup succeeds. To uninstall, close the game and remove the pack folder and its shortcut. This also removes the private game copy. Steam files stay unchanged.",false);
+            Line(box,"Keep the two settings folders to preserve your data. Remove them only if you no longer need them. Other 1.5 releases share this profile. The setup helper is also shared with Double Stitch.",false);
+            Line(box,"Open File locations.cmd inside the pack to see this list again. Select any path and press Ctrl+C to copy it.",false);
+        }
+        box.Select(0,0);
+        box.ScrollToCaret();
+    }
+
+    internal FileLocations(bool shortcut) {
+        Text=Package.Title+" "+Package.Version+"  /  File locations and removal";
+        AutoScaleDimensions=new SizeF(96,96);
+        AutoScaleMode=AutoScaleMode.Dpi;
+        StartPosition=FormStartPosition.CenterScreen;
+        BackColor=ink;
+        ShowIcon=false;
+        ClientSize=new Size(700,560);
+        MinimumSize=new Size(405,340);
+        Padding=new Padding(14);
+        var box = new RichTextBox {
+            Dock=DockStyle.Fill, ReadOnly=true, DetectUrls=false, BorderStyle=BorderStyle.None,
+            BackColor=ink, ForeColor=pearl, AccessibleName="File locations and removal"
+        };
+        Controls.Add(box);
+        Fill(box,shortcut,true);
+        KeyPreview=true;
+        KeyDown+=delegate(object sender, KeyEventArgs e) { if (e.KeyCode==Keys.Escape) Close(); };
     }
 }
