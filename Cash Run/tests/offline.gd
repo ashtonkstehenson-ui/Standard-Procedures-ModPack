@@ -49,11 +49,18 @@ func _ready() -> void:
 	await frames(3)
 	if not check(lobby.selected_gamemode.name == "CASH RUN", "picker selection"):
 		return
-	for r in Globals.level_references:
-		if r and r.name == args[0]:
-			lobby._on_level_selected(r)
+	var combined := has_node("/root/BankRaid")
+	var expected_version := "1.0.6-bankcash1" if combined else "1.0.6-cashrun1"
+	if not check(ProjectSettings.get_setting("application/config/version") == expected_version, "lobby version " + expected_version): return
+	var playable := []
+	for row in lobby.level_picker_vbox.get_children():
+		if row.visible and not row.select_button.disabled:
+			playable.append(row.level_reference.name)
+			if row.level_reference.name == args[0]:
+				row.select_button.pressed.emit()
+	if not check("Street" in playable and "Firm" in playable and ("Sperm Bank" in playable) == combined, "playable maps " + str(playable)): return
 	await frames(4)
-	if not check(lobby.selected_level != null and lobby.target_profits_spinbox.value == 7500, "map and match target"):
+	if not check(lobby.selected_level != null and lobby.selected_level.name == args[0] and lobby.target_profits_spinbox.value == 7500, "map and match target"):
 		return
 	shot("lobby")
 	var cache = load(lobby.selected_level.level_path)
@@ -66,6 +73,7 @@ func _ready() -> void:
 	await frames(75)
 	if not check(is_instance_valid(mode) and mode.has_method("can_take") and mode.home != null and mode.extraction != null, "native depots on " + args[0]):
 		return
+	if args[0] == "Sperm Bank" and not check_bank(): return
 	shot("teams")
 	if guard:
 		mode._on_police_join_button_pressed()
@@ -136,6 +144,23 @@ func _ready() -> void:
 	check(not Network.is_host and not Globals.main.in_lobby, "offline session complete")
 	trace.close()
 	Globals.main.main_menu._on_quit_button_pressed()
+
+func check_bank() -> bool:
+	var level: Level = mode.level
+	var street: Vector3 = level.map.get_meta("bank_exit")
+	if not check(level.duffel_depot.global_position.is_equal_approx(street), "return depot at street level"): return false
+	for side in [level.bandit_spawnpoints, level.police_spawnpoints]:
+		var zone = mode.home if side == level.police_spawnpoints else mode.extraction
+		if not check(side.get_child_count() == 8, "eight spawns in " + side.name): return false
+		for point in side.get_children():
+			if not check(mode.inside(zone, point.global_position), "spawn inside depot " + point.name): return false
+		var count := 0
+		for wall in get_tree().get_nodes_in_group("setupbarrier"):
+			var delta: Vector3 = (wall.global_position - zone.global_position).abs()
+			if absf(delta.y - 0.55) < 0.01 and is_equal_approx(delta.x + delta.z, 2.5):
+				count += 1
+		if not check(count == 4, "four setup walls in " + side.name): return false
+	return true
 
 func start_round() -> void:
 	mode._on_start_match_button_hold_pressed()

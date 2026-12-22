@@ -3,6 +3,11 @@ extends Node
 # Register before the lobby constructs its list. Every participant uses the same
 # extra index, and the stock version check keeps unmodified peers out.
 func _ready() -> void:
+	var with_bank := ProjectSettings.has_setting("autoload/BankRaid")
+	if with_bank and not Globals.object_list.has("bank_case"):
+		push_error("Load Sperm Bank before Cash Run using the combined launcher.")
+		get_tree().quit(1)
+		return
 	var folder := (get_script() as Script).resource_path.get_base_dir()
 	var mode_scene := load(folder.path_join("cash_run.tscn")) as PackedScene
 	var bag_scene := load(folder.path_join("sealed_bag.tscn")) as PackedScene
@@ -24,7 +29,9 @@ func _ready() -> void:
 	mode.other_settings_descriptions = ["Use team-specific kits.", "Use melee loadouts.", "Use Free Market loadouts."]
 	Globals.object_list["cash_run_bag"] = bag_scene
 	Globals.gamemode_references.append(mode)
-	ProjectSettings.set_setting("application/config/version", "1.0.6-cashrun1")
+	# A combined lobby has an extra level and BANK RAID precedes CASH RUN.
+	var version := "1.0.6-bankcash1" if with_bank else "1.0.6-cashrun1"
+	ProjectSettings.set_setting("application/config/version", version)
 	print("[Cash Run] Registered mode ", Globals.gamemode_references.find(mode))
 	while not is_instance_valid(Globals.main) or not Globals.main.is_node_ready():
 		await get_tree().process_frame

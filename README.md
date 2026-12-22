@@ -4,19 +4,27 @@
 
 SMOG can hide the 2,500P bag anywhere inside the blue police depot. Zelenomash has to steal it and carry it back to the gold zone at spawn. Even with every cop down, the attackers still have to make the run.
 
-**Windows · Steam 1.0.6 · Build 27543873 · Street and Firm · Multiplayer beta**
+**Windows · Steam 1.0.6 · Build 27543873 · Street, Firm and Sperm Bank · Multiplayer beta**
 
-[**Release and download**](https://github.com/ashtonkstehenson-ui/standard-procedures-cash-run/releases/tag/v1.0) · [Install with an AI assistant](AI-INSTALL.md) · [Full rules and troubleshooting](Cash%20Run/README.md) · [Test notes](Cash%20Run/QA.md)
+[**Release and download**](https://github.com/ashtonkstehenson-ui/standard-procedures-cash-run/releases/tag/v1.1.0) · [Install with an AI assistant](AI-INSTALL.md) · [Full rules and troubleshooting](Cash%20Run/README.md) · [Test notes](Cash%20Run/QA.md)
 
 ![The sealed cash bag and blue boundary on Street](images/01-Sealed-Cash.jpg)
 
 > [!IMPORTANT]
-> At GitHub publication, [Nexus Mods](https://www.nexusmods.com/standardprocedures/mods/76?tab=files) had quarantined this same ZIP for review. A review was requested. The specific reason was not provided. The ZIP includes a Windows command file and PowerShell launcher. Review [the command file](Cash%20Run/Play%20Cash%20Run.cmd) and [the PowerShell script](Cash%20Run/Launch.ps1) before running them. Stop if your security software warns you.
+> Nexus quarantined the previous 1.0 ZIP at upload and a review was requested. Version 1.1.0 has different contents. The ZIP includes a Windows command file and PowerShell launcher. Review [the command file](Cash%20Run/Play%20Cash%20Run.cmd) and [the PowerShell script](Cash%20Run/Launch.ps1) before running them. Stop if your security software warns you.
 
-## Start a match
+## Play Cash Run on Sperm Bank
+
+Choose [**Sperm-Bank-1.1.0.zip**](https://github.com/ashtonkstehenson-ui/standard-procedures-cash-run/releases/tag/v1.1.0) under Assets. This single download includes the mode and map converter. The map artwork comes from your own Workshop subscription. Existing Sperm Bank 1.0.0 players can copy their verified `Local` folder beside the new `Launch.ps1` and skip conversion. See [map preparation](https://github.com/ashtonkstehenson-ui/standard-procedures-sperm-bank/blob/v1.1.0/README.md) and the [combined AI guide](https://github.com/ashtonkstehenson-ui/standard-procedures-sperm-bank/blob/v1.1.0/AI-INSTALL.md).
+
+Run **Play Cash Run on Sperm Bank.cmd**. Check for **1.0.6-bankcash1**, then choose **Host → Offline → CASH RUN → Sperm Bank**. Every player in a friends-only lobby needs that same launcher. SMOG guards the bag in security. Zelenomash starts on the street past the barricades, so a carrier can walk all the way home. Bank Raid retains its original freeway start. The combined lobby also offers Street and Firm.
+
+This route passed a 243 m scripted offline round trip with a sealed bag and a single 2,500P payout. See [test coverage](Cash%20Run/QA.md). Live multiplayer is unverified and the shutdown issue remains.
+
+## Standalone play on Street and Firm
 
 1. Check that you own **Standard Procedures** on Steam for Windows, build **27543873**. Close the game and leave Steam running.
-2. In [release v1.0](https://github.com/ashtonkstehenson-ui/standard-procedures-cash-run/releases/tag/v1.0), find **Assets** and choose **Cash-Run-1.0.zip**. The [SHA-256 checksum](SHA256SUMS) applies only to this file. The automatic source archives have different contents.
+2. In [release v1.0](https://github.com/ashtonkstehenson-ui/standard-procedures-cash-run/releases/tag/v1.1.0), find **Assets** and choose **Cash-Run-1.1.0.zip**. Compare the file against its entry in [SHA256SUMS](SHA256SUMS). The automatic source archives have different contents.
 3. Extract the full `Cash Run` folder to a new location outside Steam. Keep `mod`, `Launch.ps1` and `Play Cash Run.cmd` together. No administrator rights, extra loader or mod manager are required.
 4. Double-click **Play Cash Run.cmd**. Look for **1.0.6-cashrun1** in the menu. Choose **Host**, then a friends-only modded lobby or offline play. Select **CASH RUN**, choose **Street** or **Firm**, pick a team and hold **Start Round**.
 5. Friends should run the same release through their own launcher before joining through Steam. Offline play lets you try both roles on your own. It adds no bots.

@@ -1,8 +1,14 @@
 # Cash Run
 
-A private, two-team game mode for **Standard Procedures 1.0.6** on Windows, Steam build **27543873**. Works on **Street** and **Firm**, the two maps with matching attack/defense objectives.
+A private, two-team game mode for **Standard Procedures 1.0.6** on Windows, Steam build **27543873**. Version 1.1.0 supports **Sperm Bank** through the combined launcher, plus **Street** and **Firm**.
 
-## Start a game
+## Sperm Bank
+
+Use [Sperm-Bank-1.1.0.zip](https://github.com/ashtonkstehenson-ui/standard-procedures-sperm-bank/releases/tag/v1.1.0) for this map. The combined ZIP includes the matching Cash Run scripts. Follow [the map setup instructions](https://github.com/ashtonkstehenson-ui/standard-procedures-sperm-bank/blob/v1.1.0/README.md) to prepare your own Workshop map or copy an existing verified Sperm Bank 1.0.0 `Local` folder into the fresh map folder.
+
+Run **Play Cash Run on Sperm Bank.cmd** and check for **1.0.6-bankcash1**. Choose **Host → Offline → CASH RUN → Sperm Bank**, or have all friends use that same launcher for a private lobby. SMOG guards the bag in security. Attackers start on the street beyond the barricades and carry the bag back there. Bank Raid keeps its separate freeway start.
+
+## Start a standalone game on Street or Firm
 
 1. Everyone needs the same Cash Run folder, their own game and Steam running. Extract the whole ZIP to a writable location and close Standard Procedures.
 2. Double-click **Play Cash Run.cmd**. The menu should show **1.0.6-cashrun1**. No separate loader, editor, administrator account or software download is needed.

@@ -21,6 +21,10 @@ var had_thief := false
 var check_players_in := 0.0
 
 func _ready() -> void:
+	# Let a custom level align its native spawns and depots before the HUD,
+	# round setup and team selection read them. Stock maps need no changes.
+	if level.has_method("configure_cash_run"):
+		level.call("configure_cash_run")
 	home = _depot_box(level.hostage_depot)
 	extraction = _depot_box(level.duffel_depot)
 	if not home or not extraction or not level.duffel_spawnpoint or not inside(home, level.duffel_spawnpoint.global_position):

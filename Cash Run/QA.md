@@ -1,4 +1,14 @@
-# Cash Run 1.0 test notes
+# Cash Run 1.1.0 test notes
+
+## Sperm Bank compatibility
+
+Tested offline on the Windows Steam 27543873 game with the prepared Sperm Bank map. A scripted run covered 242.72 m from a randomized street spawn into security and back with the sealed bag. It used movement inputs, timed door and pickup callbacks, the regular starting kit and the default 300-second round. The harness skipped setup and used no player teleports during the trip. It verified a single 2,500P attacker payout and lobby cleanup.
+
+The separate guard and attacker checks passed 49 and 54 assertions respectively, including lobby selection, 16 spawn markers, eight setup walls, sealed cash, boundary resets, hand swaps, recovery, payouts and cleanup. These checks used scripted positions. Bank Raid passed 24 checks with both modes registered, including the original freeway layout, two cases and no cash bag. The standalone Street guard test passed 28 assertions. The processes faulted during shutdown after the final assertions (0xC0000374). Two-account multiplayer remains untested.
+
+To run the bank variant of the offline check below, use the combined launcher’s prepared copy as the source for an isolated test folder. Keep the same autoload order, **BankRaid** from the prepared Sperm Bank folder first, **CashRun** from its nested Cash Run folder second and **CashCheck** from this repository last. Use the lab profile below and pass `-- "Sperm Bank" guard` or `-- "Sperm Bank" steal`. Never edit the launcher's actual cache.
+
+## Original 1.0 tests
 
 Windows Steam build 27543873, game 1.0.6, Godot 4.8.0. The isolated game copy loaded the original PCK and both stock game libraries. The tests used the native offline lobby, the regular level spawner and one local Steam player. They used script-driven positioning and timer shortcuts. The preview is a silent edit of scripted offline play on Street, with a shot of the gold spawn on Firm. Travel between the objectives is cut.
 
