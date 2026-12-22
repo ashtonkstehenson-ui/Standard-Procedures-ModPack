@@ -1,7 +1,7 @@
 extends Node
 ## Lab-only offline probe. With no filters this starts eight matches.
 ## Pass -- spermbank for both bank modes or -- bankraid for just the raid.
-const BANNER := "CASH RUN   /   4 MODES   /   7 MAPS   /   DOUBLE STITCH"
+const BANNER := "CASH RUN   /   4 MODES   /   7 MAPS   /   DOUBLE STITCH   /   FIELD KIT"
 const MARKERS := {"mountainside":57,"riverside":30,"cliffside":10,"headquarters":9,"tutorial":8,"cleanlevel3":2}
 var report: FileAccess
 var root := ""
@@ -178,8 +178,25 @@ func test(row,key:String):
 	mode._on_skip_button_hold_pressed()
 	await frames(90)
 	if not check(mode.current_phase==mode.PHASE.SETUP and (valid_cases() if raid else is_instance_valid(mode.bag)),"setup "+key):return
+	var kit=get_node_or_null("/root/FieldKit")
+	if not check(kit!=null and kit.available() and kit.desk.is_visible_in_tree(),"Field Kit shop "+key):return
+	if raid:
+		if not check("detonator" in mode.default_kit.get_loadout(42,1)[3],"native Bank Raid equipment retained"):return
+	else:
+		var balance=kit.balance()
+		kit.order("kit_trooper","")
+		await frames(10)
+		if not check(kit.targets().size()==1 and kit.balance()==balance-200,"Trooper price and delivery "+key):return
+		var path=kit.targets()[0].path
+		kit.order("can", path)
+		await frames(6)
+		var gun=get_node(path)
+		if not check(kit.balance()==balance-250 and gun.get_meta("fk_slots",{}).size()==3 and gun.has_node("FK_can"),"third attachment "+key):return
+		if not check(kit.reason("kit_patrol","")=="Kit already taken","second kit denied "+key):return
+		await shot(key+"-shop")
 	mode._on_skip_button_hold_pressed()
 	await frames(85)
+	if not check(not kit.available(),"shop locked "+key):return
 	var human=Globals.get_human_by_id(Network.steam_id)
 	if not check(mode.current_phase==mode.PHASE.INGAME and is_instance_valid(human),"live "+key):return
 	if raid:

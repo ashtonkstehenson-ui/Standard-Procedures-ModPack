@@ -10,7 +10,7 @@ func run_matches():
 		var row = lobby.gamemode_picker_vbox.get_child(i)
 		if not check(row.select_button.text == ["DEFUSAL", "GUN GAME", "CASH RUN", "BANK RAID"][i], "mode row " + str(i + 1)):
 			return
-	if not check(ProjectSettings.get_setting("application/config/version") == "1.0.6-cr7maps150", "combined version"):
+	if not check(ProjectSettings.get_setting("application/config/version") == "1.0.6-cr7maps160", "combined version"):
 		return
 	if not check(ProjectSettings.get_setting("input_devices/compatibility/windows/disable_raw_event_bulk_processing", false) == true, "Windows mouse fix active at startup"):
 		return
@@ -91,6 +91,14 @@ func start(defender: bool):
 	await frames(105)
 	if not check(mode.current_phase == mode.PHASE.SETUP, "setup"):
 		return
+	var kit=get_node("/root/FieldKit")
+	if mode.gamemode_reference.name=="GUN GAME":
+		if not check(not kit.available() and not kit._normal_shop(),"assigned loadouts only"):return
+	else:
+		if not check(kit.available() and kit.desk.is_visible_in_tree(),"Defusal Field Kit available"):return
+		kit.order("kit_medic","")
+		await frames(8)
+		if not check(kit.targets().size()==1 and get_node(kit.targets()[0].path).has_node("FK_light"),"Defusal free kit and light"):return
 	mode._on_skip_button_hold_pressed()
 	await frames(95)
 	human = Globals.get_human_by_id(Network.steam_id)

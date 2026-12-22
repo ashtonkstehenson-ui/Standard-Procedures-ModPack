@@ -1,0 +1,437 @@
+extends Node
+## Field Kit only extends the native shop in modes that offer a buying period.
+const Catalog = preload("catalog.gd")
+const Shop = preload("shop.gd")
+const Guns = preload("guns.gd")
+const Parts = preload("attachments.gd")
+const Sidearms = preload("sidearms.gd")
+const Desk = preload("desk.gd")
+const Bundles = preload("loadouts.gd")
+const SMALL = ["rook","hush","sable","bison","talon","cobalt"]
+const INTERNAL = ["sable","bison","pike"]
+const Fit = preload("fitting.gd")
+signal receipt(message:String, ok:bool)
+
+var mode:GamemodeManager
+var shop:Control
+var desk:Control
+var starters=[]
+var icons={}
+var chosen={}
+var blades={}
+var order_serial:=0
+var equipment_pending:=false
+var seen_phase:=-1
+var pending_at:=0
+var automatic=false
+var goods := Catalog.make_stock()
+var listings := {}
+var seen_round := -1
+var purchases := {}
+var pending := false
+var wanted_sync := false
+var last_request := {}
+
+func _ready() -> void:
+	for offer in Bundles.bundles():
+		if offer.page=="Starter":starters.append(offer)
+		else:goods.append(offer)
+	for product in goods+starters:
+		listings[product.id]=product
+	for key in Catalog.WEAPONS:
+		Globals.object_list["fk_"+key]=Globals.object_list[Catalog.WEAPONS[key].base]
+	get_tree().node_added.connect(_added)
+	for key in Catalog.MELEE:
+		Globals.object_list["fk_"+key]=Globals.object_list[Catalog.MELEE[key].base]
+	for key in ["rook","hush"]:
+		Globals.object_list["fk_start"+key]=Globals.object_list["fk_"+key]
+	# MapPack negotiates a single protocol for all six autoloads. GameModes
+	# owns the final title and MapPack has already locked the host settings.
+	var version = ProjectSettings.get_setting("application/config/version")
+	if not has_node("/root/GameModes") or version!="1.0.6-cr7maps160":
+		push_error("[Field Kit] Start the matching ModPack with Play Cash Run.cmd.")
+		get_tree().quit(1)
+		return
+	print("[Field Kit] ",version," | ",listings.size()," listings")
+
+func _added(n:Node) -> void:
+	if n is Item and str(n.name).begins_with("object_fk_"):
+		var name_id=str(n.name).trim_prefix("object_fk_").get_slice("_",0)
+		var key=name_id.trim_prefix("start")
+		if key in Catalog.WEAPONS or key in Catalog.MELEE:
+			n.ready.connect(_equip_model.bind(n,key,name_id!=key),CONNECT_ONE_SHOT)
+	elif n is InventoryItem or n is InventoryItemPreview:
+		n.ready.connect(_watch_icon.bind(n),CONNECT_ONE_SHOT)
+
+func icon(id:String) -> Texture2D:
+	var key=listings[id].get("weapon",id)
+	if not icons.has(key):
+		var path=get_script().resource_path.get_base_dir().path_join("icons/"+key+".png")
+		if FileAccess.file_exists(path):
+			var img=Image.load_from_file(path)
+			if img and not img.is_empty():icons[key]=ImageTexture.create_from_image(img)
+		if not icons.has(key):
+			var d=Catalog.WEAPONS.get(key,Catalog.MELEE.get(key,{}))
+			icons[key]=Globals.get_item_inventory_icon(d.get("base","box"))
+	return icons[key]
+
+func _watch_icon(n):
+	n.item_icon_sprite.texture_changed.connect(_update_icon.bind(n),CONNECT_DEFERRED)
+	_update_icon.call_deferred(n)
+
+func _update_icon(n):
+	if not is_instance_valid(n):return
+	var slot=n if n is InventoryItem else n.inventory_item
+	if not is_instance_valid(slot) or not is_instance_valid(slot.item):return
+	var key=slot.item.get_meta("fk_model","")
+	if key!="" and slot.item.id=="fk_"+key:
+		var img=icon(key)
+		if n.item_icon_sprite.texture!=img:
+			n.item_icon_sprite.texture=img
+			n.item_icon_shadow_sprite.texture=img
+
+func _equip_model(w:Item,key:String,starter:bool) -> void:
+	var melee=Catalog.MELEE.has(key)
+	var info=Catalog.MELEE[key] if melee else Catalog.WEAPONS[key]
+	w.set_meta("fk_base",info.base)
+	w.set_meta("fk_model",key)
+	w.id="fk_"+key
+	w.inventory_name=listings[key].title.to_upper()
+	w.description=listings[key].desc
+	for n in w.find_children("*","MeshInstance3D",true,false):
+		var path=str(w.get_path_to(n))
+		if path.begins_with("muzzle_point/") or "/chamber_" in path or path in ["ScopeViewport","scope_back"] or "/belt" in path:continue
+		n.hide()
+	var model=Sidearms.build(w,key) if key in SMALL else Guns.build(w,key)
+	if melee:
+		w.set("damage",info.damage)
+		w.set("knockback",info.knockback)
+		w.set("swing_rest_duration",info.rest)
+		return
+	var weapon=w as Weapon
+	weapon.bullet_spread=info.spread
+	weapon.recoil=info.recoil
+	weapon.bullet_velocity=info.velocity
+	weapon.bullet_damage_multiplier=info.damage
+	weapon.firing_speed=info.interval
+	weapon.mag_insert_speed=info.reload
+	if "automatic" in weapon:weapon.set("automatic",info.auto)
+	_controller(weapon).configure_model(model,key)
+	if key in INTERNAL:
+		weapon.bullets_left=weapon.max_bullets
+		if weapon is Barrel:
+			for c in weapon.barrel.get_children():weapon.set_chamber_active(c)
+		else:
+			weapon.set("is_shell_in_chamber",true)
+			weapon.set("is_chambered_shell_active",true)
+	if starter:
+		_mount(weapon,"wrap")
+		if Network.is_host:_starter_magazine.call_deferred(weapon,info.mag)
+
+func _starter_magazine(w,mag_key:String):
+	if not is_instance_valid(w) or w.find_attachment("magazine"):return
+	var mag=Globals.spawn_object(mag_key,Network.get_authority(w),w.global_position,w.global_rotation)
+	_load(w,mag)
+
+func _controller(w:Weapon) -> Node:
+	var node=w.get_node_or_null("Fittings")
+	if not node:
+		node=Fit.new()
+		node.name="Fittings"
+		w.add_child(node)
+		node.setup(w)
+	return node
+
+func _process(_dt:float) -> void:
+	if not is_instance_valid(Globals.gamemode):
+		if wanted_sync or seen_round!=-1:_reset()
+		return
+	var live=Globals.gamemode
+	if not live is GamemodeManager or not live.is_node_ready():return
+	if not is_instance_valid(mode) or live!=mode:
+		_reset()
+		mode=live
+		if is_instance_valid(mode.buy_menu):
+			desk=Desk.new()
+			desk.name="FieldKitDesk"
+			mode.buy_menu.add_child(desk)
+			shop=Shop.new()
+			shop.name="FieldKitShop"
+			mode.buy_menu.add_child(shop)
+			shop.setup(self,mode.buy_menu)
+			desk.setup(self,mode.buy_menu)
+	if seen_round!=mode.current_round or (seen_phase!=mode.current_phase and mode.current_phase==mode.PHASE.SETUP):
+		seen_round=mode.current_round
+		purchases.clear()
+		chosen.clear()
+		blades.clear()
+		pending=false
+		equipment_pending=false
+		automatic=false
+	seen_phase=mode.current_phase
+	if not automatic and mode.current_phase==mode.PHASE.SETUP and _normal_shop():
+		automatic=true
+		# Bank Raid has its own team fallback with explosives and a detonator.
+		if Network.is_host and mode.gamemode_reference.name!="BANK RAID":
+			var backup=Kit.new()
+			backup.bandit_primary_item_options["fk_startrook"]=1
+			backup.police_primary_item_options["fk_starthush" if mode.other_settings.get("Team Differences",true) else "fk_startrook"]=1
+			mode.default_kit=backup
+		if is_instance_valid(desk):desk.refresh()
+	if pending and Time.get_ticks_msec()-pending_at>5500:
+		pending=false
+		wanted_sync=false
+		receipt.emit("No reply from host",false)
+	if not wanted_sync and not Network.is_host and not Network.paused and is_instance_valid(Globals.main.world):
+		wanted_sync=true
+		Network.send(1,self,"RPC_fk_sync",[])
+
+func _reset():
+	seen_round=-1
+	seen_phase=-1
+	purchases.clear()
+	chosen.clear()
+	blades.clear()
+	last_request.clear()
+	pending=false
+	equipment_pending=false
+	wanted_sync=false
+	automatic=false
+	mode=null
+
+func _normal_shop() -> bool:
+	if not is_instance_valid(mode.buy_menu) or mode.buy_menu.briefing_only:return false
+	if not is_instance_valid(mode.gamemode_reference) or mode.gamemode_reference.name=="GUN GAME":return false
+	if mode.other_settings.get("Melee Kits",false) or mode.other_settings.get("Free Market Kits",false):return false
+	# The server generates the loadout table. Only the listings reach clients.
+	return not Network.is_host or not mode.loadouts.is_empty()
+
+func _eligible(uid:int) -> bool:
+	if not is_instance_valid(mode) or mode!=Globals.gamemode or not is_instance_valid(mode.buy_menu):return false
+	if mode.current_phase!=mode.PHASE.SETUP or mode.round_timer.time_left<=0 or not _normal_shop():return false
+	if not mode.player_stats.has(uid) or mode.get_player_stat(uid,"team") not in [1,2]:return false
+	var human=Globals.get_human_by_id(uid)
+	return is_instance_valid(human) and human.alive and not human.is_arrested
+
+func available() -> bool:
+	return _eligible(Network.steam_id) and mode.buy_menu_active and not mode.buy_menu.disabled
+
+func balance() -> int:
+	return maxi(0,int(mode.get_player_stat(Network.steam_id,"cash"))) if is_instance_valid(mode) else 0
+
+func stock() -> Array:
+	return goods
+
+func cards() -> Array:
+	return starters
+
+func preview(id:String,_path:String) -> Node3D:
+	var key=listings[id].get("weapon",id)
+	if key in SMALL or key in Catalog.WEAPONS:
+		var model=Sidearms.preview(key) if key in SMALL else Guns.preview(key)
+		if listings[id].has("parts"):
+			var src=Globals.object_list[Catalog.WEAPONS[key].base].instantiate()
+			src.set_meta("fk_model",key)
+			src.set_meta("fk_base",Catalog.WEAPONS[key].base)
+			for part in listings[id].parts:
+				var node=Parts.build(src,part)
+				if node:
+					src.remove_child(node)
+					model.add_child(node)
+			src.free()
+		return model
+	return Parts.preview(id)
+
+func _owned(uid:int) -> Array:
+	var h=Globals.get_human_by_id(uid)
+	if not is_instance_valid(h): return []
+	var result=[]
+	for item in [h.armR_manager.attached_item,h.armL_manager.attached_item]+h.inventory.get_all_items():
+		if not is_instance_valid(item) or not item is Weapon or item in result:continue
+		if item.anchor_master not in [h,h.armR_manager,h.armL_manager] or not item.is_attached:continue
+		if item.get_meta("fk_base",item.id) in Catalog.SUPPORTED:
+			result.append(item)
+	return result
+
+func targets() -> Array:
+	var options=[]
+	for gun in _owned(Network.steam_id):
+		var label=gun.inventory_name
+		var mounts=gun.get_meta("fk_slots",{})
+		if not mounts.is_empty():label+="  ·  "+str(mounts.size())+" fitted"
+		options.append({"path":str(gun.get_path()),"title":label})
+	return options
+
+func _target(uid:int,path:String) -> Weapon:
+	for item in _owned(uid):
+		if str(item.get_path())==path:return item
+	return null
+
+func reason(id:String,path:String) -> String:
+	if not available():return "Shop closed"
+	if pending or equipment_pending:return "Ordering…"
+	return _reason(Network.steam_id,id,path)
+
+func _reason(uid:int,id:String,path:String) -> String:
+	if not _eligible(uid):return "Shop closed"
+	if not id in listings:return "Unknown item"
+	var data=listings[id]
+	if data.has("weapon"):
+		if chosen.has(uid) or mode.get_player_stat(uid,"kit_index")!=-1:return "Kit already taken"
+	elif id in Catalog.MELEE:
+		if blades.has(uid):return "Melee already issued"
+	elif id in Catalog.WEAPONS:
+		if purchases.has(uid):return "One firearm per round"
+	else:
+		var w=_target(uid,path)
+		if not w:return "Choose a kit or weapon first"
+		if not Catalog.compatible(id,w.get_meta("fk_model",w.id)):return "Does not fit this gun"
+		var slots=w.get_meta("fk_slots",{})
+		if slots.has(data.slot):
+			return "Already fitted" if slots[data.slot]==id else data.slot+" occupied"
+	if int(mode.get_player_stat(uid,"cash")) < data.price:return "Insufficient funds"
+	return ""
+
+func order(id:String,path:String) -> void:
+	var blocked=reason(id,path)
+	if blocked!="":
+		receipt.emit(blocked,false)
+		return
+	pending=true
+	order_serial+=1
+	pending_at=Time.get_ticks_msec()
+	Network.send(1,self,"RPC_fk_order",[id,path,mode.current_round,order_serial])
+
+func RPC_fk_order(uid:int,id:String,path:String,round_no:int,serial:int) -> void:
+	if not Network.is_host or not Network.has_member(uid) or not is_instance_valid(mode):return
+	if id.length()>24 or path.length()>300:return
+	var problem=_reason(uid,id,path) if round_no==mode.current_round else "Round changed"
+	if problem!="":
+		Network.send(uid,self,"RPC_fk_result",[round_no,serial,id,problem,false])
+		return
+	var row=listings[id]
+	var price:int=row.price
+	var cash:int=mode.get_player_stat(uid,"cash")
+	var issued:bool=row.has("weapon") or id in Catalog.WEAPONS or id in Catalog.MELEE
+	if issued:
+		if not _issue(uid,row):
+			Network.send(uid,self,"RPC_fk_result",[round_no,serial,id,"Could not issue gear",false])
+			return
+		_record(uid,id)
+		if row.has("weapon"):
+			# Skip the automatic fallback and stop the native kit page granting a second set.
+			if not uid in mode.distributed_kit_player_ids:mode.distributed_kit_player_ids.append(uid)
+			if row.index<4:mode.set_player_stat(uid,"kit_index",row.index)
+			Network.send(uid,mode,"RPC_toggle_kit_buying",[false])
+	else:
+		var w=_target(uid,path)
+		if not is_instance_valid(w):return
+		Network.send(0,self,"RPC_fk_mount",[str(w.name),id])
+		if w.get_meta("fk_slots",{}).get(row.slot,"")!=id:
+			Network.send(uid,self,"RPC_fk_result",[round_no,serial,id,"Could not fit part",false])
+			return
+	if price>0:
+		mode.set_player_stat(uid,"cash",cash-price)
+		Network.send(uid,mode,"RPC_update_player_cash",[cash-price,-price,"BOUGHT "+row.title.to_upper()])
+		Globals.log_action(uid,Globals.ACTION_TYPE.SPENDING,price)
+	Network.send(uid,self,"RPC_fk_result",[round_no,serial,id,row.title+(" issued" if issued else " fitted"),true])
+
+func _record(uid:int,id:String):
+	if not listings.has(id):return
+	if listings[id].has("weapon"):chosen[uid]=id
+	elif id in Catalog.WEAPONS:purchases[uid]=id
+	elif id in Catalog.MELEE:blades[uid]=id
+
+func _issue(uid:int,row:Dictionary) -> bool:
+	var h:Human=Globals.get_human_by_id(uid)
+	var id=row.get("weapon",row.id)
+	var melee=id in Catalog.MELEE
+	var keys=["fk_"+id]
+	if not melee:
+		var ammo=Catalog.WEAPONS[id].mag
+		if id not in INTERNAL:keys.append(ammo)
+		keys.append(ammo)
+	for item in row.get("supplies",[]):
+		keys.append("fk_"+item if item in Catalog.MELEE else item)
+	for k in keys:
+		if not Globals.object_list.has(k):return false
+	var created=[]
+	for k in keys:
+		var obj=Globals.spawn_object(k,uid,h.player.get_front_pos(),h.pivot.global_rotation)
+		created.append(obj)
+		if not obj is Item or (k.begins_with("fk_") and not obj.has_meta("fk_model")):
+			for item in created:
+				if is_instance_valid(item):Globals.remove_object(item)
+			return false
+	var gun=created.pop_front()
+	Network.send(uid,h,"RPC_equip_item",[0,gun.get_path()])
+	if not melee and id not in INTERNAL:_load(gun,created.pop_front())
+	for item in created:Network.send(uid,h,"RPC_equip_item",[0,item.get_path()])
+	for part in row.get("parts",[]):
+		Network.send(0,self,"RPC_fk_mount",[str(gun.name),part])
+	return true
+
+func _load(w:Weapon,mag:Item):
+	Network.send(0,mag,"RPC_attach",[w.magazine_point.get_path(),w.get_path(),true])
+	Network.send(0,self,"RPC_fk_load",[str(w.name),str(mag.name)])
+
+func _spawned(key:String) -> Node:
+	if key.length()>96 or not key.begins_with("object_") or not key.is_valid_identifier():return null
+	if not is_instance_valid(Globals.main.world):return null
+	return Globals.main.world.object_spawner.get_node_or_null(NodePath(key))
+
+func RPC_fk_load(sender:int,key:String,mag_key:String) -> void:
+	if not Network.is_member_host(sender):return
+	var w=_spawned(key)
+	var mag=_spawned(mag_key)
+	if w is Weapon and mag is Item and mag.anchor_master==w and w.has_meta("fk_model") and w.bullets_left==0:
+		w.cycle_round(mag)
+		if w.get_meta("fk_base","")=="bubenka":w.set("is_locked_in",true)
+
+func RPC_fk_mount(sender:int,key:String,id:String) -> void:
+	if not Network.is_member_host(sender) or not id in listings:return
+	var w=_spawned(key)
+	if w is Weapon:_mount(w,id)
+
+func _mount(w:Weapon,id:String):
+	if not Catalog.compatible(id,w.get_meta("fk_model",w.id)):return
+	var slots=w.get_meta("fk_slots",{})
+	var slot=listings[id].slot
+	if slots.has(slot):return
+	var model=Parts.build(w,id)
+	if not is_instance_valid(model):return
+	_controller(w).install(id,model)
+	slots[slot]=id
+	w.set_meta("fk_slots",slots)
+
+func RPC_fk_result(sender:int,round_no:int,serial:int,id:String,message:String,ok:bool) -> void:
+	if not Network.is_member_host(sender) or not pending or serial!=order_serial:return
+	if not is_instance_valid(mode) or round_no!=mode.current_round:return
+	pending=false
+	if ok and is_instance_valid(mode):
+		_record(Network.steam_id,id)
+		var sound=mode.get_node_or_null("purchase_sfx")
+		if sound:sound.play()
+	receipt.emit(message,ok)
+
+func RPC_fk_sync(uid:int) -> void:
+	if not Network.is_host or not Network.has_member(uid) or not is_instance_valid(mode):return
+	var now=Time.get_ticks_msec()
+	if now-int(last_request.get(uid,-5000))<2000:return
+	last_request[uid]=now
+	var issued:Array=[]
+	for book in [chosen,purchases,blades]:
+		if book.has(uid):issued.append(book[uid])
+	Network.send(uid,self,"RPC_fk_ledger",[mode.current_round,issued])
+	for w in Globals.main.world.object_spawner.get_children():
+		if w is Weapon and w.has_meta("fk_slots"):
+			for id in w.get_meta("fk_slots").values():
+				Network.send(uid,self,"RPC_fk_mount",[str(w.name),id])
+
+func RPC_fk_ledger(sender:int,round_no:int,issued:Array) -> void:
+	if not Network.is_member_host(sender) or not is_instance_valid(mode) or round_no!=mode.current_round:return
+	# Add confirmed issues only. A delayed snapshot may lack a more recent order.
+	for id in issued:
+		if id is String:_record(Network.steam_id,id)
+	if is_instance_valid(desk):desk.refresh()
+	if is_instance_valid(shop):shop.refresh()

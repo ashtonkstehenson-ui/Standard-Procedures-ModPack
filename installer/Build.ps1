@@ -15,7 +15,7 @@ $BankRepo = Join-Path $CashRepo 'Sperm Bank'
 $MapDir = Join-Path $BankRepo 'Local'
 $Intruder = Join-Path $CashRepo 'Intruder Maps'
 $OutputDir = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($OutputDir)
-$base = 'Cash-Run-Map-Pack-1.5.1'
+$base = 'Cash-Run-Map-Pack-1.6.0'
 $prefix = 'Cash Run Map Pack/'
 $utf8 = [Text.UTF8Encoding]::new($false)
 $tempRoot = (Get-Item -LiteralPath ([IO.Path]::GetTempPath())).FullName.TrimEnd('\')
@@ -128,7 +128,7 @@ try {
         Add-PayloadFile (Join-Path $CashRepo $name) $name
     }
 
-    foreach ($name in 'Double Stitch', 'Double Stitch/tools') {
+    foreach ($name in 'Double Stitch', 'Double Stitch/tools', 'Field Kit', 'Field Kit/Armory', 'Field Kit/Armory/icons') {
         $dir = Get-Item -LiteralPath (Join-Path $CashRepo $name) -Force
         if (!$dir.PSIsContainer -or ($dir.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
             throw "Expected a regular directory at $name"
@@ -152,6 +152,19 @@ try {
     }
 
     # Explicit allowlists exclude local developer files, loaders and test scripts.
+    $fieldKitFiles = @('Field Kit/README.md')
+    foreach ($scriptName in 'attachments','catalog','desk','fitting','guns','loadouts','register','shop','sidearms') {
+        $fieldKitFiles += "Field Kit/Armory/$scriptName.gd"
+    }
+    foreach ($model in 'argus','atlas','bison','cobalt','hush','jackal','kestrel','lynx','pike','rook','sable','swift','talon','warden') {
+        $fieldKitFiles += "Field Kit/Armory/icons/$model.png"
+    }
+    foreach ($name in $fieldKitFiles) {
+        $source = Join-Path $CashRepo $name
+        if ((Get-Item -LiteralPath $source -Force).Length -eq 0) { throw "Empty Field Kit file $name" }
+        Add-PayloadFile $source $name
+    }
+
     $bankFiles = @('balloon.gd','balloon.tscn','bank.tscn','cables.gd','case.gd','case.tscn',
         'case_board.gd','doors.gd','level.gd','map_root.gd','pickups.gd','pickups_decoy.gd',
         'pickups_decoy.tscn','pickups_gear.gd','pickups_optic.tscn','pickups_peel.tscn',
@@ -198,7 +211,7 @@ try {
         Add-PayloadFile (Join-Path $Intruder "mod\$name") "Intruder Maps/mod/$name"
     }
     $manifest = Get-Content -Raw -LiteralPath "$payload\Intruder Maps\maps.json" | ConvertFrom-Json
-    if ($manifest.version -cne '1.0.6-cr7maps150') { throw 'Check the lobby version in maps.json.' }
+    if ($manifest.version -cne '1.0.6-cr7maps160') { throw 'Check the lobby version in maps.json.' }
     $maps = $manifest.maps
     if (($maps.id -join ',') -cne 'mountainside,riverside,cliffside,headquarters,tutorial,cleanlevel3') {throw "Invalid map order"}
     $count = 0

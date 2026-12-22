@@ -1,8 +1,10 @@
-# Standard Procedures ModPack 1.5.1
+# Standard Procedures ModPack 1.6.0
 
-**Double Stitch** adds 125 wearable choices for Zelenomash and SMOG. The same launcher includes Defusal, Gun Game, Cash Run, Bank Raid, all seven community maps and the Windows mouse fix.
+**Field Kit** brings 12 firearms, a knife, a baton, 12 modeled attachments and 10 starting kits to the pre-round shop. Press **B** during setup, then choose **Kits** or **Armory**.
 
-[**Windows installer**](https://github.com/ashtonkstehenson-ui/Standard-Procedures-ModPack/releases/download/v1.5.1/Cash-Run-Map-Pack-1.5.1-Setup.exe) · [Portable ZIP](https://github.com/ashtonkstehenson-ui/Standard-Procedures-ModPack/releases/download/v1.5.1/Cash-Run-Map-Pack-1.5.1.zip) · [Checksums](https://github.com/ashtonkstehenson-ui/Standard-Procedures-ModPack/releases/download/v1.5.1/SHA256SUMS.txt)
+The same launcher includes Double Stitch’s 125 extra wearable choices, Defusal, Gun Game, Cash Run, Bank Raid, all seven community maps and the Windows mouse fix.
+
+[**Windows installer**](https://github.com/ashtonkstehenson-ui/Standard-Procedures-ModPack/releases/download/v1.6.0/Cash-Run-Map-Pack-1.6.0-Setup.exe) · [Portable ZIP](https://github.com/ashtonkstehenson-ui/Standard-Procedures-ModPack/releases/download/v1.6.0/Cash-Run-Map-Pack-1.6.0.zip) · [Checksums](https://github.com/ashtonkstehenson-ui/Standard-Procedures-ModPack/releases/download/v1.6.0/SHA256SUMS.txt)
 
 Sign in with an invited GitHub account to download. Use the same version as your friends.
 
@@ -12,18 +14,29 @@ Sign in with an invited GitHub account to download. Use the same version as your
 
 Use **Standard Procedures 1.0.6**, Steam build **27543873**. Sign in to Steam and close the game. You only need one package. No separate loader, Python, Workshop subscription or Intruder installation is required. Check the unsigned installer or ZIP against the supplied SHA256SUMS.txt before opening it.
 
-* **Installer** — Run `Cash-Run-Map-Pack-1.5.1-Setup.exe`. If needed, browse to the folder containing `Standard_Procedures.exe`. Choose **Install**, then **Play**. The optional **Cash Run Map Pack 1.5.1** desktop shortcut opens the pack.
-* **Portable** — Extract the whole `Cash-Run-Map-Pack-1.5.1.zip` to a fresh writable folder outside Steam. Open **Play Cash Run.cmd** beside **Play.exe** in the root folder. The same command works in a complete source checkout after a matching build.
+* **Installer** — Run `Cash-Run-Map-Pack-1.6.0-Setup.exe`. If needed, browse to the folder containing `Standard_Procedures.exe`. Choose **Install**, then **Play**. The optional **Cash Run Map Pack 1.6.0** desktop shortcut opens the pack.
+* **Portable** — Extract the whole `Cash-Run-Map-Pack-1.6.0.zip` to a fresh writable folder outside Steam. Open **Play Cash Run.cmd** beside **Play.exe** in the root folder. The same command works in a complete source checkout after a matching build.
 
-Look for **CASH RUN / 4 MODES / 7 MAPS / DOUBLE STITCH** above **HOST**. The launcher creates an isolated copy of the game. First preparation briefly runs that copy without a window to enable the wardrobe. The new 1.5 profile starts fresh so older releases can still read their original outfit settings. Starting the original game from Steam still opens vanilla. Keep previous releases separate. See the [installation checklist](AI-INSTALL.md).
+Look for **CASH RUN / 4 MODES / 7 MAPS / DOUBLE STITCH / FIELD KIT** above **HOST**. The launcher creates an isolated copy of the game. First preparation briefly runs that copy without a window to enable the wardrobe. Versions 1.5 and 1.6 share the same wardrobe and preferences. The 1.6.0 launcher has its own game folder. Starting the original game from Steam still opens vanilla. Keep previous releases separate. See the [installation checklist](AI-INSTALL.md).
 
 ## Where the files go
 
 Setup shows the resolved paths before installation. Select **Details & removal** to view or copy them. Later, open **File locations.cmd** from the pack folder, even with Steam closed.
 
-* The default install is `%LOCALAPPDATA%\Standard Procedures Mods\Cash Run Map Pack\1.5.1`. A portable copy lives where you extract it. Allow about 1.04 GiB for the pack, including 408 MiB in its private `Game` folder. Allow extra space for temporary files and the roughly 501 MiB download.
+* The default install is `%LOCALAPPDATA%\Standard Procedures Mods\Cash Run Map Pack\1.6.0`. A portable copy lives where you extract it. Allow about 1.04 GiB for the pack, including 408 MiB in its private `Game` folder. Allow extra space for temporary files and the roughly 501 MiB download.
 * The game keeps outfit choices, settings, logs and cached shaders in `%APPDATA%\Godot\app_userdata\Standard Procedures - Cash Run Map Pack 1.5`. The first-run helper may also leave settings in `%APPDATA%\Godot\app_userdata\SP Double Stitch Builder`.
-* The installer can create a versioned desktop shortcut. You can remove the download after installation. The pack stays on disk when closed and needs no background service. Keep the settings folders if you use another 1.5 build or Double Stitch.
+* The installer can create a versioned desktop shortcut. You can remove the download after installation. The pack stays on disk when closed and needs no background service. Keep the settings folders if you use another 1.5 or 1.6 build or Double Stitch.
+
+## Pick your kit
+
+Start Cash Run, Defusal or Bank Raid with the normal buying rules. While the setup timer is running, press **B** for the buy menu.
+
+- **Kits** offers Patrol and Field Medic for free. Trooper and Ranger come with sights and extra handling upgrades. **More Kits** adds six specialist choices.
+- **Armory → Weapons** has three pages, including the Talon knife and Cobalt baton on page three. Every gun arrives loaded with a spare.
+- **Sights, Handling and Barrel** show prices, compatibility and stat changes. Use the arrows next to **Fit to** to switch guns. Drag a preview to rotate it.
+- Gun Game keeps its assigned weapons. Melee Kits, Free Market Kits and briefing-only rounds keep their original rules. Skipping kit selection in Bank Raid preserves the team’s mission equipment.
+
+Try Trooper and add the compact suppressor for a combined 250 P. Scroll up to aim and keep the support hand free for the vertical grip. See the [Field Kit guide](Field%20Kit/README.md) for the full list and weapon controls. Everyone in the lobby needs version 1.6.0, shown in-game as `1.0.6-cr7maps160`.
 
 ## Choose a look
 
@@ -46,7 +59,7 @@ The setting applies only to the modded copy. The intermittent turning issue stil
 
 ## Start a match
 
-Choose **Host → Offline** for solo practice. For a private match, everyone must launch 1.5.1 before joining through Steam. The host picks the mode and map, then holds **Start**. Choose a team and hold **Start Round**. The lobby stays friends-only and modded. Separate-account multiplayer has yet to be tested.
+Choose **Host → Offline** for solo practice. For a private match, everyone must launch 1.6.0 before joining through Steam. The host picks the mode and map, then holds **Start**. Choose a team and hold **Start Round**. The lobby stays friends-only and modded. Separate-account multiplayer has yet to be tested.
 
 ### Team starts
 
@@ -124,7 +137,7 @@ See the [Intruder map controls and limits](Intruder%20Maps/README.md), [Sperm Ba
 
 ## Troubleshooting and removal
 
-- **Missing the banner?** Close the game and open **Play Cash Run.cmd** from this pack. The installer places it in `%LOCALAPPDATA%\Standard Procedures Mods\Cash Run Map Pack\1.5.1`. Earlier shortcuts can still open older versions. To confirm this build, open `Game\override.cfg` in the prepared pack. The first line should read `; Cash Run Map Pack 1.5.1`.
+- **Missing the banner?** Close the game and open **Play Cash Run.cmd** from this pack. The installer places it in `%LOCALAPPDATA%\Standard Procedures Mods\Cash Run Map Pack\1.6.0`. Earlier shortcuts can still open older versions. To confirm this build, open `Game\override.cfg` in the prepared pack. The first line should read `; Cash Run Map Pack 1.6.0`.
 - **Checking without starting a match?** Open Command Prompt in the launcher folder and run `".\Play Cash Run.cmd" --prepare-only`. A successful check returns exit code 0 and prepares the separate game copy without starting a playable session.
 - **Game folder missing?** Use the command below with your actual Steam game path. The launcher reads the original files and prepares an isolated copy in `Game` beside the command file. Your Steam game files stay unchanged.
 
@@ -132,7 +145,7 @@ See the [Intruder map controls and limits](Intruder%20Maps/README.md), [Sperm Ba
 ".\Play Cash Run.cmd" --game-dir "D:\SteamLibrary\steamapps\common\Standard Procedures"
 ```
 
-To uninstall, close the game and remove only the installed `1.5.1` folder or the extracted portable folder, plus the shortcut if present. The `Game` copy is inside that folder. Keep settings and logs in `%APPDATA%\Godot\app_userdata\Standard Procedures - Cash Run Map Pack 1.5`.
+To uninstall, close the game and remove only the installed `1.6.0` folder or the extracted portable folder, plus the shortcut if present. The `Game` copy is inside that folder. Keep settings and logs in `%APPDATA%\Godot\app_userdata\Standard Procedures - Cash Run Map Pack 1.5`.
 
 ## Compatibility and credits
 

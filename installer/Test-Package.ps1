@@ -13,7 +13,7 @@ $patchedPack = '68C27D7A0CFBE5223B9653A513BC2B64B0000CE96FBB350430F0393FF62C7F76
 $sourcePck = Join-Path $GameDir 'Standard_Procedures.pck'
 if ((Get-FileHash -LiteralPath $sourcePck).Hash -ne $originalPack) { throw 'Wrong source game pack.' }
 $title = 'Cash Run Map Pack'
-$version = '1.5.1'
+$version = '1.6.0'
 $base = "Cash-Run-Map-Pack-$version"
 $hashes = Get-Content -LiteralPath (Join-Path $OutputDir 'SHA256SUMS.txt')
 foreach ($name in "$base-Setup.exe","$base.zip") {
@@ -36,6 +36,14 @@ $zip = Join-Path $OutputDir "$base.zip"
 $extract = Join-Path $test 'Portable'
 [IO.Compression.ZipFile]::ExtractToDirectory($zip, $extract)
 $portable = Join-Path $extract $title
+$fieldKitFiles = @('README.md')
+foreach ($scriptName in 'attachments','catalog','desk','fitting','guns','loadouts','register','shop','sidearms') {
+    $fieldKitFiles += "Armory/$scriptName.gd"
+}
+foreach ($model in 'argus','atlas','bison','cobalt','hush','jackal','kestrel','lynx','pike','rook','sable','swift','talon','warden') {
+    $fieldKitFiles += "Armory/icons/$model.png"
+}
+$fieldKitHashes = @{}
 foreach ($pack in $installed,$portable) {
     $locations = Join-Path $pack 'File locations.cmd'
     if (![IO.File]::Exists($locations) -or [IO.File]::ReadAllText($locations) -notmatch 'Play\.exe"?\s+--files\b') {
@@ -45,6 +53,16 @@ foreach ($pack in $installed,$portable) {
         if (!(Test-Path -LiteralPath (Join-Path $pack "Game Modes\mod\$file") -PathType Leaf)) {
             throw "Missing $file in $pack"
         }
+    }
+    $fieldKit = Join-Path $pack 'Field Kit'
+    $entries = @(Get-ChildItem -LiteralPath $fieldKit -File -Recurse -Force)
+    if ($entries.Count -ne 24) { throw "Expected exactly 24 Field Kit files in $pack" }
+    foreach ($entry in $entries) {
+        $name = $entry.FullName.Substring($fieldKit.Length+1).Replace('\','/')
+        if ($name -cnotin $fieldKitFiles -or $entry.Length -eq 0) { throw "Unexpected or empty Field Kit file $name" }
+        $digest = (Get-FileHash -LiteralPath $entry.FullName -Algorithm SHA256).Hash
+        if ($pack -eq $installed) { $fieldKitHashes.Add($name, $digest) }
+        elseif ($digest -ne $fieldKitHashes[$name]) { throw "Field Kit package mismatch at $name" }
     }
     $wardrobe = Join-Path $pack 'Double Stitch'
     foreach ($name in 'README.md','tools/prepare.gd','mod/wardrobe.gd','mod/collection.gd','mod/picker.gd',
@@ -65,7 +83,7 @@ foreach ($pack in $installed,$portable) {
         }
     }
     $manifest = Get-Content -LiteralPath (Join-Path $pack 'Intruder Maps\maps.json') -Raw | ConvertFrom-Json
-    if ($manifest.version -cne '1.0.6-cr7maps150') { throw "Incorrect lobby version in $pack" }
+    if ($manifest.version -cne '1.0.6-cr7maps160') { throw "Incorrect lobby version in $pack" }
     $maps = Join-Path $pack 'Intruder Maps\Maps'
     if (@(Get-ChildItem -File -Recurse -LiteralPath $maps).Count -ne 363) { throw "Incorrect map asset count in $pack" }
     $vents = @{mountainside=14; riverside=8; cliffside=4; headquarters=6; tutorial=1; cleanlevel3=0}
@@ -87,7 +105,8 @@ foreach ($pack in $installed,$portable) {
         ('CashRun="*' + $root + '/Cash Run/mod/register.gd"'),
         ('MapPack="*' + $root + '/Intruder Maps/mod/register.gd"'),
         ('GameModes="*' + $root + '/Game Modes/mod/register.gd"'),
-        ('DoubleStitch="*' + $root + '/Double Stitch/mod/wardrobe.gd"')
+        ('DoubleStitch="*' + $root + '/Double Stitch/mod/wardrobe.gd"'),
+        ('FieldKit="*' + $root + '/Field Kit/Armory/register.gd"')
     ) -join [Environment]::NewLine
     foreach ($pass in 1,2) {
         # Setup already prepared its copy once. Check it before running Play.exe.
@@ -135,9 +154,10 @@ function Test-PackageRejection([string]$Relative, [string]$Expected) {
         if ((Get-FileHash -LiteralPath $target).Hash -ne $digest) { throw "Failed to restore $Relative" }
     }
 }
-foreach ($name in 'Game Modes/mod/sites.gd','Double Stitch/tools/prepare.gd','Double Stitch/mod/wardrobe.gd') {
+foreach ($name in 'Game Modes/mod/sites.gd','Double Stitch/tools/prepare.gd','Double Stitch/mod/wardrobe.gd',
+        'Field Kit/Armory/register.gd','Field Kit/Armory/icons/rook.png') {
     Test-PackageRejection $name "Missing or changed $name."
 }
 Test-PackageRejection 'Game/Standard_Procedures.pck' 'Missing or changed private copy of Standard_Procedures.pck.'
 if ((Get-FileHash -LiteralPath $sourcePck).Hash -ne $originalPack) { throw 'Source game pack changed.' }
-Write-Host 'Passed both launchers, shortcut, private wardrobe build and reuse, mouse setting, autoload order and changed-file rejection.'
+Write-Host 'Passed both launchers, shortcut, private wardrobe build and reuse, Field Kit manifest, mouse setting, autoload order and changed-file rejection.'

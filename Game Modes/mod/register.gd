@@ -4,7 +4,7 @@ extends Node
 # the game protocol. Only move the presentation rows once the menu exists.
 const TeamSpawns := preload("team_spawns.gd")
 const ORDER := ["DEFUSAL", "GUN GAME", "CASH RUN", "BANK RAID"]
-const VERSION := "1.0.6-cr7maps150"
+const VERSION := "1.0.6-cr7maps160"
 
 func _ready() -> void:
 	if ProjectSettings.get_setting("application/config/version") != VERSION or not has_node("/root/MapPack"):
@@ -66,6 +66,6 @@ func _ready() -> void:
 			break
 	var tab = Globals.main.main_menu.MenuTabContainer.get_tab_control(MainMenu.MENUTAB.MAIN)
 	var title: Label = tab.get_node("CashRunTitle")
-	title.text = "CASH RUN   /   4 MODES   /   7 MAPS   /   DOUBLE STITCH"
-	title.offset_left = -306
-	title.offset_right = 306
+	title.text = "CASH RUN   /   4 MODES   /   7 MAPS   /   DOUBLE STITCH   /   FIELD KIT"
+	title.offset_left = -378
+	title.offset_right = 378

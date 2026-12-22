@@ -1,6 +1,6 @@
-# Build Cash Run Map Pack 1.5.1
+# Build Cash Run Map Pack 1.6.0
 
-The repository includes four modes, seven maps, Double Stitch and the combined launcher. Players can [start here](../README.md).
+The repository includes four modes, seven maps, Field Kit, Double Stitch and the combined launcher. Players can [start here](../README.md).
 
 Run from a clean checkout on Windows x64 with the existing .NET Framework compiler and PowerShell. Allow 5 GB for staging, packages and verification.
 
@@ -19,9 +19,15 @@ Both launchers write the Windows mouse workaround into the isolated game's `Game
 compatibility/windows/disable_raw_event_bulk_processing=true
 ```
 
+## Field Kit
+
+The combined installer includes the Field Kit guide, nine runtime scripts in `Field Kit/Armory` and fourteen weapon icons in `Field Kit/Armory/icons`. The combined launcher loads `Field Kit/Armory/register.gd` after Double Stitch. Press **B** during a buying phase to choose a kit or visit the Armory. The [Field Kit guide](../Field%20Kit/README.md) covers the equipment.
+
+When changing the roster or adding scripts, update the file lists in `Build.ps1`, `Program.cs` and `Test-Package.ps1` together. Keep standalone installers and developer tests outside the combined payload.
+
 ## Double Stitch preparation
 
-The payload contains the runtime tree under `Double Stitch/mod`, its README and `Double Stitch/tools/prepare.gd`. The build checks the wardrobe scripts and maps each swatch in `mod/fabric/colors.json` to a PNG. Keep test scripts, standalone launchers and local output outside the runtime tree. The lobby version for this pack is `1.0.6-cr7maps150`.
+The payload contains the runtime tree under `Double Stitch/mod`, its README and `Double Stitch/tools/prepare.gd`. The build checks the wardrobe scripts and maps each swatch in `mod/fabric/colors.json` to a PNG. Keep test scripts, standalone launchers and local output outside the runtime tree. The lobby version for this pack is `1.0.6-cr7maps160`.
 
 Both Setup and Play verify the original five Steam files and the package manifest. On first preparation, including `--prepare-only`, the launcher copies those files into a fresh `SPDoubleStitch\Stage-…` folder under the pack. It runs that verified copy once in headless mode with only the wardrobe builder as an extra autoload. This takes no player input and opens no lobby.
 
@@ -37,11 +43,11 @@ Point the test at a copy of the five original game files from Steam build 275438
 .\installer\Test-Package.ps1 -OutputDir .\Output -GameDir 'D:\Test\Standard Procedures'
 ```
 
-The test uses a fresh temporary folder with its own Desktop. It checks the release hashes, installer, versioned shortcut, portable ZIP, both command launchers and the isolated game copies. It verifies the four spawn routing files, 363 Intruder map assets and 33 vent routes. The builder verifies the six Cash Run files against the matching bank manifest.
+The test uses a fresh temporary folder with its own Desktop. It checks the release hashes, installer, versioned shortcut, portable ZIP, both command launchers and the isolated game copies. It compares the hashes of all 24 Field Kit files in both packages and verifies the four spawn routing files, 363 Intruder map assets and 33 vent routes. The builder verifies the six Cash Run files against the matching bank manifest.
 
-Both configurations must retain one mouse setting under `[input_devices]` and the autoloads BankRaid, CashRun, MapPack, GameModes and DoubleStitch in that order. The dedicated profile **Standard Procedures - Cash Run Map Pack 1.5** keeps expanded clothing preferences separate from the original game and earlier packs.
+Both configurations must retain one mouse setting under `[input_devices]` and the autoloads BankRaid, CashRun, MapPack, GameModes, DoubleStitch and FieldKit in that order. Version 1.6.0 reuses **Standard Procedures - Cash Run Map Pack 1.5** for outfits and settings. Both versions use the same wardrobe format. Keep the profile when removing either version. The game files, launcher and shortcut remain separate for each version.
 
-The test checks the prepared PCK hash and confirms that its timestamp stays unchanged on repeat preparation. In the disposable portable copy it changes the site list, wardrobe builder, wardrobe script and prepared PCK one at a time. Each change must be rejected. The test restores each file, verifies the original PCK again and leaves the temporary folders for inspection. Check actual gameplay and mouse turning separately, including a second lobby after switching windows.
+The test checks the prepared PCK hash and confirms that its timestamp stays unchanged on repeat preparation. In the disposable portable copy it changes the site list, wardrobe builder, wardrobe script, Field Kit registration script, Rook icon and prepared PCK one at a time. Each change must be rejected. The test restores each file, verifies the original PCK again and leaves the temporary folders for inspection. Check actual gameplay and mouse turning separately, including a second lobby after switching windows.
 
 When both packages pass, refresh the repository checksums before distributing the build.
 

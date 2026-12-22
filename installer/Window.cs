@@ -64,7 +64,7 @@ internal sealed class Window : Form {
         Font=new Font("Segoe UI",10);
         TextAt("STANDARD PROCEDURES     /     MODS  " + Package.Version,9,true,amber,28,22,540,22);
         TextAt(Package.Title,23,true,Color.White,25,46,560,49);
-        caption=TextAt("Seven maps, four modes and Double Stitch clothing. First setup runs a hidden builder in a separate copy. Your Steam files stay unchanged.",10,false,muted,29,98,548,43);
+        caption=TextAt("Field Kit, Double Stitch, seven maps and four modes. First setup runs a hidden wardrobe builder in a separate copy. Steam files stay unchanged.",10,false,muted,29,98,548,43);
         TextAt("STANDARD PROCEDURES FOLDER",9,true,muted,29,146,520,23);
         path.Bounds=new Rectangle(30,174,439,29);
         path.BackColor=Color.FromArgb(42,48,60);
@@ -103,7 +103,7 @@ internal sealed class Window : Form {
         ShowFiles();
         string label="Install";
 #else
-        TextAt("Open CUSTOMIZE to change outfits, then HOST to pick a mode and map.",10,true,amber,29,231,546,53);
+        TextAt("Use CUSTOMIZE for outfits. Press B during a buying phase for Field Kit.",10,true,amber,29,231,546,53);
         string label="Play";
         Shown+=delegate { if (File.Exists(Path.Combine(path.Text,Package.GameExe))) Run(); };
 #endif
@@ -150,7 +150,7 @@ internal sealed class Window : Form {
                 MessageBox.Show(this,e.Error.Message,Text,MessageBoxButtons.OK,MessageBoxIcon.Warning);
                 return;
             }
-            caption.Text="Open CUSTOMIZE to try Double Stitch. Choose HOST for Defusal, Gun Game, Cash Run or Bank Raid.";
+            caption.Text="Choose CUSTOMIZE for Double Stitch, then HOST for a match. Press B during a buying phase to open Field Kit.";
             status.Text="Ready. Choose HOST to start a match.";
             action.Text="Play";
             action.Select();
@@ -180,7 +180,7 @@ internal sealed class FileLocations : Form {
         Line(box,Package.Root,false);
         Line(box,"Private game copy   /   408 MiB included",true);
         Line(box,Package.GamePath,false);
-        Line(box,"Outfits, settings, logs and shader cache",true);
+        Line(box,"Outfits and settings shared by 1.5 and 1.6, plus logs and shader cache",true);
         Line(box,Package.DataPath(Package.ProfileName),false);
         Line(box,"Setup helper settings",true);
         Line(box,Package.DataPath(Package.BuilderName),false);
@@ -201,7 +201,7 @@ internal sealed class FileLocations : Form {
             Line(box,"Keeping or removing the pack",true);
             Line(box,"The pack stays on disk after you quit. It uses about 1.04 GiB plus settings and cache. Allow extra room during setup. Nothing needs to run in the background.",false);
             Line(box,"You can remove the downloaded installer or ZIP once setup succeeds. To uninstall, close the game and remove the pack folder and its shortcut. This also removes the private game copy. Steam files stay unchanged.",false);
-            Line(box,"Keep the two settings folders to preserve your data. Remove them only if you no longer need them. Other 1.5 releases share this profile. The setup helper is also shared with Double Stitch.",false);
+            Line(box,"Keep both settings folders to preserve your data. Versions 1.5 and 1.6 use the same 1.5 profile for outfits and preferences. Double Stitch also uses the setup helper folder.",false);
             Line(box,"Open File locations.cmd inside the pack to see this list again. Select any path and press Ctrl+C to copy it.",false);
         }
         box.Select(0,0);

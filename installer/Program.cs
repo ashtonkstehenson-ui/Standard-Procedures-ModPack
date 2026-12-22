@@ -12,17 +12,18 @@ using Microsoft.Win32;
 
 [assembly: AssemblyTitle("Cash Run Map Pack")]
 [assembly: AssemblyProduct("Standard Procedures Mods")]
-[assembly: AssemblyVersion("1.5.1.0")]
+[assembly: AssemblyVersion("1.6.0.0")]
 
 internal static class Package {
     internal const string Title = "Cash Run Map Pack";
     internal const string GameExe = "Standard_Procedures.exe";
-    internal const string Version = "1.5.1";
+    internal const string Version = "1.6.0";
     const string PackName = "Standard_Procedures.pck";
     const string PatchedPack = "68C27D7A0CFBE5223B9653A513BC2B64B0000CE96FBB350430F0393FF62C7F76";
     const string PatchDigest = "EF5CF633755AFC564FA66D0E6F01F9C236879CABA8295CB4087BC73F213CE6F3";
     const string Builder = "Double Stitch/tools/prepare.gd";
     const string Wardrobe = "Double Stitch/mod/wardrobe.gd";
+    const string FieldKit = "Field Kit/Armory/register.gd";
     const string Marker = "; " + Title + " " + Version;
     static readonly UTF8Encoding Utf8 = new UTF8Encoding(false);
     static readonly string Home = AppDomain.CurrentDomain.BaseDirectory;
@@ -111,16 +112,24 @@ internal static class Package {
             }
         }
         // Minimum excludes the optional bank thumbnail and the setup-only Play.exe entry.
-        if (files.Count < 532 + 15 || !files.ContainsKey("Sperm Bank/Local/scene.bin") || !files.ContainsKey("Sperm Bank/mod/register.gd") ||
+        if (files.Count < 532 + 15 + 24 || !files.ContainsKey("Sperm Bank/Local/scene.bin") || !files.ContainsKey("Sperm Bank/mod/register.gd") ||
             !files.ContainsKey("Cash Run/mod/register.gd") || !files.ContainsKey("Play Cash Run.cmd") ||
             !files.ContainsKey("Intruder Maps/mod/register.gd") || !files.ContainsKey("Intruder Maps/maps.json"))
             throw new InvalidDataException("Incomplete release.");
-        foreach (string required in new[] {Builder, Wardrobe, "Double Stitch/README.md", "Double Stitch/mod/fabric/colors.json"})
+        foreach (string required in new[] {Builder, Wardrobe, "Double Stitch/README.md", "Double Stitch/mod/fabric/colors.json",
+                                           FieldKit, "Field Kit/README.md"})
             if (!files.ContainsKey(required)) throw new InvalidDataException("Missing " + required + ".");
         foreach (string file in new[] {"collection.gd","headgear.gd","millinery.gd","picker.gd","mascots.gd","novelty.gd",
                                       "spinner.gd","sweets.gd","lollipop.gd","lollipop.tscn","candy_icon.gd"})
             if (!files.ContainsKey("Double Stitch/mod/" + file))
                 throw new InvalidDataException("Missing wardrobe file " + file + ".");
+        foreach (string file in new[] {"attachments","catalog","desk","fitting","guns","loadouts","shop","sidearms"})
+            if (!files.ContainsKey("Field Kit/Armory/" + file + ".gd"))
+                throw new InvalidDataException("Missing Field Kit script " + file + ".gd.");
+        foreach (string icon in new[] {"argus","atlas","bison","cobalt","hush","jackal","kestrel","lynx",
+                                      "pike","rook","sable","swift","talon","warden"})
+            if (!files.ContainsKey("Field Kit/Armory/icons/" + icon + ".png"))
+                throw new InvalidDataException("Missing Field Kit icon " + icon + ".png.");
         foreach (string file in new[] {"register.gd","team_spawns.gd","intruder_starts.gd","vip_spawns.gd",
                                       "vip_spawns.tscn","sites.gd","defusal.gd","defusal_hud.gd","defusal.tscn",
                                       "gun_game.gd","gun_hud.gd","gun_game.tscn"})
@@ -147,8 +156,10 @@ internal static class Package {
         string parent = Path.GetDirectoryName(Root);
         Directory.CreateDirectory(parent);
         Regular(parent);
-        string temp = Path.Combine(parent, ".staging-" + Guid.NewGuid().ToString("N"));
+        string temp = Path.Combine(parent, ".staging-" + Path.GetRandomFileName());
+        if (Directory.Exists(temp)) throw new IOException("Staging folder already exists.");
         Directory.CreateDirectory(temp);
+        Regular(temp);
         try {
             var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             using (var zip = new ZipArchive(Resource("bundle"),ZipArchiveMode.Read)) {
@@ -186,11 +197,12 @@ internal static class Package {
         link.TargetPath = target;
         link.Arguments = "";
         link.WorkingDirectory = Root;
-        link.Description = "Open Standard Procedures with Double Stitch, four modes and seven maps.";
+        link.Description = "Open Standard Procedures with Field Kit, Double Stitch, four modes and seven maps.";
         link.Save();
     }
 #endif
 
+    // Keep the same wardrobe and user settings across 1.5 and 1.6 installations.
     internal const string ProfileName = "Standard Procedures - Cash Run Map Pack 1.5";
     internal const string BuilderName = "SP Double Stitch Builder";
     internal static string ShortcutPath { get { return Path.Combine(Desktop, Title + " " + Version + ".lnk"); } }
@@ -262,7 +274,8 @@ internal static class Package {
         bool createdParent = !Directory.Exists(parent);
         Directory.CreateDirectory(parent);
         Regular(parent);
-        string stage = Path.Combine(parent,"Stage-" + Guid.NewGuid().ToString("N"));
+        // Keep room for the long GodotSteam DLL name on legacy Windows paths.
+        string stage = Path.Combine(parent,"Stage-" + Path.GetFileNameWithoutExtension(Path.GetRandomFileName()));
         if (Directory.Exists(stage)) throw new IOException("Staging folder already exists.");
         Directory.CreateDirectory(stage);
         Regular(stage);
@@ -318,7 +331,8 @@ internal static class Package {
             "CashRun=\"*" + normalized + "/Cash Run/mod/register.gd\"",
             "MapPack=\"*" + normalized + "/Intruder Maps/mod/register.gd\"",
             "GameModes=\"*" + normalized + "/Game Modes/mod/register.gd\"",
-            "DoubleStitch=\"*" + normalized + "/" + Wardrobe + "\"", ""
+            "DoubleStitch=\"*" + normalized + "/" + Wardrobe + "\"",
+            "FieldKit=\"*" + normalized + "/" + FieldKit + "\"", ""
         });
         if (!Directory.Exists(GamePath)) {
             status("Preparing Double Stitch in a private copy of the game...");
@@ -354,7 +368,7 @@ internal static class Package {
         foreach (var pair in GameFiles)
             if (!Valid(Path.Combine(Source,pair.Key),pair.Value))
                 throw new IOException("Check " + pair.Key + ". This release needs the original Windows Steam build 27543873 (1.0.6).");
-        status("Checking Double Stitch, four modes and seven maps...");
+        status("Checking Field Kit, Double Stitch, four modes and seven maps...");
         var files = Manifest();
 #if SETUP
         if (!Directory.Exists(Root)) Unpack(files);
