@@ -30,6 +30,13 @@ static func _assemble(key: String, item: Item) -> Node3D:
 				parts["ChargingHandle"] = draw.finish()
 				draw.pistol_mag(heavy)
 				parts["Magazine"] = draw.finish()
+			"regent":
+				draw.regent()
+				parts["Body"] = draw.finish()
+				draw.regent_slide()
+				parts["ChargingHandle"] = draw.finish()
+				draw.pistol_mag(false)
+				parts["Magazine"] = draw.finish()
 			"bison":
 				draw.bison()
 				parts["Body"] = draw.finish()
@@ -107,6 +114,10 @@ class Artisan extends "guns.gd".Modeler:
 	const WINE := Color("653a39")
 	const PLUM := Color("432932")
 	const CYAN := Color("65b1c0")
+	const SATIN := Color("b2babc")
+	const POLISH := Color("d8ddda")
+	const PEWTER := Color("858f96")
+	const GILT := Color("d6a955")
 
 	# Sleeve with a real open rear, so that the two loaded shells remain
 	# visible when the break action opens. Points follow the +Y barrel axis.
@@ -228,6 +239,103 @@ class Artisan extends "guns.gd".Modeler:
 		_shape(GRIP, 34, [-60,z-h, -3,z-h, -4,z-1, -58,z+3], 1.6)
 		for s: float in SIDES:
 			_box(EDGE, 1.5, -46,-17, z-h+3,z-h+5, 17*s)
+
+	func regent() -> void:
+		# The fixed, eight-sided upper stays with the muzzle when the short
+		# breech slides back. Its flats catch light even in the small shop icon.
+		material.metallic = 0.29
+		material.roughness = 0.45
+		var cross_section := PackedVector2Array([
+			Vector2(17,75), Vector2(17,57), Vector2(12,51), Vector2(-12,51),
+			Vector2(-17,57), Vector2(-17,75), Vector2(-8,87), Vector2(8,87)])
+		var flats := [SATIN,PEWTER,EDGE,PEWTER,SATIN,POLISH,SATIN,POLISH]
+		var breech := PackedVector3Array()
+		var crown := PackedVector3Array()
+		var mouth := PackedVector3Array()
+		for v in cross_section:
+			breech.append(Vector3(v.x,60,v.y))
+			crown.append(Vector3(v.x,188,v.y))
+			mouth.append(Vector3(v.x*0.9,191,69.164+(v.y-69.164)*0.9))
+		for i in 8:
+			var j := (i+1)%8
+			_quad(breech[i],breech[j],crown[j],crown[i],flats[i])
+		var fan := PackedInt32Array([0,1,2, 0,2,3, 0,3,4, 0,4,5, 0,5,6, 0,6,7])
+		_join(crown,mouth,PEWTER)
+		_cap(mouth,Vector3.UP,SATIN,fan,false)
+		_cap(breech,Vector3.DOWN,EDGE,fan,true)
+		_shell_sleeve(STEEL,0,190.5,194,69.164,12.8,8.5)
+		_tube(VOID,191,191.2,69.164,8.6)
+		_tube(EDGE,26,63,69.164,11)
+		# Fluted rib with a protected, high-contrast front blade.
+		_box(PEWTER,16,60,183,86,90,0,1)
+		for i in 7:
+			_box(STEEL,16.3,71+i*13,75+i*13,88,90.3)
+		_blade_sight(173,90,GILT)
+		_shape(PEWTER,36,[-74,45, -46,27, 69,27, 85,32, 157,32, 185,44, 185,52, -60,52],3)
+		_shape(SATIN,37,[-68,45, -41,31, 78,31, 91,36, 161,36, 177,44, 175,49, -62,49],2)
+		_rail(85,156,28,true)
+		_tube(STEEL,156,184,43,5)
+		_tube(BOLT,181,186,43,4)
+		# PM palm and magazine seat. Leave the native floorplate exposed.
+		_shape(STEEL,34,[-59,-62, -5,-63, 14,14, 27,33, -27,42, -44,26, -45,1],4)
+		_shape(RUBBER,35,[-59,-61, -9,-63, 8,11, -4,27, -42,21],3)
+		_shape(PEWTER,36,[-61,-62, -4,-64, -5,-56, -55,-53],1.6)
+		_shape(SATIN,17,[12,-5, 65,-5, 81,9, 85,35, 76,34, 73,12, 62,3, 10,3],1.8)
+		_trigger(34,-4,33,GILT)
+		_shape(STEEL,11,[-65,41, -49,47, -61,78, -71,81, -77,74, -67,62],1.6)
+		_disc(PEWTER,-6,6,-68,73,6)
+		_disc(VOID,-6.2,6.2,-68,73,3.5)
+		for s: float in SIDES:
+			_shape(VOID,1.5,[-52,-50, -14,-51, 1,9, -12,18, -38,13],0.4,17.5*s)
+			for i in 7:
+				var y := -47+i*1.98
+				var z := -46+i*7.8
+				_shape(GRIP,1,[y,z, y+13,z+3, y+28,z, y+28,z+3, y+13,z+6, y,z+3],0,18.4*s)
+			_disc(STEEL,18*s,19.2*s,-26,-15,10.6,16)
+			_disc(GILT,19*s,19.5*s,-26,-15,9.3,16)
+			_disc(VOID,19.3*s,19.7*s,-26,-15,7.9,16)
+			_shape(GILT,0.6,[-30,-19, -21,-19, -20,-13, -23,-15, -26,-10, -29,-15, -32,-13],0,19.8*s)
+			_pin(18*s,-35,-47,2.6)
+			_pin(18*s,-19,10,2.6)
+			_pin(18.5*s,28,40,3.1)
+			_disc(GRIP,16*s,19*s,3,19,5.2)
+			_disc(EDGE,19*s,19.6*s,3,19,3.4)
+			_plate(STEEL,1.8,-23,13,36,44,2,18.6*s)
+			_box(GILT,1,-20,-3,39,41,19.6*s)
+			_plate(EDGE,1,73,176,59,65,2,17*s)
+			_box(POLISH,1,77,171,60,61.5,17.6*s)
+			for i in 3:
+				var y := 149+i*11
+				_shape(GRIP,1.2,[y,68, y+6,68, y+10,75, y+4,75],0,17*s)
+			# Engrave .50 left to right on both faces of the rotating preview.
+			var dot := 78 if s > 0 else 96
+			var zero := 91 if s > 0 else 78
+			var five := [82,68,89,68,89,72.4,84,72.4,84,74,89,74,89,75.5,82,75.5,82,71,87,71,87,69.5,82,69.5]
+			if s < 0:
+				for i in range(0,five.size(),2):
+					five[i] = 176-five[i]
+			_box(STEEL,1,dot,dot+2,68,70,17*s)
+			_shape(STEEL,1,five,0,17*s)
+			_plate(STEEL,1,zero,zero+7,68,75.5,1,17*s)
+			_box(SATIN,1,zero+2,zero+5,69.5,74,17.2*s)
+
+	func regent_slide() -> void:
+		_shape(SATIN,38,[-60,55, -55,50, 60,50, 60,78, 51,87, -52,87, -60,79],3)
+		_box(PEWTER,20,-53,58,85,90,0,1.4)
+		_box(STEEL,13,-41,55,89,90.2)
+		_notch(-52,90,CHALK)
+		_plate(VOID,1.4,17,53,65,83,3,19)
+		_plate(PEWTER,1.2,20,51,68,82,2,19.7)
+		_box(STEEL,1,44,47,68,82,20.2)
+		for s: float in SIDES:
+			_box(POLISH,1,-52,56,54,56,19*s)
+			for i in 7:
+				var y := -49+i*5
+				_shape(EDGE,1.2,[y,59, y+2.8,59, y+9,81, y+6.2,81],0,19*s)
+			_disc(STEEL,18*s,21*s,-9,67,6.1)
+			_shape(GRIP,2,[-12,62, 9,58, 14,62, 9,66, -8,71],0.7,21*s)
+			_disc(GILT,21*s,22.5*s,-9,67,2.8)
+			_disc(RED,19*s,19.8*s,2,73,2.2,8)
 
 	func bison() -> void:
 		# The stock IZH is held by the pistol grip and has no shoulder stock.

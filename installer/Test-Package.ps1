@@ -13,7 +13,7 @@ $patchedPack = '68C27D7A0CFBE5223B9653A513BC2B64B0000CE96FBB350430F0393FF62C7F76
 $sourcePck = Join-Path $GameDir 'Standard_Procedures.pck'
 if ((Get-FileHash -LiteralPath $sourcePck).Hash -ne $originalPack) { throw 'Wrong source game pack.' }
 $title = 'Cash Run Map Pack'
-$version = '1.7.0'
+$version = '1.8.0'
 $base = "Cash-Run-Map-Pack-$version"
 $hashes = Get-Content -LiteralPath (Join-Path $OutputDir 'SHA256SUMS.txt')
 foreach ($name in "$base-Setup.exe","$base.zip") {
@@ -37,10 +37,10 @@ $extract = Join-Path $test 'Portable'
 [IO.Compression.ZipFile]::ExtractToDirectory($zip, $extract)
 $portable = Join-Path $extract $title
 $fieldKitFiles = @('README.md')
-foreach ($scriptName in 'attachments','catalog','desk','fitting','guns','loadouts','register','shop','sidearms') {
+foreach ($scriptName in 'attachments','catalog','desk','fitting','guns','handling','loadouts','register','shop','sidearms') {
     $fieldKitFiles += "Armory/$scriptName.gd"
 }
-foreach ($model in 'argus','atlas','bison','cobalt','hush','jackal','kestrel','lynx','pike','rook','sable','swift','talon','warden') {
+foreach ($model in 'argus','atlas','bison','cobalt','hush','jackal','kestrel','lynx','pike','rook','sable','swift','talon','warden','regent','vector','falcon') {
     $fieldKitFiles += "Armory/icons/$model.png"
 }
 $fieldKitHashes = @{}
@@ -56,7 +56,7 @@ foreach ($pack in $installed,$portable) {
     }
     $fieldKit = Join-Path $pack 'Field Kit'
     $entries = @(Get-ChildItem -LiteralPath $fieldKit -File -Recurse -Force)
-    if ($entries.Count -ne 24) { throw "Expected exactly 24 Field Kit files in $pack" }
+    if ($entries.Count -ne $fieldKitFiles.Count) { throw "Expected exactly $($fieldKitFiles.Count) Field Kit files in $pack" }
     foreach ($entry in $entries) {
         $name = $entry.FullName.Substring($fieldKit.Length+1).Replace('\','/')
         if ($name -cnotin $fieldKitFiles -or $entry.Length -eq 0) { throw "Unexpected or empty Field Kit file $name" }
@@ -83,7 +83,7 @@ foreach ($pack in $installed,$portable) {
         }
     }
     $manifest = Get-Content -LiteralPath (Join-Path $pack 'Intruder Maps\maps.json') -Raw | ConvertFrom-Json
-    if ($manifest.version -cne '1.0.6-cr7maps170') { throw "Incorrect lobby version in $pack" }
+    if ($manifest.version -cne '1.0.6-cr7maps180') { throw "Incorrect lobby version in $pack" }
     $maps = Join-Path $pack 'Intruder Maps\Maps'
     if (@(Get-ChildItem -File -Recurse -LiteralPath $maps).Count -ne 363) { throw "Incorrect map asset count in $pack" }
     $vents = @{mountainside=14; riverside=8; cliffside=4; headquarters=6; tutorial=1; cleanlevel3=0}
@@ -155,7 +155,7 @@ function Test-PackageRejection([string]$Relative, [string]$Expected) {
     }
 }
 foreach ($name in 'Game Modes/mod/sites.gd','Double Stitch/tools/prepare.gd','Double Stitch/mod/wardrobe.gd','Double Stitch/mod/incognito.gd',
-        'Field Kit/Armory/register.gd','Field Kit/Armory/icons/rook.png') {
+        'Field Kit/Armory/register.gd','Field Kit/Armory/icons/rook.png','Field Kit/Armory/handling.gd','Field Kit/Armory/icons/regent.png') {
     Test-PackageRejection $name "Missing or changed $name."
 }
 Test-PackageRejection 'Game/Standard_Procedures.pck' 'Missing or changed private copy of Standard_Procedures.pck.'

@@ -314,6 +314,7 @@ class Parts:
 # [optic Y, top Z, grip Y, underside Z, rail half-width, rail Y, butt Y, centre Z]
 # Stock and custom guns can share an item ID, but retain their own furniture.
 const MOUNTS := {
+	"regent":  [ 14,90,99,28,18,129,0,0],
 	"kestrel": [ 90,118,345,31,31,463,-310, 21],
 	"lynx":    [ 30,104,178,26,31,178,-107, 38],
 	"argus":   [106,122,404,27,31,705,-346,  3],
@@ -343,7 +344,7 @@ const MOUNTS := {
 	"snubnose":[ 53, 81, 84,16,12,102,   0,  0],
 	"revolver":[ 57, 93,105,16,11,125,   0,  0],
 }
-const SIDEARMS := ["pm","pb","tt","aps","sw","snubnose","revolver"]
+const SIDEARMS := ["regent","pm","pb","tt","aps","sw","snubnose","revolver"]
 
 static func _mesh(id: String) -> ArrayMesh:
 	if _meshes.has(id):

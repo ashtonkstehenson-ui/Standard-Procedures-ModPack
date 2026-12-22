@@ -4,7 +4,13 @@ extends "modes.gd"
 ## weapon swaps and the final win must come from the game.
 
 const STOCK := ["pm", "aps", "kedr", "mp", "suchka", "akms", "devyatka", "svds", "toz", "pb"]
-const CUSTOM := ["rook", "hush", "swift", "jackal", "warden", "atlas", "pike", "bison", "sable", "kestrel", "lynx", "argus"]
+const CUSTOM := ["rook", "hush", "regent", "lynx", "swift", "vector", "kestrel", "jackal",
+	"warden", "atlas", "argus", "falcon", "pike", "bison", "sable"]
+const PREMIUM := {
+	"regent": {"base": "pm", "auto": false},
+	"vector": {"base": "mp", "auto": true},
+	"falcon": {"base": "svds", "auto": false}
+}
 
 func run_matches():
 	await _play_ladder()
@@ -23,15 +29,18 @@ func _play_ladder():
 	var expected := STOCK.duplicate()
 	for key in CUSTOM:
 		expected.append("fk_" + key)
-	if not check(mode.GUNS.size() == 22 and mode.GUNS.front() == "pm" and mode.GUNS.back() == "pb" and expected.all(func(id): return mode.GUNS.count(id) == 1), "10 stock and 12 Field Kit weapons, once each"):
+	var total := expected.size()
+	if not check(mode.GUNS.size() == total and mode.GUNS.front() == "pm" and mode.GUNS[1] == "fk_rook" and mode.GUNS.back() == "pb" and expected.all(func(id): return mode.GUNS.count(id) == 1), "10 stock and 15 Field Kit weapons, once each"):
 		return
-	if not check(mode.TITLES.size() == 22 and mode.TITLES.all(func(title): return not title.is_empty()), "all stages named"): return
+	if not check(mode.TITLES.size() == total and mode.TITLES.all(func(title): return not title.is_empty()), "all stages named"): return
 	await start(false)
 	if failed: return
 	for stage in mode.GUNS.size():
 		var id: String = mode.GUNS[stage]
-		record("STAGE %d/22 %s %s" % [stage + 1, id, mode.TITLES[stage]])
+		record("STAGE %d/%d %s %s" % [stage + 1, total, id, mode.TITLES[stage]])
 		if not check(mode.scores.get(uid) == stage and mode.hud.ranks.get(uid) == stage and not mode.game_ended and mode.issued.has(uid), "host and HUD agree before trigger"): return
+		var caption := "%02d/%02d    %s" % [stage + 1, total, mode.TITLES[stage]]
+		if not check(mode.hud.title.text.begins_with(caption), "visible rank and weapon " + caption): return
 		var gear: Array = mode.issued[uid].duplicate()
 		if not check(not gear.is_empty() and is_instance_valid(gear[0]) and gear[0] is Weapon and gear[0].id == id, "issued " + id): return
 		var gun: Weapon = gear[0]
@@ -47,11 +56,11 @@ func _play_ladder():
 				await frames(110)
 				if mode.scores[uid] != stage: break
 		if not check(is_instance_valid(target) and not target.alive and target.get_meta("gg_hit", []) == [target.death_contributors.size(), uid, id], "lethal hit credited to " + id): return
-		if not check(mode.scores[uid] == stage + 1 and mode.hud.ranks[uid] == stage + 1, "one promotion to %d/22" % (stage + 1)): return
+		if not check(mode.scores[uid] == stage + 1 and mode.hud.ranks[uid] == stage + 1, "one promotion to %d/%d" % [stage + 1, total]): return
 		if stage + 1 < mode.GUNS.size():
 			await frames(120)
 			if not check(not is_instance_valid(target) and gear.all(func(item): return not is_instance_valid(item)), "target and old equipment removed"): return
-	if not check(mode.game_ended and mode.current_phase == mode.PHASE.FINALWIN and mode.winner_id == uid, "22 credited kills won Gun Game"): return
+	if not check(mode.game_ended and mode.current_phase == mode.PHASE.FINALWIN and mode.winner_id == uid, "%d credited kills won Gun Game" % total): return
 	await shot("arsenal-win")
 	for tick in 1200:
 		if lobby.visible and not is_instance_valid(mode): break
@@ -71,6 +80,9 @@ func _loaded(gun: Weapon, gear: Array, uid: int) -> bool:
 		donor = spec.base
 		ammo = spec.mag
 		if not check(gun.get_meta("fk_model", "") == key and gun.get_meta("fk_base", "") == donor and gun.has_node("FieldKitModel/Body"), "Field Kit model and base"): return false
+		if key in PREMIUM:
+			var requirement: Dictionary = PREMIUM[key]
+			if not check(donor == requirement.base and ammo == "magazine_" + donor and gun.get("automatic") == requirement.auto, "premium donor, magazine and trigger " + key): return false
 	var reference: Weapon = Globals.object_list[donor].instantiate()
 	var matches := gun.bullet_type == reference.bullet_type and gun.bullets_per_shot == reference.bullets_per_shot and gun.max_bullets == reference.max_bullets
 	reference.free()
@@ -90,7 +102,9 @@ func _other_arm(gun: Weapon) -> Arm:
 func _fire(gun: Weapon, target: Human) -> bool:
 	var original := gun.muzzle_point.transform
 	var before := gun.bullets_left
-	var offset := Vector3(0.025, 0.32, 0.0)
+	# At 26 cm a 3-degree deviation moves impact by just 14 mm. Leave
+	# spread, recoil and the firing controller active on every trigger.
+	var offset := Vector3(0.025, 0.26, 0.0)
 	var pose := Basis(Quaternion(Vector3.UP, -offset.normalized())) * Basis.from_euler(gun.original_shooter_rotation).inverse()
 	var origin := target.head_center.global_position + offset
 	gun.muzzle_point.global_transform = Transform3D(pose, origin - pose * gun.shooter.position)

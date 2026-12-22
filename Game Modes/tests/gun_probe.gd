@@ -76,6 +76,14 @@ func exercise():
 	await frames(100)
 	if not check(is_instance_valid(mode) and mode.current_phase == mode.PHASE.WAITINGROOM, "waiting room"):
 		return
+	if not check(mode.GUNS.size() == 25 and mode.TITLES.size() == 25 and mode.hud.steps.size() == 25, "25 stages, labels and HUD steps"):
+		return
+	if not check(mode.GUNS[0] == "pm" and mode.GUNS[1] == "fk_rook" and mode.GUNS.back() == "pb", "PM and Rook start, PB finish"):
+		return
+	for pair in [["fk_hush", "fk_regent", "REGENT .50"], ["fk_swift", "fk_vector", "VORTEX 9"], ["fk_argus", "fk_falcon", "FALCON DMR"]]:
+		var index: int = mode.GUNS.find(pair[1])
+		if not check(index > 0 and mode.GUNS[index - 1] == pair[0] and mode.TITLES[index] == pair[2], "stage placement and title " + pair[2]):
+			return
 	mode._on_bandit_join_button_pressed()
 	await frames(5)
 	await shot("teams")
@@ -215,10 +223,11 @@ func shoot(gun: Weapon) -> bool:
 	if not check(is_instance_valid(target) and target.alive and not target.protected, "fresh target"):
 		return false
 	var owner_player: Player = Globals.get_player_by_id(player_id)
+	var offset := Vector3(0.025, 0.26, 0.0)
 	for i in 7:
 		if not target.alive:
 			break
-		var start := target.head.global_position + Vector3(0.025, 0.32, 0.0)
-		Globals.spawn_bullet(gun.bullet_type, start, Vector3(-0.025, -0.32, 0.0).normalized() * gun.bullet_velocity, gun.bullet_damage_multiplier, owner_player, gun)
+		var start := target.head_center.global_position + offset
+		Globals.spawn_bullet(gun.bullet_type, start, -offset.normalized() * gun.bullet_velocity, gun.bullet_damage_multiplier, owner_player, gun)
 		await frames(12)
 	return check(not target.alive and target.death_contributors.has(player_id), "physical projectile kill " + gun_id)

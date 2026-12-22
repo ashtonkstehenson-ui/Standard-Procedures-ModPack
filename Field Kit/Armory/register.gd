@@ -7,7 +7,7 @@ const Parts = preload("attachments.gd")
 const Sidearms = preload("sidearms.gd")
 const Desk = preload("desk.gd")
 const Bundles = preload("loadouts.gd")
-const SMALL = ["rook","hush","sable","bison","talon","cobalt"]
+const SMALL = ["rook","hush","regent","sable","bison","talon","cobalt"]
 const INTERNAL = ["sable","bison","pike"]
 const Fit = preload("fitting.gd")
 signal receipt(message:String, ok:bool)
@@ -48,7 +48,7 @@ func _ready() -> void:
 	# MapPack negotiates a single protocol for all six autoloads. GameModes
 	# owns the final title and MapPack has already locked the host settings.
 	var version = ProjectSettings.get_setting("application/config/version")
-	if not has_node("/root/GameModes") or version!="1.0.6-cr7maps170":
+	if not has_node("/root/GameModes") or version!="1.0.6-cr7maps180":
 		push_error("[Field Kit] Start the matching ModPack with Play Cash Run.cmd.")
 		get_tree().quit(1)
 		return
@@ -109,6 +109,7 @@ func _equip_model(w:Item,key:String,starter:bool) -> void:
 		w.set("swing_rest_duration",info.rest)
 		return
 	var weapon=w as Weapon
+	if key=="regent": weapon.muzzle_point.position.y=0.194
 	weapon.bullet_spread=info.spread
 	weapon.recoil=info.recoil
 	weapon.bullet_velocity=info.velocity

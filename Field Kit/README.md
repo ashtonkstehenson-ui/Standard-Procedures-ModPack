@@ -1,14 +1,14 @@
-# Field Kit • Standard Procedures ModPack 1.7.0
+# Field Kit • Standard Procedures ModPack 1.8.0
 
 **Press B during round setup.** Choose **Kits** for a complete loadout or **Armory** in the upper right for individual weapons, parts and extra kits. If you rebound Buy Menu, use that key instead.
 
 Start the combined pack with **Play Cash Run.cmd** in the root folder. See the [installation guide](../AI-INSTALL.md). Every participant needs the same combined version. Select **Host → Offline → Cash Run** to practice. Join a team and start the round. Try Trooper for 200 P, then buy a compact suppressor for its Kestrel from **Armory → Barrel** for 50 P.
 
-The regular buy phase supports Field Kit in Cash Run, Defusal and Bank Raid. Gun Game assigns all 12 Field Kit firearms and the 10 original guns across 22 stages. Everyone starts with a PM and finishes with a PB. The shop stays closed in that mode. Briefing-only rounds and the Melee Kits or Free Market Kits settings retain their original rules.
+The regular buy phase supports Field Kit in Cash Run, Defusal and Bank Raid. Gun Game assigns all 15 Field Kit firearms and the 10 original guns across 25 stages. Everyone starts with a PM and finishes with a PB. The shop stays closed in that mode. Briefing-only rounds and the Melee Kits or Free Market Kits settings retain their original rules.
 
 ## Buy menu
 
-The briefing, loadout cards, stock equipment and Armory share one layout. Equipment counts show the team's purchases. Armory has three weapon pages plus Sights, Handling, Barrel and six extra kits. Drag the preview to rotate it. Select a gun with the **Fit to** arrows. Each part describes the exact benefit, price and restrictions. Choose carefully as one attachment occupies each slot for the life of that gun. The light and laser share a rail.
+The briefing, loadout cards, stock equipment and Armory share one layout. Equipment counts show the team's purchases. Armory has four weapon pages plus Sights, Handling, Barrel and six extra kits. Drag the preview to rotate it. Select a gun with the **Fit to** arrows. Each part describes the exact benefit, price and restrictions. Choose carefully as one attachment occupies each slot for the life of that gun. The light and laser share a rail.
 
 During a normal buying period, each player may take one kit, buy one separate firearm and buy one separate melee weapon per round, subject to cash. Each firearm arrives loaded with spare ammunition. Parts stay with the weapon when dropped. Sales stop when setup ends. Briefing-only and melee-kit rules keep their normal behavior.
 
@@ -29,11 +29,27 @@ During a normal buying period, each player may take one kit, buy one separate fi
 
 The first four appear under **Kits**. Choose **More Kits** to browse the other six. These fixed choices replace the usual randomized cards in supported modes. When you skip kit selection, Bank Raid keeps its team loadouts and mission equipment. In other supported modes the automatic starter pistol comes with grip tape. With team differences enabled, SMOG gets the Hush 20 and Zelenomash gets the Rook 9.
 
+## Premium weapons
+
+Choose **B → Armory → Weapons → page 4** during setup. Choose one firearm per round. If you start with 250 P, you can afford any one of these three guns.
+
+| Gun | Price | Handling | Uses |
+| --- | ---: | --- | --- |
+| Regent .50 | 175 P | Heavy pistol with a strong rise to the left. Resets in 0.91 s. | PM magazines |
+| Vortex 9 | 215 P | Very fast SMG with a low opening burst and a rightward sweep. Resets in 0.37 s. | MP5 magazines |
+| Falcon DMR | 250 P | Accurate semi-auto rifle with a short left climb. Resets in 0.57 s. | SVD magazines |
+
+## Spray and recovery
+
+All 15 Field Kit firearms have a distinct pattern. Each shot advances one step. A shotgun blast advances once for the entire pellet group. Dry triggers and reloads do not advance the pattern. Each gun's description shows how long it takes to settle after the last shot. The game still applies movement, native spread and physical recoil. Grips, stocks and optics that reduce recoil also reduce the pattern's size.
+
+![Shot centers from 15 guns](../images/Field-Kit-Patterns.svg)
+
 ## Weapons and controls
 
-- **Pistols** include the Rook 9 and Hush 20. **SMGs** include the Lynx 9 and Swift SD. **Rifles** include the Kestrel 54 carbine and Jackal 762 assault rifle.
+- **Pistols** include the Rook 9, Hush 20 and Regent .50. **SMGs** include the Lynx 9, Swift SD and Vortex 9. **Rifles** include the Kestrel 54 carbine and Jackal 762 assault rifle.
 - **LMGs** include the Warden L and Atlas 100. Use the magazine action to raise the cover, remove the old drum, fit the replacement and lock the cover.
-- **Precision rifles** include the semi-auto Argus 76 and the bolt-action Pike LR with a fixed scope. Cycle the Pike after each shot.
+- **Precision rifles** include the semi-auto Argus 76 and Falcon DMR, plus the bolt-action Pike LR with a fixed scope. Cycle the Pike after each shot.
 - **Shotguns** include the pump-action Bison 6 and break-action Sable 2. Cycle the Bison between shots. Open the Sable before loading, then close it.
 - **Melee** options are the Talon knife and Cobalt baton on Weapons page 3. They use the game's swing and contact mechanics.
 

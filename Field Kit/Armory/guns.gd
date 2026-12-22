@@ -19,7 +19,7 @@ static func preview(key: String) -> Node3D:
 static func _assemble(key: String, with_magazine: bool) -> Node3D:
 	var model := Node3D.new()
 	model.name = "FieldKitModel"
-	if key not in ["kestrel", "lynx", "argus", "warden", "atlas", "pike", "jackal", "swift"]:
+	if key not in ["kestrel", "lynx", "argus", "warden", "atlas", "pike", "jackal", "swift", "vector", "falcon"]:
 		push_error("Unknown Field Kit weapon: " + key)
 		return model
 	if not _cache.has(key):
@@ -33,6 +33,8 @@ static func _assemble(key: String, with_magazine: bool) -> Node3D:
 			"pike": draw.pike()
 			"jackal": draw.jackal()
 			"swift": draw.swift()
+			"vector": draw.vortex()
+			"falcon": draw.falcon()
 		var body := draw.finish()
 		draw.handle(key)
 		var handle := draw.finish()
@@ -85,6 +87,12 @@ class Modeler:
 	const COPPER := Color("ad764a")
 	const BRASS := Color("b4995e")
 	const GLASS := Color("2e575a")
+	const PORCELAIN := Color("b7c1be")
+	const SMOKE := Color("59676a")
+	const EMBER := Color("e7773c")
+	const DUNE := Color("c2a477")
+	const KHAKI := Color("957a56")
+	const SIENNA := Color("6d523e")
 	const SIDES := [-1.0, 1.0]
 
 	var verts := PackedVector3Array()
@@ -300,7 +308,7 @@ class Modeler:
 			z = 68.9
 			x = 20
 			s = -1
-		elif key == "argus":
+		elif key in ["argus","falcon"]:
 			y = 180.3
 			z = 77.4
 			x = 24
@@ -308,7 +316,7 @@ class Modeler:
 			y = 78.65
 			z = 99
 			x = 27
-		elif key == "swift":
+		elif key in ["swift","vector"]:
 			y = 220.8
 			z = 116.0
 			x = 21
@@ -842,6 +850,151 @@ class Modeler:
 		_tube(STEEL,380,397,92.856,11.4)
 		_brake(435.411,92.856,14,2)
 
+	func vortex() -> void:
+		# A compact open stock. The two web members meet at the hinge and
+		# carry the native MP shoulder pad without crossing the rear wrist.
+		_pad(-195,105,-3,38)
+		_shape(SMOKE,36,[-177,0, -153,5, -142,70, -151,105, -177,104],4)
+		_shape(GRIP,29,[-164,5, -144,6, -59,63, -65,78, -158,25],3)
+		_shape(SMOKE,38,[-168,74, -72,68, -59,104, -72,115, -155,106, -168,99],4)
+		_shape(PORCELAIN,40,[-163,93, -90,87, -77,101, -81,114, -149,110],3)
+		for s: float in SIDES:
+			_pin(18*s,-163,19)
+			_plate(GRIP,1.7,-138,-90,96,104,3,20*s)
+			_box(EMBER,1,-126,-108,98,102,21*s)
+			_disc(VOID,17*s,20*s,-162,64,7)
+		# Swept lower housing and deep magazine funnel. The angle changes
+		# just before the MP magazine starts to curl toward the muzzle.
+		_grip(RUBBER,8,88,-84)
+		_shape(MARINE,46,[-74,61, -29,31, 110,31, 185,55, 209,109, -64,110],5)
+		_shape(GRIP,49,[-53,54, -17,29, 106,29, 125,48, 96,67, -24,67],4)
+		_shape(SMOKE,48,[92,19, 110,-39, 176,-30, 216,64, 210,88, 129,88],5)
+		_shape(PORCELAIN,50,[91,22, 106,-23, 176,-18, 210,64, 192,82, 134,82],4)
+		_shape(RUBBER,51,[101,-12, 108,-41, 177,-34, 184,-14, 171,-20, 118,-24],2)
+		_selector(24.5,7,49)
+		for s: float in SIDES:
+			_shape(GRIP,1.8,[110,9, 131,-8, 168,-4, 190,54, 182,67, 154,67],0.6,25*s)
+			for i in 4:
+				var y := 127 + 8*i
+				var z := 9 + 14*i
+				_shape(SMOKE,1.5,[y,z, y+37,z+3, y+40,z+10, y+6,z+8],0,26*s)
+			_shape(EMBER,1.6,[128,-5, 166,-2, 169,5, 122,2],0,26*s)
+			_pin(25*s,185,68,3)
+			_pin(24.5*s,78,47)
+			_pin(24.5*s,-21,50)
+		# A ceramic upper shell with a graphite spine and offset orange
+		# chevrons. Keep the left handle track open over the whole stroke.
+		_shape(PORCELAIN,46,[-70,80, -48,64, 88,64, 122,79, 220,79, 243,99, 212,125, -66,125],5)
+		_shape(GRIP,44,[-72,96, 225,96, 257,115, 233,128, -62,128],3)
+		_shape(SMOKE,47,[-65,98, 221,98, 233,111, 222,127, -59,127],2)
+		_box(RUBBER,48,-77,-58,64,119,0,4)
+		_action(104,116,23.5,65,220.8,-1)
+		for s: float in SIDES:
+			_disc(GRIP,23*s,27*s,-62,87,14,12)
+			_pin(27*s,-62,87,6)
+			_plate(STEEL,1.5,-37,40,105,117,4,23.5*s)
+			_box(EDGE,1.5,-30,5,108,113,24.4*s)
+			for i in 3:
+				var y := -27+i*14
+				_shape(EMBER if i==2 else MARINE,1.3,[y,72, y+8,72, y+20,91, y+12,91],0,23*s)
+			_plate(GRIP,1.6,37,86,75,91,4,23*s)
+			_pin(23*s,112,89,3)
+			_pin(23.5*s,146,109,2.8)
+		_stamp(24,46,78,EMBER,1)
+		_shape(RUBBER,42,[199,72, 350,72, 379,88, 360,121, 339,128, 220,128, 195,100],4)
+		_shape(PORCELAIN,44,[235,74, 346,74, 372,88, 352,119, 331,128, 246,128, 221,91],4)
+		_rail(-57,330,136)
+		_rail(210,335,65,true)
+		_side_rail(264,8,92.856,26)
+		for s: float in SIDES:
+			for i in 5:
+				var y := 247+i*18
+				_shape(MARINE,1.6,[y,109, y+11,109, y+19,122, y+8,122],0,22*s)
+			_pin(22*s,248,87)
+			_pin(22*s,352,92,3.5)
+		_tube(RUBBER,358,391,92.856,20)
+		_tube(EMBER,373,379,92.856,20.6)
+		_tube(STEEL,388,403,92.856,14)
+		_brake(435.411,92.856,16,2)
+
+	func falcon() -> void:
+		# Free-standing precision stock with twin sliders, a sloping toe
+		# and a padded comb under the optional SVD riser (-192,95).
+		_pad(-347,73,-71,43)
+		_shape(KHAKI,40,[-327,-68, -299,-63, -266,37, -294,72, -327,71],4)
+		_shape(DUNE,43,[-306,-58, -273,-55, -109,18, -93,67, -290,69],6)
+		_shape(SIENNA,44,[-292,-35, -249,-27, -151,18, -177,38, -282,29],4)
+		_shape(RUBBER,45,[-282,-25, -254,-19, -176,17, -185,26, -274,19],3)
+		for z: float in [36.0,69.0]:
+			_tube(STEEL,-150,-49,z,11)
+			_tube(GRIP,-132,-120,z,13)
+		_shape(KHAKI,46,[-295,43, -110,43, -97,60, -115,84, -269,84, -295,67],4)
+		_shape(GRIP,47,[-287,67, -112,67, -105,81, -126,95, -266,95],4)
+		_box(KHAKI,48,-82,-51,25,91,0,5)
+		for s: float in SIDES:
+			_plate(SIENNA,1.5,-255,-158,50,61,4,23*s)
+			for i in 7:
+				var y := -243+i*12
+				_box(DUNE,1.5,y,y+2,52,58,23.9*s)
+			_disc(GRIP,19*s,24*s,-302,-38,11)
+			_pin(24*s,-302,-38,6)
+			_pin(23*s,-130,53,5)
+			_pin(24*s,-66,73)
+			_pin(24*s,-66,40)
+		_grip(GRIP,12,126,-72)
+		_shape(KHAKI,48,[-59,37, 116,31, 156,39, 316,39, 336,68, 311,98, -61,98],5)
+		_shape(DUNE,50,[-57,42, -20,30, 123,30, 148,45, 134,62, -50,62],3)
+		_shape(SIENNA,50,[137,31, 154,13, 281,19, 304,55, 288,64, 137,64],3)
+		_shape(KHAKI,52,[145,32, 165,17, 272,22, 296,54, 280,61, 145,61],3)
+		_shape(DUNE,54,[147,32, 155,17, 279,22, 286,34, 161,29],2)
+		_shape(DUNE,49,[-61,64, 318,64, 330,80, 308,102, -44,102, -61,92],3)
+		_action(272,77.4,24.5,80,180.3,1)
+		_selector(25,7,48)
+		for s: float in SIDES:
+			_plate(SIENNA,1.4,-30,86,78,88,4,24.5*s)
+			_box(KHAKI,1.4,-21,78,82,86,25.3*s)
+			_plate(GRIP,1.8,188,242,36,54,3,26*s)
+			_pin(25*s,-27,49,3.6)
+			_pin(25*s,106,46)
+			_pin(26*s,260,45,3.6)
+			for i in 3:
+				var y := 148+i*10
+				_shape(SIENNA,1.6,[y,54, y+5,54, y+13,35, y+8,35],0,26*s)
+		_stamp(27,196,39,DUNE,3)
+		# Slotted two-piece shroud with an interrupted lower rail. Keep the
+		# forward grip and the side lamp on separate mounting faces.
+		_box(GRIP,47,308,336,44,103,0,5)
+		_shape(KHAKI,39,[330,57, 744,57, 800,75, 765,102, 330,102],5)
+		_shape(DUNE,41,[332,59, 718,59, 780,79, 759,101, 332,101],3)
+		_rail(-39,751,110)
+		_rail(336,470,49,true)
+		_side_rail(506,10,74.05,24)
+		_vents(346,4,37,72,20.5,26,5.5,KHAKI)
+		_vents(346,7,37,91,20.5,26,4,SIENNA)
+		for s: float in SIDES:
+			for i in 4:
+				var y := 619+i*33
+				_shape(SIENNA,1.6,[y,71, y+22,71, y+34,95, y+12,95],0,20.5*s)
+				_shape(VOID,1.6,[y+4,74, y+20,74, y+29,92, y+13,92],0,21.3*s)
+			_pin(23.5*s,322,63)
+			_pin(23.5*s,322,89)
+			_pin(20.5*s,495,73,3)
+			_pin(20.5*s,754,85,3)
+		# Folded back-up sights clear the optics and the native SVD bore.
+		_shape(GRIP,26,[-36,107, 13,107, 22,117, 1,125, -31,125],2)
+		_shape(GRIP,24,[676,107, 736,107, 744,121, 700,121],2)
+		for s: float in SIDES:
+			_pin(13*s,-21,117,4)
+			_pin(12*s,728,115,3)
+		_tube(GRIP,766,823,74.05,18)
+		_tube(KHAKI,788,806,74.05,19)
+		_tube(STEEL,813,1095,74.05,13.4,11.8)
+		_tube(EDGE,822,830,74.05,14.5)
+		_tube(GRIP,1004,1030,74.05,15)
+		_tube(GRIP,1078,1099,74.05,15)
+		_tube(DUNE,1081,1087,74.05,15.6)
+		_brake(1164.68,74.05,18,5)
+
 	# In a live build the stock magazine scene supplies both the drum and
 	# animated belt. This short static belt is only baked into shop previews.
 	func _drum(coat: Color) -> void:
@@ -875,7 +1028,7 @@ class Modeler:
 					for i in 3:
 						var f := 130+i*21
 						_shape(GRIP,1.9,[f,0, f+3,-34, f+19,-93, f+60,-150+i*12, f+83,-174+i*14, f+91,-167+i*14, f+69,-144+i*12, f+29,-88, f+13,-30, f+11,0],0,17.5*s)
-			"swift":
+			"swift","vector":
 				_shape(GRIP,29,[112,24, 115,-66, 133,-120, 161,-172, 211,-146, 177,-80, 168,-36, 167,25],3)
 				_shape(RUBBER,33,[155,-167, 161,-179, 216,-150, 208,-138],2)
 				for s: float in SIDES:
@@ -896,7 +1049,7 @@ class Modeler:
 					_plate(GRIP, 1.2, 92,103, -141,-23, 3, 14*s)
 					for i in 5:
 						_disc(VOID, 14*s,15*s, 117,-130+i*22, 2.4, 8)
-			"argus":
+			"argus","falcon":
 				_shape(GRIP, 36, [155,38, 161,-88, 271,-77, 269,38], 3)
 				_shape(RUBBER, 40, [156,-94, 275,-82, 275,-71, 156,-83], 2)
 				for s: float in SIDES:

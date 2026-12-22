@@ -1,5 +1,7 @@
 extends Node
 ## All fitting state lives on the physical weapon, including after a drop.
+const Handling = preload("handling.gd")
+var handling: Handling
 var gun:Weapon
 var bolt:Node3D
 var cover:Node3D
@@ -34,7 +36,9 @@ func setup(w:Weapon) -> void:
 func configure_model(model:Node3D,key:String):
 	bolt=model.get_node_or_null("ChargingHandle")
 	cover=model.get_node_or_null("FeedCover")
-	travel={"warden":0.070,"atlas":0.070,"pike":0.09,"jackal":0.06,"swift":0.065,"bison":0.064,"sable":0.0,"rook":0.027,"hush":0.037,"kestrel":0.060,"lynx":0.045,"argus":0.08}[key]
+	handling=Handling.new()
+	handling.setup(gun,key,gun.recoil)
+	travel={"regent":0.027,"vector":0.065,"falcon":0.08,"warden":0.070,"atlas":0.070,"pike":0.09,"jackal":0.06,"swift":0.065,"bison":0.064,"sable":0.0,"rook":0.027,"hush":0.037,"kestrel":0.060,"lynx":0.045,"argus":0.08}[key]
 	set_process(true)
 
 func install(id:String,model:Node3D):
@@ -118,6 +122,7 @@ func install(id:String,model:Node3D):
 			set_process(true)
 
 func _process(_delta:float):
+	if handling: handling.update_aim()
 	var held:bool=is_instance_valid(gun.anchor_master) and gun.anchor_master is Arm and gun.is_visible_in_tree()
 	if is_instance_valid(cover):
 		cover.rotation.x=-1.30*clampf(float(gun.anim_slide_manager.get("parameters/cover/blend_position")),0.0,1.0)

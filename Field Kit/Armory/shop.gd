@@ -1,6 +1,7 @@
 extends Control
 # Child of the game's buy_menu. Its toggle, timer and player input remain authoritative.
 const PAGES := ["Kits", "Weapons", "Sights", "Handling", "Barrel"]
+const PREMIUM := ["regent", "vector", "falcon"]
 const ROWS_PER_PAGE := 6
 const SHEET := Vector2(1160, 626)
 const PAPER := Color("eee8d7")
@@ -21,6 +22,7 @@ var previous_page: Button
 var next_page: Button
 var _pager: Control
 var _page_count: Label
+var _starts: Array[int] = []
 var _first := 0
 var page_buttons := {}
 var selected_id := ""
@@ -106,6 +108,15 @@ func _fit_text(label: Label, value: String, px: int, minimum: int = 14) -> void:
 		px -= 1
 	label.add_theme_font_size_override("font_size", px)
 	label.text = value
+
+func _fit_description(value: String) -> void:
+	if _details.text == value:
+		return
+	_details.text = value
+	for px in range(20, 13, -1):
+		_details.add_theme_font_size_override("font_size", px)
+		if _details.get_line_count() <= _details.get_visible_line_count():
+			break
 
 func _fill(color: Color, border: Color = Color.TRANSPARENT, width: int = 0) -> StyleBoxFlat:
 	var box := StyleBoxFlat.new()
@@ -339,22 +350,36 @@ func inspect(id: String) -> void:
 			_select_page(item.page)
 			return
 
+func _section(item: Dictionary) -> String:
+	if item.page == "Weapons":
+		if item.id in PREMIUM:
+			return "Premium"
+		if item.slot == "Melee":
+			return "Melee"
+	return item.page
+
 func _select_page(page: String) -> void:
 	_page = page
 	_items.clear()
+	_starts.clear()
+	_first = 0
+	var remembered: String = _tab_ids.get(page, "")
+	# A short section (e.g. melee) ends its own page, even with rows to spare.
+	var section := ""
 	for item in _stock:
-		if item.page == page:
-			_items.append(item)
+		if item.page != page:
+			continue
+		var group := _section(item)
+		if _starts.is_empty() or group != section or _items.size() - _starts[-1] == ROWS_PER_PAGE:
+			_starts.append(_items.size())
+			section = group
+		if _items.is_empty() or item.id == remembered:
+			_first = _starts[-1]
+			selected_id = item.id
+		_items.append(item)
 	if _items.is_empty():
 		close()
 		return
-	_first = 0
-	selected_id = _items.front().id
-	for i in _items.size():
-		if _items[i].id == _tab_ids.get(page, ""):
-			selected_id = _items[i].id
-			_first = i - i % ROWS_PER_PAGE
-			break
 	for key in PAGES:
 		if key == page:
 			_style(page_buttons[key], INK, INK, WHITE)
@@ -363,13 +388,18 @@ func _select_page(page: String) -> void:
 	_render()
 
 func _turn(step: int) -> void:
-	var pos := _first + step * ROWS_PER_PAGE
-	if pos >= 0 and pos < _items.size():
-		_first = pos
+	var pos := _starts.find(_first) + step
+	if pos >= 0 and pos < _starts.size():
+		_first = _starts[pos]
 		_select_row(0)
 
+func _row_count() -> int:
+	var following := _starts.find(_first) + 1
+	var limit := _starts[following] if following < _starts.size() else _items.size()
+	return limit - _first
+
 func _select_row(index: int) -> void:
-	if _first + index < _items.size():
+	if index >= 0 and index < _row_count():
 		selected_id = _items[_first + index].id
 		_tab_ids[_page] = selected_id
 		_render()
@@ -403,20 +433,25 @@ func _render() -> void:
 	var balance: int = manager.balance()
 	_fit_text(_wallet, _money(balance), 33)
 	_target_control.visible = _page not in ["Kits", "Weapons"]
-	_pager.visible = _items.size() > ROWS_PER_PAGE
+	var number := _starts.find(_first) + 1
+	var count := _row_count()
+	_pager.visible = _starts.size() > 1
 	_kit_hint.visible = _page == "Kits" and not _pager.visible
 	previous_page.disabled = _first == 0
-	next_page.disabled = _first + ROWS_PER_PAGE >= _items.size()
-	_page_count.text = "PAGE  %d  /  %d" % [1 + floori(_first / float(ROWS_PER_PAGE)), ceili(_items.size() / float(ROWS_PER_PAGE))]
+	next_page.disabled = number == _starts.size()
+	var upcoming := "" if next_page.disabled else _section(_items[_starts[number]])
+	next_page.text = "PREMIUM >" if upcoming == "Premium" else "NEXT   >"
+	_page_count.text = "PAGE  %d  /  %d" % [number, _starts.size()]
 	var index := _target_index()
 	_fit_text(_target_label, "No weapon" if index < 0 else _targets[index].title, 20)
 	_previous.disabled = _targets.size() < 2
 	target_next.disabled = _previous.disabled
-	_ledger.text = "%s   /   %02d" % [_page.to_upper(), _items.size()]
-	var spacing := 61 if _items.size() > 5 else 74
+	var section := _section(_items[_first])
+	_ledger.text = "%s   /   %02d" % [section.to_upper(), _items.size() if section == _page else count]
+	var spacing := 61 if count > 5 else 74
 	for i in _rows.size():
 		var row: Dictionary = _rows[i]
-		row.button.visible = _first + i < _items.size()
+		row.button.visible = i < count
 		if not row.button.visible:
 			continue
 		row.button.position.y = 176 + i * spacing
@@ -439,7 +474,7 @@ func _render() -> void:
 		row.price.add_theme_color_override("font_color", WHITE if active else (RED if item.price > balance else INK))
 		if active:
 			_fit_text(_title, item.title, 30)
-			_details.text = item.desc
+			_fit_description(item.desc)
 			_fit_text(_fit, item.fit, 18)
 			order_button.disabled = _waiting or not reason.is_empty()
 			var action := "TAKE KIT" if _page == "Kits" else "BUY    /    " + _money(item.price)

@@ -7,16 +7,18 @@ const Sites = preload("sites.gd")
 const RANDOM_SPAWN = preload("res://levels/mechanics/random_spawnpoint.tscn")
 # Keep stock stages in order and leave PB as the finisher.
 const GUNS := [
-	"pm", "fk_rook", "aps", "fk_hush", "kedr", "fk_lynx",
-	"mp", "fk_swift", "suchka", "fk_kestrel", "akms", "fk_jackal",
-	"devyatka", "fk_warden", "fk_atlas", "svds", "fk_argus", "fk_pike",
-	"fk_bison", "fk_sable", "toz", "pb"
+	"pm", "fk_rook", "aps", "fk_hush", "fk_regent",
+	"kedr", "fk_lynx", "mp", "fk_swift", "fk_vector",
+	"suchka", "fk_kestrel", "akms", "fk_jackal", "devyatka",
+	"fk_warden", "fk_atlas", "svds", "fk_argus", "fk_falcon",
+	"fk_pike", "fk_bison", "fk_sable", "toz", "pb"
 ]
 const TITLES := [
-	"PM", "ROOK 9", "STECHKIN", "HUSH 20", "KEDR", "LYNX 9",
-	"MP5", "SWIFT SD", "AKS-74U", "KESTREL 54", "AKMS", "JACKAL 762",
-	"AS VAL", "WARDEN L", "ATLAS 100", "SVD", "ARGUS 76", "PIKE LR",
-	"BISON 6", "SABLE 2", "SAWED-OFF", "PB"
+	"PM", "ROOK 9", "STECHKIN", "HUSH 20", "REGENT .50",
+	"KEDR", "LYNX 9", "MP5", "SWIFT SD", "VORTEX 9",
+	"AKS-74U", "KESTREL 54", "AKMS", "JACKAL 762", "AS VAL",
+	"WARDEN L", "ATLAS 100", "SVD", "ARGUS 76", "FALCON DMR",
+	"PIKE LR", "BISON 6", "SABLE 2", "SAWED-OFF", "PB"
 ]
 const RESPAWN := 3.0
 const RESUPPLY := 3.0

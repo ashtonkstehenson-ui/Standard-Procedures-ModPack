@@ -12,12 +12,12 @@ using Microsoft.Win32;
 
 [assembly: AssemblyTitle("Cash Run Map Pack")]
 [assembly: AssemblyProduct("Standard Procedures Mods")]
-[assembly: AssemblyVersion("1.7.0.0")]
+[assembly: AssemblyVersion("1.8.0.0")]
 
 internal static class Package {
     internal const string Title = "Cash Run Map Pack";
     internal const string GameExe = "Standard_Procedures.exe";
-    internal const string Version = "1.7.0";
+    internal const string Version = "1.8.0";
     const string PackName = "Standard_Procedures.pck";
     const string PatchedPack = "68C27D7A0CFBE5223B9653A513BC2B64B0000CE96FBB350430F0393FF62C7F76";
     const string PatchDigest = "EF5CF633755AFC564FA66D0E6F01F9C236879CABA8295CB4087BC73F213CE6F3";
@@ -123,11 +123,11 @@ internal static class Package {
                                       "spinner.gd","sweets.gd","lollipop.gd","lollipop.tscn","candy_icon.gd"})
             if (!files.ContainsKey("Double Stitch/mod/" + file))
                 throw new InvalidDataException("Missing wardrobe file " + file + ".");
-        foreach (string file in new[] {"attachments","catalog","desk","fitting","guns","loadouts","shop","sidearms"})
+        foreach (string file in new[] {"attachments","catalog","desk","fitting","guns","handling","loadouts","shop","sidearms"})
             if (!files.ContainsKey("Field Kit/Armory/" + file + ".gd"))
                 throw new InvalidDataException("Missing Field Kit script " + file + ".gd.");
         foreach (string icon in new[] {"argus","atlas","bison","cobalt","hush","jackal","kestrel","lynx",
-                                      "pike","rook","sable","swift","talon","warden"})
+                                      "pike","rook","sable","swift","talon","warden","regent","vector","falcon"})
             if (!files.ContainsKey("Field Kit/Armory/icons/" + icon + ".png"))
                 throw new InvalidDataException("Missing Field Kit icon " + icon + ".png.");
         foreach (string file in new[] {"register.gd","team_spawns.gd","intruder_starts.gd","vip_spawns.gd",

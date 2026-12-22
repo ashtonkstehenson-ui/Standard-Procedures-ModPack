@@ -1,4 +1,5 @@
 extends RefCounted
+const Handling = preload("handling.gd")
 # In-game values for Steam build 27543873. Times are seconds per action.
 const MELEE = {
 	"talon":{"base":"knife_A","damage":1.05,"rest":0.32,"knockback":1.8},
@@ -10,31 +11,37 @@ const WEAPONS = {
 	"swift": {"base":"mp","mag":"magazine_mp","interval":0.08,"recoil":2.5,"spread":0.48,"velocity":150,"damage":0.98,"reload":0.175,"auto":true},
 	"jackal": {"base":"akms","mag":"magazine_akms","interval":0.1,"recoil":5,"spread":0.47,"velocity":209,"damage":1.3,"reload":0.2,"auto":true},
 	"warden": {"base":"bubenka","mag":"magazine_bubenka","interval":0.09,"recoil":7.8,"spread":1.05,"velocity":208,"damage":1.05,"reload":0.4,"auto":true},
-	"atlas": {"base":"bubenka","mag":"magazine_bubenka","interval":0.11,"recoil":6.9,"spread":0.75,"velocity":228,"damage":1.16,"reload":0.45,"auto":true},
+	"atlas": {"base":"bubenka","mag":"magazine_bubenka","interval":0.12,"recoil":6.9,"spread":0.75,"velocity":228,"damage":1.16,"reload":0.45,"auto":true},
 	"pike": {"base":"hunter","mag":"magazine_hunter","interval":0.35,"recoil":10.6,"spread":0.04,"velocity":394,"damage":5.9,"reload":0.31,"auto":false},
 	"bison": {"base":"izh","mag":"magazine_izh","interval":0.48,"recoil":13.5,"spread":3.15,"velocity":98,"damage":1.52,"reload":0.28,"auto":false},
 	"sable": {"base":"toz","mag":"magazine_izh","interval":0.16,"recoil":14.8,"spread":4.05,"velocity":91,"damage":2.3,"reload":0.28,"auto":false},
-	"kestrel": {"base":"aks","mag":"magazine_aks","interval":0.081,"recoil":3.24,"spread":0.24,"velocity":213.0,"damage":0.86,"reload":0.18,"auto":true},
-	"lynx": {"base":"kedr","mag":"magazine_kedr","interval":0.072,"recoil":1.8,"spread":0.78,"velocity":138.0,"damage":1.04,"reload":0.115,"auto":true},
+	"kestrel": {"base":"aks","mag":"magazine_aks","interval":0.087,"recoil":3.24,"spread":0.24,"velocity":213.0,"damage":0.86,"reload":0.18,"auto":true},
+	"lynx": {"base":"kedr","mag":"magazine_kedr","interval":0.065,"recoil":1.8,"spread":0.78,"velocity":138.0,"damage":1.04,"reload":0.115,"auto":true},
+	"regent": {"base":"pm","mag":"magazine_pm","interval":0.245,"recoil":10.2,"spread":0.28,"velocity":244,"damage":3.9,"reload":0.24,"auto":false},
+	"vector": {"base":"mp","mag":"magazine_mp","interval":0.0495,"recoil":2.18,"spread":0.37,"velocity":162,"damage":1.02,"reload":0.16,"auto":true},
+	"falcon": {"base":"svds","mag":"magazine_svds","interval":0.195,"recoil":6.6,"spread":0.075,"velocity":379,"damage":4.95,"reload":0.255,"auto":false},
 	"argus": {"base":"svds","mag":"magazine_svds","interval":0.21,"recoil":8.5,"spread":0.10,"velocity":360.0,"damage":4.8,"reload":0.22,"auto":false}
 }
 const PISTOLS = ["pm","pb","tt","aps","snubnose","revolver","sw"]
 const SUPPORTED = ["aks","aks_gl","akms","bubenka","devyatka","asa","izh","kedr","pm","pps","samo","suchka","svds","kiparis","ppn","pb","tt","aps","snubnose","revolver","groza","toz","hunter","sw","mp"]
 const KIT = [
-	["kestrel","Kestrel 54","Weapons","Carbine",165,"5.45 mm  /  AKS magazines","Automatic. 741 rpm, 0.24° spread and 3.24 recoil. A controllable mid-range carbine. Loaded, plus one spare."],
-	["lynx","Lynx 9","Weapons","SMG",135,"9 mm  /  KEDR magazines","Automatic. 833 rpm, 0.78° spread and 1.80 recoil. Compact for close quarters. Loaded, plus one spare."],
-	["argus","Argus 76","Weapons","Marksman",195,"7.62 mm  /  SVD magazines","Semi-auto. 0.10° spread and 8.50 recoil. Precise single shots with a slower follow-up. Loaded, plus one spare."],
-	["rook","Rook 9","Weapons","Pistol",55,"Semi-auto • PM magazines","Compact sidearm. 0.85° spread, 2.6 recoil. Loaded, plus one spare."],
-	["hush","Hush 20","Weapons","Pistol",85,"Semi-auto • APS magazines","Full-size duty pistol. 20 rounds, 0.54° spread and 3.4 recoil. Loaded, plus one spare."],
-	["swift","Swift SD","Weapons","SMG",155,"Automatic • MP5 magazines","750 rpm, 0.48° spread and 2.5 recoil. A steady compact SMG. Loaded, plus one spare."],
-	["jackal","Jackal 762","Weapons","Assault rifle",185,"Automatic • AKMS magazines","600 rpm, 0.47° spread and 5.0 recoil. Harder hits with more kick. Loaded, plus one spare."],
-	["warden","Warden L","Weapons","LMG",220,"Belt-fed • RPD drums","667 rpm, 1.05° spread and 7.8 recoil. 100 rounds plus a spare drum. Open the cover before reloading."],
-	["atlas","Atlas 100","Weapons","LMG",245,"Belt-fed • RPD drums","545 rpm, 0.75° spread and 6.9 recoil. 100 rounds plus a spare drum. Open the cover before reloading."],
-	["pike","Pike LR","Weapons","Sniper",235,"Bolt-action • Hunter ammunition","Fixed scope. 0.04° spread and 10.6 recoil. Five rounds plus a refill. Cycle the bolt after each shot."],
-	["bison","Bison 6","Weapons","Shotgun",125,"Pump-action • Shotgun shells","Six shells plus a refill. 12 pellets, 3.15° spread and 13.5 recoil. Pump between shots."],
-	["sable","Sable 2","Weapons","Shotgun",95,"Break-action • Shotgun shells","Two barrels, 12 pellets per shot. 4.05° spread, 14.8 recoil. Six extra shells. Open to reload."],
+	["kestrel","Kestrel 54","Weapons","Carbine",165,"5.45 mm  /  AKS magazines","Automatic carbine. Loaded with a spare."],
+	["lynx","Lynx 9","Weapons","SMG",135,"9 mm  /  KEDR magazines","Fast compact SMG. Loaded with a spare."],
+	["argus","Argus 76","Weapons","Marksman",195,"7.62 mm  /  SVD magazines","Semi-auto rifle. Loaded with a spare."],
+	["rook","Rook 9","Weapons","Pistol",55,"Semi-auto • PM magazines","Compact semi-auto. Loaded with a spare."],
+	["hush","Hush 20","Weapons","Pistol",85,"Semi-auto • APS magazines","20-round duty pistol. Loaded with a spare."],
+	["swift","Swift SD","Weapons","SMG",155,"Automatic • MP5 magazines","Compact automatic. Loaded with a spare."],
+	["jackal","Jackal 762","Weapons","Assault rifle",185,"Automatic • AKMS magazines","Heavy automatic. Loaded with a spare."],
+	["warden","Warden L","Weapons","LMG",220,"Belt-fed • RPD drums","100 rounds and a spare drum. Open the cover to reload."],
+	["atlas","Atlas 100","Weapons","LMG",245,"Belt-fed • RPD drums","100 rounds and a spare drum. Open the cover to reload."],
+	["pike","Pike LR","Weapons","Sniper",235,"Bolt-action • Hunter ammunition","Fixed scope. Cycle the bolt after each shot. Five rounds plus a refill."],
+	["bison","Bison 6","Weapons","Shotgun",125,"Pump-action • Shotgun shells","Six shells and a refill. Pump between shots. 12 pellets."],
+	["sable","Sable 2","Weapons","Shotgun",95,"Break-action • Shotgun shells","Two barrels and six spare shells. Open to reload. 12 pellets."],
 	["talon","Talon","Weapons","Melee",25,"Combat knife • One hand","A quick blade with a 0.32 s recovery. Slightly more damage and less knockback than the standard knife."],
 	["cobalt","Cobalt","Weapons","Melee",30,"Impact baton • One hand","A heavier strike with 16% more knockback than a stock baton. Recovers in 0.24 s."],
+	["regent","Regent .50","Weapons","Heavy pistol",175,"Semi-auto • PM magazines","High damage. Loaded with a spare."],
+	["vector","Vortex 9","Weapons","SMG",215,"Automatic • MP5 magazines","High-speed automatic. Loaded with a spare."],
+	["falcon","Falcon DMR","Weapons","Marksman",250,"Semi-auto • SVD magazines","Accurate semi-auto. Loaded with a spare."],
 	["dot","Reflex dot","Sights","Optic",35,"Most pistols and long guns","Red center dot at the native aim point. Reduces shot spread by 20% and recoil by 5%."],
 	["prism","Prism sight","Sights","Optic",55,"Long guns without a fixed scope","Precision chevron on the aim crosshair. Reduces shot spread by 32% and recoil by 8%."],
 	["laser","Aim laser","Sights","Rail",30,"Most pistols and long guns","Projects a red spot along the barrel while held. Reduces shot spread by 12%."],
@@ -52,7 +59,13 @@ const KIT = [
 static func make_stock() -> Array:
 	var result=[]
 	for entry in KIT:
-		result.append({"id":entry[0],"title":entry[1],"page":entry[2],"slot":entry[3],"price":entry[4],"fit":entry[5],"desc":entry[6]})
+		var description: String = entry[6]
+		if entry[0] in WEAPONS:
+			var profile: Dictionary = Handling.PATTERNS[entry[0]]
+			var gun: Dictionary = WEAPONS[entry[0]]
+			var speed := "  %d rpm." % roundi(60.0/gun.interval) if gun.auto else ""
+			description = "%s  Settles in %.2f s.\n%s° spread, %s recoil.%s  %s" % [profile.feel,profile.reset,gun.spread,gun.recoil,speed,description]
+		result.append({"id":entry[0],"title":entry[1],"page":entry[2],"slot":entry[3],"price":entry[4],"fit":entry[5],"desc":description})
 	return result
 
 static func compatible(id:String, gun:String) -> bool:
