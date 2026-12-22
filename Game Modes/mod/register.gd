@@ -4,7 +4,7 @@ extends Node
 # the game protocol. Only move the presentation rows once the menu exists.
 const TeamSpawns := preload("team_spawns.gd")
 const ORDER := ["DEFUSAL", "GUN GAME", "CASH RUN", "BANK RAID"]
-const VERSION := "1.0.6-cr7maps190"
+const VERSION := "1.0.6-cr7maps1100"
 
 const Rules = preload("match_rules.gd")
 const RuleSpawner = preload("rule_spawner.gd")

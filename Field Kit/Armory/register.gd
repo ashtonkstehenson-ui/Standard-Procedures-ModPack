@@ -9,6 +9,8 @@ const Desk = preload("desk.gd")
 const Bundles = preload("loadouts.gd")
 const SMALL = ["rook","hush","regent","sable","bison","talon","cobalt"]
 const INTERNAL = ["sable","bison","pike"]
+const Night = preload("night.gd")
+var night: Night
 const Fit = preload("fitting.gd")
 signal receipt(message:String, ok:bool)
 
@@ -30,9 +32,14 @@ var seen_round := -1
 var purchases := {}
 var pending := false
 var wanted_sync := false
+var sync_after := 0
 var last_request := {}
 
 func _ready() -> void:
+	night = Night.new()
+	night.name = "NightGear"
+	night.manager = self
+	add_child(night)
 	for offer in Bundles.bundles():
 		if offer.page=="Starter":starters.append(offer)
 		else:goods.append(offer)
@@ -48,7 +55,7 @@ func _ready() -> void:
 	# MapPack negotiates a single protocol for all six autoloads. GameModes
 	# owns the final title and MapPack has already locked the host settings.
 	var version = ProjectSettings.get_setting("application/config/version")
-	if not has_node("/root/GameModes") or version!="1.0.6-cr7maps190":
+	if not has_node("/root/GameModes") or version!="1.0.6-cr7maps1100":
 		push_error("[Field Kit] Start the matching ModPack with Play Cash Run.cmd.")
 		get_tree().quit(1)
 		return
@@ -139,6 +146,7 @@ func _controller(w:Weapon) -> Node:
 	if not node:
 		node=Fit.new()
 		node.name="Fittings"
+		node.night=night
 		w.add_child(node)
 		node.setup(w)
 	return node
@@ -162,6 +170,11 @@ func _process(_dt:float) -> void:
 			shop.setup(self,mode.buy_menu)
 			desk.setup(self,mode.buy_menu)
 	if seen_round!=mode.current_round or (seen_phase!=mode.current_phase and mode.current_phase==mode.PHASE.SETUP):
+		night.clear_round()
+		# Refresh once the native phase transition and host debounce settle.
+		if mode.current_phase==mode.PHASE.SETUP:
+			wanted_sync=false
+			sync_after=Time.get_ticks_msec()+2100
 		seen_round=mode.current_round
 		purchases.clear()
 		chosen.clear()
@@ -183,17 +196,19 @@ func _process(_dt:float) -> void:
 		pending=false
 		wanted_sync=false
 		receipt.emit("No reply from host",false)
-	if not wanted_sync and not Network.is_host and not Network.paused and is_instance_valid(Globals.main.world):
+	if not wanted_sync and not Network.is_host and not Network.paused and is_instance_valid(Globals.main.world) and Time.get_ticks_msec()>=sync_after:
 		wanted_sync=true
 		Network.send(1,self,"RPC_fk_sync",[])
 
 func _reset():
+	night.clear_match()
 	seen_round=-1
 	seen_phase=-1
 	purchases.clear()
 	chosen.clear()
 	blades.clear()
 	last_request.clear()
+	sync_after=0
 	pending=false
 	equipment_pending=false
 	wanted_sync=false
@@ -227,6 +242,7 @@ func cards() -> Array:
 	return starters
 
 func preview(id:String,_path:String) -> Node3D:
+	if id=="nvg":return Night.Goggles.preview()
 	var key=listings[id].get("weapon",id)
 	if key in SMALL or key in Catalog.WEAPONS:
 		var model=Sidearms.preview(key) if key in SMALL else Guns.preview(key)
@@ -277,7 +293,9 @@ func _reason(uid:int,id:String,path:String) -> String:
 	if not _eligible(uid):return "Shop closed"
 	if not id in listings:return "Unknown item"
 	var data=listings[id]
-	if data.has("weapon"):
+	if id=="nvg":
+		if night.owners.has(uid):return "Already equipped"
+	elif data.has("weapon"):
 		if chosen.has(uid) or mode.get_player_stat(uid,"kit_index")!=-1:return "Kit already taken"
 	elif id in Catalog.MELEE:
 		if blades.has(uid):return "Melee already issued"
@@ -314,7 +332,10 @@ func RPC_fk_order(uid:int,id:String,path:String,round_no:int,serial:int) -> void
 	var price:int=row.price
 	var cash:int=mode.get_player_stat(uid,"cash")
 	var issued:bool=row.has("weapon") or id in Catalog.WEAPONS or id in Catalog.MELEE
-	if issued:
+	if id=="nvg":
+		night.issue(uid)
+		issued=true
+	elif issued:
 		if not _issue(uid,row):
 			Network.send(uid,self,"RPC_fk_result",[round_no,serial,id,"Could not issue gear",false])
 			return
@@ -428,6 +449,7 @@ func RPC_fk_sync(uid:int) -> void:
 		if w is Weapon and w.has_meta("fk_slots"):
 			for id in w.get_meta("fk_slots").values():
 				Network.send(uid,self,"RPC_fk_mount",[str(w.name),id])
+	night.sync(uid)
 
 func RPC_fk_ledger(sender:int,round_no:int,issued:Array) -> void:
 	if not Network.is_member_host(sender) or not is_instance_valid(mode) or round_no!=mode.current_round:return

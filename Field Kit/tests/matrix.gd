@@ -28,7 +28,7 @@ const PRICES := {
 	"jackal":185, "warden":220, "atlas":245, "pike":235, "bison":125, "sable":95,
 	"talon":25, "cobalt":30, "regent":175, "vector":215, "falcon":250,
 	"dot":35, "prism":55, "laser":30, "vertical":35, "angled":35, "wrap":15,
-	"pad":25, "cheek":30, "well":25, "brake":35, "can":50, "light":20,
+	"pad":25, "cheek":30, "well":25, "brake":35, "can":50, "light":20, "nvg":125,
 	"kit_patrol":0, "kit_medic":0, "kit_trooper":200, "kit_ranger":225,
 	"kit_flanker":160, "kit_controller":175, "kit_defender":240, "kit_breacher":150,
 	"kit_scout":110, "kit_sniper":250
@@ -167,7 +167,7 @@ func _model_parts(model: Node3D, key: String, label: String, preview: bool, insp
 func _previews(fk: Node) -> void:
 	var stock: Array = fk.call("stock")
 	var cards: Array = fk.call("cards")
-	var ids := MODELS.keys() + MELEE.keys() + ACCESSORIES + KITS.keys()
+	var ids := MODELS.keys() + MELEE.keys() + ACCESSORIES + KITS.keys() + ["nvg"]
 	_expect(stock.size()==ids.size()-STARTERS.size() and cards.size()==STARTERS.size(),"wrong shop or starter count")
 	_expect(PRICES.size()==ids.size(),"incomplete price list")
 	var listings := {}
@@ -192,7 +192,7 @@ func _previews(fk: Node) -> void:
 		if not preview:
 			continue
 		_expect(preview.get_parent()==null and preview.visible and _rigid(preview.transform),label+" hidden, mounted or malformed root")
-		# A fitted task light contributes a dormant node, never an active beam.
+		# A fitted flashlight stays off in the preview.
 		for lamp in preview.find_children("*","Light3D",true,false):
 			_expect(not lamp.visible,label+" active light in preview")
 		var body: AABB
@@ -226,6 +226,10 @@ func _previews(fk: Node) -> void:
 				var code: String = "fk_"+supply if supply in MELEE else supply
 				_expect(Globals.object_list.has(code),label+" unknown supply "+code)
 			kits += 1
+		elif id=="nvg":
+			body = _mesh(preview,"Optics",label,true)
+			_mesh(preview,"Mount",label,true)
+			_expect(preview.find_children("*","CollisionObject3D",true,false).is_empty(),"goggle preview has collision")
 		elif id in ACCESSORIES:
 			body = _mesh(preview,"Body",label,true)
 		else:
@@ -512,10 +516,10 @@ func _coverage() -> void:
 	var fitted := 0
 	for spec: Array in KITS.values():
 		fitted += spec.size() - 1
-	var previews := MODELS.size() + MELEE.size() + ACCESSORIES.size() + KITS.size()
+	var previews := MODELS.size() + MELEE.size() + ACCESSORIES.size() + KITS.size() + 1 # NV goggles
 	# Each gun has a body and moving action, plus a detachable magazine
 	# where applicable. Kit previews reuse the already inspected surfaces.
-	var surfaces := MODELS.size()*3 - INTERNAL.size() + COVERS.size() + MELEE.size() + ACCESSORIES.size()
+	var surfaces := MODELS.size()*3 - INTERNAL.size() + COVERS.size() + MELEE.size() + ACCESSORIES.size() + 2 # NV mount and optics
 	_expect(Catalog.WEAPONS.size()==MODELS.size() and Catalog.MELEE.size()==MELEE.size(),"weapon catalog changed")
 	_expect(weapons==firearms.size() and cases==pairs and accepted==permitted and rejected==pairs-permitted and built==accepted,"firearm matrix incomplete")
 	_expect(marker_count==markers and alias_checks==aliases,"marker or base alias coverage incomplete")

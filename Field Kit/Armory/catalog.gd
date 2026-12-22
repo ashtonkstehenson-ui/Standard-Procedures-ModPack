@@ -44,7 +44,7 @@ const KIT = [
 	["falcon","Falcon DMR","Weapons","Marksman",250,"Semi-auto • SVD magazines","Accurate semi-auto. Loaded with a spare."],
 	["dot","Reflex dot","Sights","Optic",35,"Most pistols and long guns","Red center dot at the native aim point. Reduces shot spread by 20% and recoil by 5%."],
 	["prism","Prism sight","Sights","Optic",55,"Long guns without a fixed scope","Precision chevron on the aim crosshair. Reduces shot spread by 32% and recoil by 8%."],
-	["laser","Aim laser","Sights","Rail",30,"Most pistols and long guns","Projects a red spot along the barrel while held. Reduces shot spread by 12%."],
+	["laser","Aim laser","Sights","Rail",30,"Most pistols and long guns  /  Shares the flashlight rail","Projects a red spot along the barrel while held. Reduces shot spread by 12%."],
 	["vertical","Vertical grip","Handling","Foregrip",35,"Long guns with a free forend","Moves the support hand onto the forward grip. Reduces recoil by 22%."],
 	["angled","Angled grip","Handling","Foregrip",35,"Long guns with a free forend","Moves the support hand under the forend. Reduces recoil by 10% and shot spread by 15%."],
 	["wrap","Grip tape","Handling","Grip",15,"All supported firearms","Textured grip reduces recoil by 6% and raises the hand's grip strength by 12%."],
@@ -53,7 +53,8 @@ const KIT = [
 	["well","Lynx magwell","Handling","Magwell",25,"Lynx 9 only","Flared magazine guide cuts magazine insertion time by 30%. Chambering speed is unchanged."],
 	["brake","Ported brake","Barrel","Muzzle",35,"Magazine-fed pistols and rifles","Reduces recoil by 18%. Adds a short extension to the muzzle."],
 	["can","Compact suppressor","Barrel","Muzzle",50,"Kestrel, Lynx, Swift, AKS-74 and MP5","Quieter shot and reduced muzzle flash. Reduces recoil by 10% at the cost of 8% bullet velocity."],
-	["light","Task light","Barrel","Rail",20,"Most pistols and long guns","Illuminates the point of aim when the weapon is raised. Shares the rail with the aim laser."]
+	["nvg","Night vision goggles","Night","Headgear",125,"Both teams  /  No weapon required","Press N to switch night vision on or off. The green view brightens dark areas for the wearer only."],
+	["light","Weapon flashlight","Barrel","Rail",20,"All supported firearms  /  Shares the rail with the aim laser","Starts in Auto and lights up when you aim. Press L while holding the gun to cycle through On, Off and Auto. Others can see the light."]
 ]
 
 static func make_stock() -> Array:

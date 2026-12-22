@@ -448,10 +448,14 @@ static func build(w: Weapon, id: String) -> Node3D:
 				beam.position = Vector3(-23,62,0) * size * 0.001
 				beam.rotation.x = PI * 0.5 # Spotlight -Z to weapon +Y.
 				beam.light_color = Color("fff4dc")
-				beam.light_energy = 5.5
-				beam.spot_range = 23.0
-				beam.spot_angle = 21.0
-				beam.spot_attenuation = 1.5
+				# Keep a usable pool at street distances without an extreme hotspot
+				# on nearby walls. The weapon carries the emitter and the shadow.
+				beam.light_energy = 7.0
+				beam.light_indirect_energy = 0.0
+				beam.spot_attenuation = 0.62
+				beam.spot_range = 29.0
+				beam.spot_angle = 24.0
+				beam.spot_angle_attenuation = 1.2
 				beam.shadow_enabled = true
 				beam.visible = false
 				root.add_child(beam)

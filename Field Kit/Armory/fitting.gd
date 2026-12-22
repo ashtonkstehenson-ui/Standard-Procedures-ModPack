@@ -11,6 +11,10 @@ var pump_rest:=0.0
 var wrist_rest:=0.0
 var optic:Node2D
 var lamp:SpotLight3D
+# Mode belongs to the rail, including through drop, recovery and hand swaps.
+enum LightMode { AUTO, ON, OFF }
+var light_mode := LightMode.AUTO
+var night
 var laser:RayCast3D
 var spot:MeshInstance3D
 
@@ -136,7 +140,12 @@ func _process(_delta:float):
 				gun.offhand_point.position.y=wrist_rest+shift
 	if gun.has_node("FK_can"):gun.muzzle_light.visible=false
 	if lamp:
-		lamp.visible=held and gun.anchor_master.human.input_movement_state==2
+		var carrier: Human = gun.anchor_master.human if held else null
+		var usable := is_instance_valid(carrier) and carrier.alive and not carrier.is_arrested and gun.is_attached
+		var raised := false
+		if usable and light_mode == LightMode.AUTO:
+			raised = carrier.input_movement_state == 2 if carrier.id == Network.steam_id else is_instance_valid(night) and night.aiming.has(carrier.id)
+		lamp.visible = usable and (light_mode == LightMode.ON or raised)
 	if laser:
 		laser.enabled=held
 		spot.visible=held and laser.is_colliding()

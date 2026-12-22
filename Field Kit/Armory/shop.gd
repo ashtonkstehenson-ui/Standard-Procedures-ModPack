@@ -1,6 +1,6 @@
 extends Control
 # Child of the game's buy_menu. Its toggle, timer and player input remain authoritative.
-const PAGES := ["Kits", "Weapons", "Sights", "Handling", "Barrel"]
+const PAGES := ["Kits", "Weapons", "Sights", "Handling", "Barrel", "Night"]
 const PREMIUM := ["regent", "vector", "falcon"]
 const ROWS_PER_PAGE := 6
 const SHEET := Vector2(1160, 626)
@@ -40,6 +40,7 @@ var _sheet: Control
 var _wallet: Label
 var _target_control: Control
 var _kit_hint: Label
+var _night_guide: Control
 var _target_label: Label
 var _close_hint: Label
 var _title: Label
@@ -203,7 +204,7 @@ func _build_catalog() -> void:
 	_rect(_sheet, Rect2(28, 74, 1104, 1), RULE)
 	for i in PAGES.size():
 		var key: String = PAGES[i]
-		page_buttons[key] = _button(_sheet, key, key.to_upper(), Rect2(28 + i * 120, 86, 116, 44), _select_page.bind(key), 18)
+		page_buttons[key] = _button(_sheet, key, key.to_upper(), Rect2(28 + i * 100, 86, 96, 44), _select_page.bind(key), 18)
 	_kit_hint = _label(_sheet, Rect2(640, 86, 492, 44), "1 kit per round • Includes fitted gear", 19, FADED, true, HORIZONTAL_ALIGNMENT_RIGHT)
 	_pager = Control.new()
 	_place(_sheet, _pager, Rect2(698, 86, 434, 44))
@@ -226,6 +227,21 @@ func _build_catalog() -> void:
 		var price := _label(row, Rect2(268, 0, 115, 70), "", 21, INK, true, HORIZONTAL_ALIGNMENT_RIGHT)
 		_rows.append({"button":row, "stripe":stripe, "title":title, "slot":slot, "price":price})
 	_rect(_sheet, Rect2(445, 146, 1, 396), RULE)
+	_build_night_guide()
+
+func _build_night_guide() -> void:
+	_night_guide = Control.new()
+	_night_guide.name = "NightControls"
+	_place(_sheet, _night_guide, Rect2(28, 342, 400, 188))
+	_night_guide.hide()
+	_rect(_night_guide, Rect2(0, 0, 400, 1), RULE)
+	_label(_night_guide, Rect2(0, 6, 400, 30), "IN THE FIELD", 16, FADED, true)
+	for i in 2:
+		var top := 43 + 66 * i
+		_rect(_night_guide, Rect2(0, top, 48, 48), INK)
+		_label(_night_guide, Rect2(0, top, 48, 48), ["N", "L"][i], 24, WHITE, true, HORIZONTAL_ALIGNMENT_CENTER)
+		_label(_night_guide, Rect2(62, top - 4, 335, 27), ["Night vision", "Weapon flashlight"][i], 19, INK, true)
+		_label(_night_guide, Rect2(62, top + 22, 335, 28), ["On  /  Off", "On  /  Off  /  Auto when aiming"][i], 17, GREEN)
 
 func _build_details() -> void:
 	_title = _label(_sheet, Rect2(464, 363, 668, 47), "", 30, INK, true)
@@ -311,13 +327,19 @@ func refresh() -> void:
 	page_buttons["Kits"].visible = has_kits
 	if not has_kits and _page == "Kits":
 		_page = "Weapons"
-	var step := 120 if has_kits else 148
+	# Reserve the right side of the strip for weapon selection or paging.
+	var step := floori(600.0 / (PAGES.size() if has_kits else PAGES.size() - 1))
+	var px := 18
+	for key in PAGES:
+		while px > 14 and _bold.get_string_size(page_buttons[key].text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > step - 8:
+			px -= 1
 	var offset := 28
 	for key in PAGES:
 		var tab: Button = page_buttons[key]
 		if tab.visible:
 			tab.position.x = offset
 			tab.size.x = step - 4
+			tab.add_theme_font_size_override("font_size", px)
 			offset += step
 	_targets = manager.targets()
 	if _target_index() < 0:
@@ -346,11 +368,18 @@ func choose_target(path: String) -> void:
 func inspect(id: String) -> void:
 	for item in _stock:
 		if item.id == id:
-			_tab_ids[item.page] = id
-			_select_page(item.page)
+			var page: String = _page if _on_page(item, _page) else item.page
+			_tab_ids[page] = id
+			_select_page(page)
 			return
 
+func _on_page(item: Dictionary, page: String) -> bool:
+	# The Night and Barrel tabs offer the same flashlight and share a rail.
+	return item.page == page or (page == "Night" and item.id == "light")
+
 func _section(item: Dictionary) -> String:
+	if _page == "Night":
+		return "Night"
 	if item.page == "Weapons":
 		if item.id in PREMIUM:
 			return "Premium"
@@ -367,7 +396,7 @@ func _select_page(page: String) -> void:
 	# A short section (e.g. melee) ends its own page, even with rows to spare.
 	var section := ""
 	for item in _stock:
-		if item.page != page:
+		if not _on_page(item, page):
 			continue
 		var group := _section(item)
 		if _starts.is_empty() or group != section or _items.size() - _starts[-1] == ROWS_PER_PAGE:
@@ -412,11 +441,19 @@ func _money(amount: int) -> String:
 		pos -= 3
 	return value + " P"
 
-func _path() -> String:
-	return "" if _page in ["Kits", "Weapons"] else target_path
+func _needs_gun(id: String) -> bool:
+	return _page not in ["Kits", "Weapons"] and id != "nvg"
 
-func _slot_text(slot: String, reason: String) -> String:
-	if _page in ["Kits", "Weapons"] or target_path.is_empty():
+func _path(id: String = "") -> String:
+	return target_path if _needs_gun(selected_id if id.is_empty() else id) else ""
+
+func _slot_text(item: Dictionary, reason: String) -> String:
+	var slot: String = item.slot
+	if item.id == "nvg":
+		return slot + "  /  Equipped" if reason == "Already equipped" else slot
+	if item.id == "light" and target_path.is_empty():
+		return slot + "  /  Needs a gun"
+	if not _needs_gun(item.id) or target_path.is_empty():
 		return slot
 	match reason:
 		"", "Insufficient funds":
@@ -432,7 +469,8 @@ func _slot_text(slot: String, reason: String) -> String:
 func _render() -> void:
 	var balance: int = manager.balance()
 	_fit_text(_wallet, _money(balance), 33)
-	_target_control.visible = _page not in ["Kits", "Weapons"]
+	_target_control.visible = _needs_gun(selected_id)
+	_night_guide.visible = _page == "Night"
 	var number := _starts.find(_first) + 1
 	var count := _row_count()
 	_pager.visible = _starts.size() > 1
@@ -465,11 +503,11 @@ func _render() -> void:
 		row.stripe.visible = active
 		_style(row.button, INK if active else CARD, INK if active else Color("e2e6df"), WHITE)
 		_fit_text(row.title, item.title, 22)
-		var reason: String = manager.reason(item.id, _path())
-		_fit_text(row.slot, _slot_text(item.slot, reason), 17)
+		var reason: String = manager.reason(item.id, _path(item.id))
+		_fit_text(row.slot, _slot_text(item, reason), 17)
 		_fit_text(row.price, "FREE" if item.price == 0 else _money(item.price), 21)
 		row.title.add_theme_color_override("font_color", WHITE if active else INK)
-		var slot_color := GREEN if reason == "Already fitted" else FADED
+		var slot_color := GREEN if reason in ["Already fitted", "Already equipped"] else FADED
 		row.slot.add_theme_color_override("font_color", Color("d9e5ec") if active else slot_color)
 		row.price.add_theme_color_override("font_color", WHITE if active else (RED if item.price > balance else INK))
 		if active:
@@ -578,7 +616,7 @@ func _show_model() -> void:
 	_model.position -= bounds.get_center()
 	_extents = bounds.size
 	_rest_height = 1.22 * maxf(bounds.size.x / 3.18, maxf(bounds.size.y, bounds.size.z * 0.65))
-	_pivot.rotation_degrees = Vector3(12, -20, 0)
+	_pivot.rotation_degrees = _initial_pose()
 	_preview.show()
 	_draw_pose()
 
@@ -596,11 +634,14 @@ func _bounds(node: Node, pose: Transform3D) -> AABB:
 			box = part if not box.has_surface() else box.merge(part)
 	return box
 
+func _initial_pose() -> Vector3:
+	return Vector3(12, -60, 0) if selected_id == "nvg" else Vector3(12, -20, 0)
+
 func _preview_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
 		_dragging = event.pressed
 		if event.double_click:
-			_pivot.rotation_degrees = Vector3(12, -20, 0)
+			_pivot.rotation_degrees = _initial_pose()
 			_draw_pose()
 	elif event is InputEventMouseMotion and _dragging:
 		_pivot.rotation.y += event.relative.x * 0.012

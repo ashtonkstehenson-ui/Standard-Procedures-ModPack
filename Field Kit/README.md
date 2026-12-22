@@ -1,4 +1,4 @@
-# Field Kit • Standard Procedures ModPack 1.9.1
+# Field Kit • Standard Procedures ModPack 1.10.0
 
 **Press B during round setup.** Choose **Kits** for a complete loadout or **Armory** in the upper right for individual weapons, parts and extra kits. If you rebound Buy Menu, use that key instead.
 
@@ -8,20 +8,35 @@ The regular buy phase supports Field Kit in Cash Run, Defusal and Bank Raid. Gun
 
 ## Buy menu
 
-The briefing, loadout cards, stock equipment and Armory share one layout. Equipment counts show the team's purchases. Armory has four weapon pages plus Sights, Handling, Barrel and six extra kits. Drag the preview to rotate it. Select a gun with the **Fit to** arrows. Each part describes the exact benefit, price and restrictions. Choose carefully as one attachment occupies each slot for the life of that gun. The light and laser share a rail.
+The briefing, loadout cards, stock equipment and Armory share one layout. Equipment counts show the team's purchases. Armory has four weapon pages plus Sights, Handling, Barrel, Night and six extra kits. Drag the preview to rotate it. Select a gun with the **Fit to** arrows. Each part describes the exact benefit, price and restrictions. Choose carefully as one attachment occupies each slot for the life of that gun. The light and laser share a rail.
 
 During a normal buying period, each player may take one kit, buy one separate firearm and buy one separate melee weapon per round, subject to cash. Each firearm arrives loaded with spare ammunition. Parts stay with the weapon when dropped. Sales stop when setup ends. Briefing-only and melee-kit rules keep their normal behavior.
+
+## Night gear
+
+Use **B → Armory → Night** during setup. Both teams can buy the following equipment.
+
+| Item | Price | Controls and fit |
+| --- | ---: | --- |
+| Night vision goggles | 125 P | Press **N** with the shop closed to lower or fold them. No weapon required. One pair per player per round. |
+| Weapon flashlight | 20 P | Select a gun with **Fit to**. Press **L** with the gun in hand to cycle **On → Off → Auto**. Shares the rail with the laser. |
+
+The flashlight starts in **Auto** and lights up on aim. It casts shadows and follows the muzzle. Both teams can see the beam. Dropping or stowing the gun cuts the light and preserves the chosen setting. **L** controls both lights when dual wielding. The free Field Medic and 150 P Breacher kits come with lights.
+
+Goggles add no armor or hit area. The wearer sees a brighter, green view while the HUD keeps its normal colors. Other players can see the goggles fold. Dying or switching cameras removes the effect.
+
+Hosts can choose **F6 → Player Rules → Lighting → Night → Apply** for Cash Run, Bank Raid or Defusal. Leave **Map** selected to use the original lighting. See the [shop](../images/Night-Armory.png), [flashlight](../images/Night-Flashlight.png) and [night vision](../images/Night-Vision.png).
 
 ## Starting kits
 
 | Kit | Price | Weapon and gear |
 | --- | ---: | --- |
 | Patrol | Free | Rook 9, grip tape, smoke and bandage |
-| Field Medic | Free | Hush 20, task light, medkit and bandage |
+| Field Medic | Free | Hush 20, weapon flashlight, medkit and bandage |
 | Trooper | 200 P | Kestrel 54, reflex dot, vertical grip and bandage |
 | Ranger | 225 P | Argus 76, prism, cheek riser and bandage |
 | Scout | 110 P | Sable 2, grip tape, Talon and bandage |
-| Breacher | 150 P | Bison 6, task light, grip tape, Cobalt and bandage |
+| Breacher | 150 P | Bison 6, weapon flashlight, grip tape, Cobalt and bandage |
 | Flanker | 160 P | Lynx 9, laser, magwell, stimulants and bandage |
 | Controller | 175 P | Swift SD, angled grip, smoke, flash and bandage |
 | Defender | 240 P | Warden L, recoil pad and bandage |
@@ -55,4 +70,4 @@ All 15 Field Kit firearms have a distinct pattern. Each shot advances one step. 
 
 Use **Tab** for inventory. With the weapon in the right hand, default controls are **scroll up** to aim, **left click** to fire, **F** for the weapon action and **R** to mount or remove ammunition. Use the in-game prompts for the appropriate hand and weapon. Keep the support hand free for the fitted grip.
 
-The reflex dot and prism mark the game's aim point and tighten spread. The optic housing stays on the gun. The task light follows the raised weapon. The laser projects a spot on surfaces. Most accessories support multiple guns, including stock firearms. The magwell fits only the Lynx. The riser fits the Argus and SVD. Inspect the listing to see recoil, spread and other trade-offs before buying.
+The reflex dot and prism mark the game's aim point and tighten spread. The optic housing stays on the gun. The weapon flashlight follows the raised weapon. The laser projects a spot on surfaces. Most accessories support multiple guns, including stock firearms. The magwell fits only the Lynx. The riser fits the Argus and SVD. Inspect the listing to see recoil, spread and other trade-offs before buying.

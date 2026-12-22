@@ -239,6 +239,8 @@ func _players() -> void:
 	]
 	if draft.has("setup"):
 		rows.push_front(["setup","Setup time",[0]+range(5,121,5)," s",{0:"Default"},"Length of the pre-round phase. Gun Game uses it as a countdown."])
+	if draft.has("night"):
+		rows.append(["night","Lighting",[false,true],"",{false:"Map",true:"Night"},"Dim daylight for both teams. Buy goggles or a light in Armory > Night."])
 	if caption == "GUN GAME":
 		rows.append(["minutes","Match clock",Rules.CLOCK," min",{0:"Lobby"},"Override the lobby timer for longer rosters, up to 90 minutes."])
 	_rows(rows)

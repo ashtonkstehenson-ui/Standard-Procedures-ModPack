@@ -12,12 +12,12 @@ using Microsoft.Win32;
 
 [assembly: AssemblyTitle("Cash Run Map Pack")]
 [assembly: AssemblyProduct("Standard Procedures Mods")]
-[assembly: AssemblyVersion("1.9.1.0")]
+[assembly: AssemblyVersion("1.10.0.0")]
 
 internal static class Package {
     internal const string Title = "Cash Run Map Pack";
     internal const string GameExe = "Standard_Procedures.exe";
-    internal const string Version = "1.9.1";
+    internal const string Version = "1.10.0";
     const string PackName = "Standard_Procedures.pck";
     const string PatchedPack = "68C27D7A0CFBE5223B9653A513BC2B64B0000CE96FBB350430F0393FF62C7F76";
     const string PatchDigest = "EF5CF633755AFC564FA66D0E6F01F9C236879CABA8295CB4087BC73F213CE6F3";
@@ -112,18 +112,18 @@ internal static class Package {
             }
         }
         // Minimum excludes the optional bank thumbnail and the setup-only Play.exe entry.
-        if (files.Count < 532 + 15 + 24 + 4 || !files.ContainsKey("Sperm Bank/Local/scene.bin") || !files.ContainsKey("Sperm Bank/mod/register.gd") ||
+        if (files.Count < 532 + 15 + 24 + 4 + 5 || !files.ContainsKey("Sperm Bank/Local/scene.bin") || !files.ContainsKey("Sperm Bank/mod/register.gd") ||
             !files.ContainsKey("Cash Run/mod/register.gd") || !files.ContainsKey("Play Cash Run.cmd") ||
             !files.ContainsKey("Intruder Maps/mod/register.gd") || !files.ContainsKey("Intruder Maps/maps.json"))
             throw new InvalidDataException("Incomplete release.");
         foreach (string required in new[] {Builder, Wardrobe, "Double Stitch/README.md", "Double Stitch/mod/fabric/colors.json",
-                                           FieldKit, "Field Kit/README.md", "images/Match-Rules.png"})
+                                           FieldKit, "Field Kit/README.md", "images/Match-Rules.png","images/Night-Armory.png","images/Night-Flashlight.png","images/Night-Vision.png"})
             if (!files.ContainsKey(required)) throw new InvalidDataException("Missing " + required + ".");
         foreach (string file in new[] {"collection.gd","headgear.gd","millinery.gd","incognito.gd","picker.gd","mascots.gd","novelty.gd",
                                       "spinner.gd","sweets.gd","lollipop.gd","lollipop.tscn","candy_icon.gd"})
             if (!files.ContainsKey("Double Stitch/mod/" + file))
                 throw new InvalidDataException("Missing wardrobe file " + file + ".");
-        foreach (string file in new[] {"attachments","catalog","desk","fitting","guns","handling","loadouts","shop","sidearms"})
+        foreach (string file in new[] {"attachments","catalog","desk","fitting","guns","handling","goggles","night","loadouts","shop","sidearms"})
             if (!files.ContainsKey("Field Kit/Armory/" + file + ".gd"))
                 throw new InvalidDataException("Missing Field Kit script " + file + ".gd.");
         foreach (string icon in new[] {"argus","atlas","bison","cobalt","hush","jackal","kestrel","lynx",

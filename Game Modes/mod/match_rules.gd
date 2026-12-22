@@ -12,6 +12,8 @@ static func defaults(caption: String) -> Dictionary:
 	var result := {"damage":100, "jump":100, "protection":-1}
 	if caption != "FREEPLAY":
 		result.setup = 0
+	if caption in ["CASH RUN", "BANK RAID", "DEFUSAL"]:
+		result.night = false
 	match caption:
 		"GUN GAME":
 			result.merge({"order":TITLES.keys(), "length":TITLES.size(), "kills":1, "minutes":0, "demote":false, "respawn":3.0, "resupply":3.0})
