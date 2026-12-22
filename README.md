@@ -1,33 +1,34 @@
-# Cash Run for Standard Procedures
+# Cash Run + Sperm Bank for Standard Procedures
 
 **One sealed bag. Five minutes. Get it home.**
 
 SMOG can hide the 2,500P bag anywhere inside the blue police depot. Zelenomash has to steal it and carry it back to the gold zone at spawn. Even with every cop down, the attackers still have to make the run.
 
-**Windows · Steam 1.0.6 · Build 27543873 · Street, Firm and Sperm Bank · Multiplayer beta**
+[**Download setup for Windows x64**](https://github.com/ashtonkstehenson-ui/standard-procedures-cash-run/releases/download/v1.2.0/Cash-Run-and-Sperm-Bank-1.2.0-Setup.exe) · [Portable ZIP](https://github.com/ashtonkstehenson-ui/standard-procedures-cash-run/releases/download/v1.2.0/Cash-Run-and-Sperm-Bank-1.2.0.zip) · [Release files and checksums](https://github.com/ashtonkstehenson-ui/standard-procedures-cash-run/releases/tag/v1.2.0) · [AI install guide](AI-INSTALL.md)
 
-[**Release and download**](https://github.com/ashtonkstehenson-ui/standard-procedures-cash-run/releases/tag/v1.1.0) · [Install with an AI assistant](AI-INSTALL.md) · [Full rules and troubleshooting](Cash%20Run/README.md) · [Test notes](Cash%20Run/QA.md)
+**One download includes both mods.** Version 1.2.0 bundles Cash Run, Sperm Bank and Bank Raid. Both GitHub projects offer the same two packages. Choose either setup or portable. GitHub's automatic **Source code** archives omit the converted map assets.
+
+You need **Standard Procedures 1.0.6** on Steam, build **27543873**, on 64-bit Windows. Keep Steam open and close the game. You can play without Intruder, a Workshop subscription, Python or administrator access.
 
 ![The sealed cash bag and blue boundary on Street](images/01-Sealed-Cash.jpg)
 
-> [!IMPORTANT]
-> Nexus quarantined the previous 1.0 ZIP at upload and a review was requested. Version 1.1.0 has different contents. The ZIP includes a Windows command file and PowerShell launcher. Review [the command file](Cash%20Run/Play%20Cash%20Run.cmd) and [the PowerShell script](Cash%20Run/Launch.ps1) before running them. Stop if your security software warns you.
+## Install and play
 
-## Play Cash Run on Sperm Bank
+The Windows executables are unsigned. Compare your file's SHA-256 with its entry in [SHA256SUMS.txt](https://github.com/ashtonkstehenson-ui/standard-procedures-cash-run/releases/download/v1.2.0/SHA256SUMS.txt). Stop if the checksum differs or you see a security warning.
 
-Choose [**Sperm-Bank-1.1.0.zip**](https://github.com/ashtonkstehenson-ui/standard-procedures-cash-run/releases/tag/v1.1.0) under Assets. This single download includes the mode and map converter. The map artwork comes from your own Workshop subscription. Existing Sperm Bank 1.0.0 players can copy their verified `Local` folder beside the new `Launch.ps1` and skip conversion. See [map preparation](https://github.com/ashtonkstehenson-ui/standard-procedures-sperm-bank/blob/v1.1.0/README.md) and the [combined AI guide](https://github.com/ashtonkstehenson-ui/standard-procedures-sperm-bank/blob/v1.1.0/AI-INSTALL.md).
+1. Open **Cash-Run-and-Sperm-Bank-1.2.0-Setup.exe**. If setup needs the game folder, browse to the Steam folder containing `Standard_Procedures.exe`. Let setup validate the game.
+2. Choose **Install**, then **Play**. Keep the optional **Cash Run + Sperm Bank** desktop shortcut to launch both mods next time. Without the shortcut, use `%LOCALAPPDATA%\Standard Procedures Mods\Cash Run + Sperm Bank\1.2.0\Play.exe`.
+3. Look for the gold **CASH RUN + SPERM BANK** label above **HOST** and version **1.0.6-bankcash1**. Starting the game from your Steam library opens the original game.
 
-Run **Play Cash Run on Sperm Bank.cmd**. Check for **1.0.6-bankcash1**, then choose **Host → Offline → CASH RUN → Sperm Bank**. Every player in a friends-only lobby needs that same launcher. SMOG guards the bag in security. Zelenomash starts on the street past the barricades, so a carrier can walk all the way home. Bank Raid retains its original freeway start. The combined lobby also offers Street and Firm.
+**Portable option** — Extract the entire **Cash-Run-and-Sperm-Bank-1.2.0.zip** to a new writable folder outside Steam. Open `Cash Run + Sperm Bank\Play.exe`. It prepares a `Game` folder beside itself. Keep the whole folder together.
 
-This route passed a 243 m scripted offline round trip with a sealed bag and a single 2,500P payout. See [test coverage](Cash%20Run/QA.md). Live multiplayer is unverified and the shutdown issue remains.
+## Find the game modes
 
-## Standalone play on Street and Firm
+For solo play, choose **Host → Offline**. In the lobby, choose **CASH RUN** at the top of the game-mode list, then **Sperm Bank**, **Street** or **Firm**. Start the level, choose a team and hold **Start Round**. Choose **BANK RAID** and **Sperm Bank** for the two briefcases. Offline play has no bots.
 
-1. Check that you own **Standard Procedures** on Steam for Windows, build **27543873**. Close the game and leave Steam running.
-2. In [release v1.0](https://github.com/ashtonkstehenson-ui/standard-procedures-cash-run/releases/tag/v1.1.0), find **Assets** and choose **Cash-Run-1.1.0.zip**. Compare the file against its entry in [SHA256SUMS](SHA256SUMS). The automatic source archives have different contents.
-3. Extract the full `Cash Run` folder to a new location outside Steam. Keep `mod`, `Launch.ps1` and `Play Cash Run.cmd` together. No administrator rights, extra loader or mod manager are required.
-4. Double-click **Play Cash Run.cmd**. Look for **1.0.6-cashrun1** in the menu. Choose **Host**, then a friends-only modded lobby or offline play. Select **CASH RUN**, choose **Street** or **Firm**, pick a team and hold **Start Round**.
-5. Friends should run the same release through their own launcher before joining through Steam. Offline play lets you try both roles on your own. It adds no bots.
+To play with friends, have everyone open version 1.2.0 through the shortcut or `Play.exe` first. The host creates a friends-only modded lobby and chooses the mode and map. Friends join through Steam. The lobby stays private. Multiplayer across separate Steam accounts remains unverified.
+
+On Sperm Bank, SMOG guards the bag in security. Zelenomash starts on the street past the barricades so a carrier can walk all the way home. Bank Raid keeps its original freeway start and three downhill ziplines. See [map controls and Bank Raid rules](https://github.com/ashtonkstehenson-ui/standard-procedures-sperm-bank/blob/v1.2.0/README.md#start-a-raid) or the [full Cash Run rules](Cash%20Run/README.md#rules).
 
 ## How to win
 
@@ -42,14 +43,25 @@ Stand close with a free hand and look at **SEALED CASH**. Press **E** to pick up
 | --- | --- |
 | ![The round briefing explains how to steal and return the bag](images/03-Attacker-Briefing.jpg) | ![Gold lines mark the extraction zone in the office](images/05-Gold-Spawn.jpg) |
 
-## What the launcher does
+## Troubleshooting and removal
 
-The launcher verifies five files from the supported Steam build and copies them into `%LOCALAPPDATA%\CashRun\27543873` (about 409 MiB). A Godot override there loads the mod from your extracted folder. The command file uses a PowerShell execution policy override for that process only. It leaves system policy and the Steam installation unchanged. The game uses your existing settings and controls. Cash Run disables achievements.
+- **Missing the gold label?** Close the game. Open the **Cash Run + Sperm Bank** shortcut or the new `Play.exe`. Older launchers and the Steam library entry open different sessions. Only the host can change the mode and map.
+- **Game check failed?** Confirm Steam build **27543873** and the folder containing the original game files. A different build or modified game files can prevent startup. Keep the Steam installation intact.
+- **Where are my files?** Setup installs to `%LOCALAPPDATA%\Standard Procedures Mods\Cash Run + Sperm Bank\1.2.0`. The `Game` subfolder holds an isolated copy of the game files, about 409 MiB. Portable play keeps the same cache beside `Play.exe`. Both use the existing Bank Raid settings profile at `%APPDATA%\Godot\app_userdata\Standard Procedures - Bank Raid`.
+- **Return to the original game** by closing the mod and launching from Steam. To uninstall, close the game, remove just the installed `1.2.0` folder or the extracted portable folder and delete the mod shortcut if present. Keep your settings profile.
 
-Launch through Steam to play the original game. To remove Cash Run, close the game and remove the extracted mod folder and its build-specific cache after checking their paths. Keep your game profile.
+## Test coverage and known limits
 
-## Test coverage and credits
+Previous scripted offline tests covered Street, Firm and a 243 m round trip on Sperm Bank. The attacker reached security, picked up the sealed bag, walked back to the street spawn and earned 2,500P once. Tests also covered all 16 team spawn markers, the setup walls, guard boundary, sealed cash, drops, recovery, round reset and the original Bank Raid start.
 
-Scripted offline tests exercised both maps. A live match across separate Steam accounts, invitations and real player disconnects remain unverified. The game sometimes crashed on exit after leaving a test session. A stock Team Deathmatch comparison also crashed on exit. See [QA.md](Cash%20Run/QA.md) before hosting.
+Some test sessions crashed on shutdown after the gameplay checks. The unmodified game also crashed on exit during comparison tests. Steam invitations, real player disconnects and live multiplayer between separate accounts remain unverified. See the [gameplay test notes](https://github.com/ashtonkstehenson-ui/standard-procedures-cash-run/blob/v1.2.0/Cash%20Run/QA.md).
 
-AshManGamingMan designed the mode and rules, inspired by Intruder. OpenAI Codex (GPT-6) generated the scripts, Godot scenes, interface text, tests and documentation. Screenshots are from scripted offline play. This unofficial mod loads the game's original assets from your own installation. The source is in [Cash Run](Cash%20Run). No build step is required.
+Nexus quarantined the earlier 1.0 ZIP on upload and a review was requested. The 1.2.0 release uses different files.
+
+## Credits
+
+AshManGamingMan designed Cash Run, inspired by Intruder. The [original Sperm Bank map](https://steamcommunity.com/sharedfiles/filedetails/?id=3125601941) is by the Workshop author listed as Bosnian Daniel Hentschel. The converted map assets are included with permission. The original map credits Renafox for vehicle models under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). The conversion changes mesh coordinates, texture sizes, materials, lighting and collision.
+
+The mod scripts, Godot scenes, interface, setup tools, tests and documentation were developed with OpenAI Codex (GPT-6). This unofficial release uses your own copy of Standard Procedures and includes no game binaries from it.
+
+The screenshots above come from scripted offline play. For development, see the [Cash Run source and launcher notes](Cash%20Run/README.md#developer-notes).

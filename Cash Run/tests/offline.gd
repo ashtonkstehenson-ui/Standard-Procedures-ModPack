@@ -25,6 +25,18 @@ func shot(tag: String) -> void:
 	if DisplayServer.get_name() != "headless":
 		get_viewport().get_texture().get_image().save_png(output.path_join(tag + ".png"))
 
+func picker_button(list: VBoxContainer, caption: String, index: int) -> Button:
+	var scroll := list.get_parent() as ScrollContainer
+	for row in list.get_children():
+		var button: Button = row.select_button
+		if button.text != caption:
+			continue
+		if not check(row.get_index() == index and button.is_visible_in_tree() and not button.disabled and scroll.get_global_rect().encloses(button.get_global_rect().grow(-3.0)), caption + " in view at row " + str(index + 1)):
+			return null
+		return button
+	check(false, "missing picker button " + caption)
+	return null
+
 func _ready() -> void:
 	var args := OS.get_cmdline_user_args()
 	if args.size() != 2 or not OS.get_user_data_dir().ends_with("SP CashRun Lab"):
@@ -40,18 +52,31 @@ func _ready() -> void:
 		return
 	Globals.main.new_player_popup.hide()
 	Globals.main.get_node("boot_canvas").end(true)
+	await frames(35)
+	var combined := has_node("/root/BankRaid")
+	var main_tab: Control = Globals.main.main_menu.MenuTabContainer.get_tab_control(MainMenu.MENUTAB.MAIN)
+	var title := main_tab.get_node_or_null("CashRunTitle") as Label
+	var host_button := main_tab.get_node("VBoxContainer/host_lobby_button") as Button
+	shot("menu")
+	if not check(title != null and title.is_visible_in_tree() and "CASH RUN" in title.text and ("SPERM BANK" in title.text) == combined, "main menu mod title"): return
+	if not check(title.mouse_filter == Control.MOUSE_FILTER_IGNORE and main_tab.get_global_rect().encloses(title.get_global_rect()) and not title.get_global_rect().intersects(host_button.get_global_rect()), "title clear of HOST"): return
 	host._on_start_offline_button_hold_pressed()
 	await frames(55)
 	var lobby = Globals.main.lobby_menu
 	if not check(Network.is_offline_lobby and Network.is_host and lobby.visible, "offline lobby"):
 		return
-	lobby.gamemode_picker_vbox.get_child(-1).select_button.pressed.emit()
+	shot("picker")
+	if not check(not title.is_visible_in_tree(), "menu title hidden in lobby"): return
+	var cash_button := picker_button(lobby.gamemode_picker_vbox, "CASH RUN", 0)
+	if not cash_button: return
+	if combined and not picker_button(lobby.gamemode_picker_vbox, "BANK RAID", 1): return
+	cash_button.pressed.emit()
 	await frames(3)
-	if not check(lobby.selected_gamemode.name == "CASH RUN", "picker selection"):
+	if not check(lobby.selected_gamemode != null and lobby.selected_gamemode.name == "CASH RUN" and Globals.gamemode_references.back() == lobby.selected_gamemode, "picker selection and original mode index"):
 		return
-	var combined := has_node("/root/BankRaid")
 	var expected_version := "1.0.6-bankcash1" if combined else "1.0.6-cashrun1"
 	if not check(ProjectSettings.get_setting("application/config/version") == expected_version, "lobby version " + expected_version): return
+	if combined and not picker_button(lobby.level_picker_vbox, "Sperm Bank", 0): return
 	var playable := []
 	for row in lobby.level_picker_vbox.get_children():
 		if row.visible and not row.select_button.disabled:

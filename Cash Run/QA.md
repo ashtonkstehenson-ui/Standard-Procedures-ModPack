@@ -1,4 +1,14 @@
-# Cash Run 1.1.0 test notes
+# Cash Run test notes
+
+## 1.2.0 installer and lobby
+
+Tests used a separate folder containing only the five verified files of Steam build 27543873. An independent download of the old combined ZIP reproduced the missing map cache. Even after conversion, CASH RUN was at the bottom of the mode list, clipped at 1280 × 720. Both mods loaded from the new installer without running any conversion steps on the player side.
+
+An offline GUI probe clicked the native controls for BANK RAID and CASH RUN, selected Sperm Bank, and checked both selections. The new lobby puts CASH RUN and Sperm Bank first, while the global reference indices stay unchanged. The menu now identifies both mods directly above HOST.
+
+With the installed game files and a separate test profile, 55 guard checks passed. An attacker followed the playable route for 241.75 m, brought the sealed bag to spawn and earned 2,500P. Both automated gameplay processes faulted during shutdown (0xC0000374) after the final checks. The interactive launcher opened the game with version 1.0.6-bankcash1. This is a same-machine test with isolated files. A two-account match and another PC remain unverified.
+
+## 1.1.0
 
 ## Sperm Bank compatibility
 
