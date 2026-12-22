@@ -221,7 +221,7 @@ func defend(bag: Item) -> void:
 
 func attack(bag: Item) -> void:
 	mode._on_team_defeated(mode.TEAM.POLICE)
-	if not check(not mode.game_ended, "police wipe does not score"): return
+	if not check(not mode.game_ended, "empty SMOG roster does not end solo practice"): return
 	var drop_spot := find_floor()
 	if not check(drop_spot.is_finite(), "valid drop location outside guard zone"): return
 	human.RPC_teleport_to(Network.steam_id, drop_spot, Vector3.ZERO)

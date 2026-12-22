@@ -6,7 +6,7 @@ Use [Play Cash Run.cmd in the main folder](../README.md) to load all seven maps.
 
 SMOG guards the sealed **2,500P** bag in security. Move it only within the blue depot. Crossing the line returns it. Zelenomash starts at street level beyond the barricades. Follow the road to the main doors, go up the entrance stairs and follow the lower corridor to security. Carry the bag back to the **gold zone at your own spawn**. The street start keeps the route walkable in both directions. The freeway ziplines run downhill only.
 
-Use **E** with a free hand to pick up the bag, **X** to swap hands and **Q** to drop it. The cash stays sealed. A dropped bag outside the guard zone returns after 20 seconds. Both a living carrier and the bag must enter the gold zone. Throws and eliminating SMOG alone do not score. Police win by holding out for five minutes or stopping all attackers.
+Use **E** with a free hand to pick up the bag, **X** to swap hands and **Q** to drop it. The cash stays sealed. A dropped bag outside the guard zone returns after 20 seconds. For delivery, both a living carrier and the bag must enter the gold zone. Throws do not score. Attackers also win when the last SMOG officer dies and an attacker survives. Solo play with no defenders still requires delivery. Police win by holding out for five minutes or stopping all attackers.
 
 ## Start a raid
 
@@ -29,4 +29,4 @@ Aim with binoculars in your right hand. Use primary action to fit a vest, place 
 
 ## Developer notes
 
-The [original map conversion and testing workflow](https://github.com/ashtonkstehenson-ui/standard-procedures-cash-run/blob/main/Sperm%20Bank/DEVELOPMENT.md) is optional. Players can use the included map files.
+The [original map conversion and testing workflow](https://github.com/ashtonkstehenson-ui/Standard-Procedures-ModPack/blob/main/Sperm%20Bank/DEVELOPMENT.md) is optional. Players can use the included map files.

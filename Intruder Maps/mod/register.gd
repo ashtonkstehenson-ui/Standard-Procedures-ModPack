@@ -101,7 +101,7 @@ func _setup_menu() -> void:
 		title.set_anchors_preset(Control.PRESET_CENTER)
 		title.offset_top = -129
 		title.offset_bottom = -101
-	title.text = "CASH RUN  +  7 MAPS"
+	title.text = "CASH RUN  +  VENT TEST"
 	title.offset_left = -163
 	title.offset_right = 163
 	var lobby = Globals.main.lobby_menu

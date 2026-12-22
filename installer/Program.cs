@@ -10,14 +10,14 @@ using System.Text.RegularExpressions;
 using System.Windows.Forms;
 using Microsoft.Win32;
 
-[assembly: AssemblyTitle("Cash Run Map Pack")]
+[assembly: AssemblyTitle("Cash Run Vent Test")]
 [assembly: AssemblyProduct("Standard Procedures Mods")]
-[assembly: AssemblyVersion("1.3.0.0")]
+[assembly: AssemblyVersion("1.4.0.0")]
 
 internal static class Package {
-    internal const string Title = "Cash Run Map Pack";
+    internal const string Title = "Cash Run Vent Test";
     internal const string GameExe = "Standard_Procedures.exe";
-    const string Marker = "; Cash Run Map Pack 1.3.0";
+    const string Marker = "; Cash Run Vent Test 1.4.0";
     static readonly UTF8Encoding Utf8 = new UTF8Encoding(false);
     static readonly string Home = AppDomain.CurrentDomain.BaseDirectory;
     internal static string Source, Root, Desktop;
@@ -106,7 +106,7 @@ internal static class Package {
         }
         if (!files.ContainsKey("Sperm Bank/Local/scene.bin") || !files.ContainsKey("Sperm Bank/mod/register.gd") ||
             !files.ContainsKey("Cash Run/mod/register.gd") || !files.ContainsKey("Play Cash Run.cmd") ||
-            !files.ContainsKey("Intruder Maps/mod/register.gd") || files.Count < 715)
+            !files.ContainsKey("Intruder Maps/mod/register.gd") || files.Count < 521)
             throw new InvalidDataException("Incomplete release.");
         foreach (string id in new[] {"mountainside","riverside","cliffside","headquarters","tutorial","cleanlevel3"})
             foreach (string file in new[] {"scene.bin","scene.json","mission.json","ladders.json","zips.json","thumbnail.png"})
@@ -179,7 +179,7 @@ internal static class Package {
         string normalized = Path.GetFullPath(Root).TrimEnd('\\').Replace('\\','/');
         string config = String.Join("\r\n", new[] {
             Marker, "[application]", "run/flush_stdout_on_print=true",
-            "config/name=\"Standard Procedures - Cash Run Map Pack\"", "[autoload]",
+            "config/name=\"Standard Procedures - Cash Run Vent Test\"", "[autoload]",
             "BankRaid=\"*" + normalized + "/Sperm Bank/mod/register.gd\"",
             "CashRun=\"*" + normalized + "/Cash Run/mod/register.gd\"",
             "MapPack=\"*" + normalized + "/Intruder Maps/mod/register.gd\"", ""
@@ -294,7 +294,7 @@ internal static class Package {
 #if SETUP
             if (String.IsNullOrWhiteSpace(local) || !Path.IsPathRooted(local))
                 throw new IOException("Windows local app data is unavailable.");
-            Root = Path.Combine(local, "Standard Procedures Mods", Title, "1.3.0");
+            Root = Path.Combine(local, "Standard Procedures Mods", Title, "1.4.0");
 #else
             Root = Home.TrimEnd('\\');
 #endif

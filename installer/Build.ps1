@@ -15,8 +15,8 @@ $BankRepo = Join-Path $CashRepo 'Sperm Bank'
 $MapDir = Join-Path $BankRepo 'Local'
 $Intruder = Join-Path $CashRepo 'Intruder Maps'
 $OutputDir = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($OutputDir)
-$base = 'Cash-Run-Map-Pack-1.3.0'
-$prefix = 'Cash Run Map Pack/'
+$base = 'Cash-Run-Vent-Test-1.4.0'
+$prefix = 'Cash Run Vent Test/'
 $utf8 = [Text.UTF8Encoding]::new($false)
 $tempRoot = (Get-Item -LiteralPath ([IO.Path]::GetTempPath())).FullName.TrimEnd('\')
 $token = 'SPBuild-' + [guid]::NewGuid().ToString('N')
@@ -153,7 +153,7 @@ try {
             $count++
         }
     }
-    if ($count -ne 564) { throw 'Incomplete map assets' }
+    if ($count -ne 363) { throw 'Incomplete map assets' }
     Push-Location -LiteralPath $stage
     try {
         Build-Program 'Play.exe'

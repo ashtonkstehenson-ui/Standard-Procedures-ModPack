@@ -1,8 +1,8 @@
 extends Node
 ## Lab-only offline probe. With no filters this starts eight matches.
 ## Pass -- spermbank for both bank modes or -- bankraid for just the raid.
-const BANNER := "CASH RUN  +  7 MAPS"
-const MARKERS := {"mountainside":28,"riverside":10,"cliffside":2,"headquarters":0,"tutorial":6,"cleanlevel3":2}
+const BANNER := "CASH RUN  +  VENT TEST"
+const MARKERS := {"mountainside":57,"riverside":30,"cliffside":10,"headquarters":9,"tutorial":8,"cleanlevel3":2}
 var report: FileAccess
 var root := ""
 var visual := false

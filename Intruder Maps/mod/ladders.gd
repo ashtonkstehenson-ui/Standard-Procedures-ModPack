@@ -45,7 +45,7 @@ func setup() -> void:
 		if not desc.grate.is_empty():
 			_landing(t, Vector3(desc.grate[0], 0.09, desc.grate[1]))
 		# Some sources use an unmarked trigger in place of physical rungs.
-		if r.id in [4231, 4503, 2502, 3876, 57, 116]:
+		if r.id >= 6800 or r.id in [4231, 4503, 2502, 3876, 57, 116]:
 			_rails(r)
 	if routes.is_empty():
 		set_physics_process(false)
@@ -152,7 +152,7 @@ func _path(u: float) -> Vector3:
 		pos = r.lip.lerp(r.top + Vector3.UP * r.rise, smoothstep(r.b, r.c, u))
 	else:
 		pos = r.top + Vector3.UP * r.rise * (1.0 - smoothstep(r.c, r.duration, u))
-	return pos + Vector3.UP * 0.96
+	return pos + Vector3.UP * (0.72 if r.id >= 6800 or r.id in [758,3876] else 0.96)
 
 func _drive(h: Human, dt: float) -> void:
 	_elapsed += dt
@@ -170,7 +170,8 @@ func _drive(h: Human, dt: float) -> void:
 	# ragdoll. Only the fixed ladder path receives this clearance.
 	var mantle: bool = u > _route.b - 1.0 and u < _route.duration - 0.07
 	var lower_lip: bool = _route.id == 1795 and u < _route.a + 0.90
-	_assist((mantle and (_route.tight or _route.id in [72,1795])) or lower_lip)
+	var vent_climb: bool = _route.id >= 6800 or _route.id in [758,3876]
+	_assist((vent_climb and t < total-0.025) or (mantle and (_route.tight or _route.id in [72,1795])) or lower_lip)
 	h.get_node("falling_ragdoll_timer").stop()
 	var speed := (error / dt).limit_length(4.25)
 	var right := h.pivot.global_basis.x

@@ -92,6 +92,9 @@ func _refresh() -> void:
 			tint = GOLD
 		mode.State.RETURNED:
 			text = "BAG RETURNED"
+		mode.State.ELIMINATED:
+			text = "SMOG ELIMINATED"
+			tint = GOLD
 		mode.State.CAPTURED:
 			text = "CASH DELIVERED"
 			tint = GOLD

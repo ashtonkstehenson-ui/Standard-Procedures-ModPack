@@ -1,6 +1,6 @@
-# Cash Run Map Pack credits
+# Cash Run Vent Test credits
 
-**Cash Run Map Pack** is a free, unofficial community adaptation for **Standard Procedures**. The game is required separately. This project has no affiliation with the game developers. The original authors do not endorse the mod. Original artwork, maps and other assets belong to their respective creators.
+**Cash Run Vent Test** is a free, unofficial community adaptation for **Standard Procedures**. The game is required separately. This project has no affiliation with the game developers. The original authors do not endorse the mod. Original artwork, maps and other assets belong to their respective creators.
 
 ## Cash Run and Standard Procedures
 
@@ -10,7 +10,7 @@
 
 **Superboss Games** created [Intruder](https://store.steampowered.com/app/518150/Intruder/). The converted levels and textures from build 27524772 are included with permission. The six adapted scenes are Mountainside, Riverside, Cliffside, Headquarters, Tutorial and CleanLevel3.
 
-The conversion changes coordinates, texture resolutions, materials, lighting, vegetation and collision for Standard Procedures. The adaptation adds Cash Run routes, team spawns, ladder landing grates, destination markers and uphill winches. Mountainside's bridge cable stations use the road deck. The pack excludes the Intruder game client, assemblies and anti-cheat files.
+The conversion changes coordinates, texture resolutions, materials, lighting, vegetation and collision for Standard Procedures. The adaptation adds Cash Run routes, team spawns, walkable crouch vents, additional ladders, landing grates, destination markers and uphill winches. The six scenes omit the original gun, ammo and gear pickups. Mountainside's bridge cable stations use the road deck. The pack excludes the Intruder game client, assemblies and anti-cheat files.
 
 ## Sperm Bank
 

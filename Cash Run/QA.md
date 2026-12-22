@@ -1,5 +1,11 @@
 # Cash Run test notes
 
+## 1.4.0 round checks
+
+Five offline scenarios passed in CleanLevel3 with the actual round manager and native player avatars. An empty SMOG side left practice running until timeout. Killing the first of two SMOG officers left the round live. Killing the second awarded attackers 2,500P with the bag still at home. Losing the last attacker or losing both teams in one frame awarded SMOG. Delivering the bag still won for the attackers. Repeated events never paid twice. The headless game faulted on exit after logging completion. No remote Steam players took part.
+
+See [the test harness](tests/README.md) for the current build.
+
 ## 1.2.0 installer and lobby
 
 Tests used a separate folder containing only the five verified files of Steam build 27543873. An independent download of the old combined ZIP reproduced the missing map cache. Even after conversion, CASH RUN was at the bottom of the mode list, clipped at 1280 × 720. Both mods loaded from the new installer without running any conversion steps on the player side.

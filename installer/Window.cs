@@ -49,7 +49,7 @@ internal sealed class Window : Form {
         ForeColor=Color.White;
         ClientSize=new Size(606,402);
         Font=new Font("Segoe UI",10);
-        TextAt("STANDARD PROCEDURES     /     MODS  1.3.0",9,true,amber,28,22,540,22);
+        TextAt("STANDARD PROCEDURES     /     MODS  1.4.0",9,true,amber,28,22,540,22);
         TextAt(Package.Title,23,true,Color.White,25,46,560,49);
         caption=TextAt("Seven maps and two modes. Your Steam game files stay unchanged.",10,false,muted,29,98,548,43);
         TextAt("STANDARD PROCEDURES FOLDER",9,true,muted,29,146,520,23);
@@ -121,7 +121,7 @@ internal sealed class Window : Form {
                 MessageBox.Show(this,e.Error.Message,Text,MessageBoxButtons.OK,MessageBoxIcon.Warning);
                 return;
             }
-            caption.Text="Look for the gold CASH RUN + 7 MAPS banner above HOST.";
+            caption.Text="Look for the gold CASH RUN + VENT TEST banner above HOST.";
             status.Text="Ready. Choose HOST, then select CASH RUN and a map.";
             action.Text="Play";
             action.Select();
