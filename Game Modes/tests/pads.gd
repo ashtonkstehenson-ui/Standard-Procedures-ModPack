@@ -30,6 +30,15 @@ func run_matches():
 				if is_instance_valid(actor):
 					valid = valid and actor.hips.global_position.distance_to(pad.global_position) < 1.6
 				check(valid, str("pad ", map_name, " ", group.name, " ", pad.name, " ", pad.global_position))
+				if valid:
+					var start := actor.hips.global_position
+					var forward: Vector3 = pad.global_basis.z
+					Input.action_press("forward")
+					await frames(50)
+					Input.action_release("forward")
+					var travel := (actor.hips.global_position - start).dot(forward)
+					check(travel > 0.2 and actor.is_grounded and not actor.is_ragdoll,
+						"walk %s %s %s %.3f" % [map_name, group.name, pad.name, travel])
 				tested += 1
 		mode.return_to_lobby()
 		await frames(64)

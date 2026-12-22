@@ -4,7 +4,7 @@ extends Node
 # the game protocol. Only move the presentation rows once the menu exists.
 const TeamSpawns := preload("team_spawns.gd")
 const ORDER := ["DEFUSAL", "GUN GAME", "CASH RUN", "BANK RAID"]
-const VERSION := "1.0.6-cr7maps141"
+const VERSION := "1.0.6-cr7maps142"
 
 func _ready() -> void:
 	if ProjectSettings.get_setting("application/config/version") != VERSION or not has_node("/root/MapPack"):

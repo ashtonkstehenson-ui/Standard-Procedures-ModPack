@@ -18,7 +18,7 @@ const PADS := {
 		# The hostage and heavy bag can leave via the lower lodge approach.
 		"extraction": Vector3(2, 6.187, -1),
 		"approach": Vector3(181.52, 49.405, -2.117),
-		"guard_view": Vector3(1.8, 6.187, 38.3)
+		"guard_view": Vector3(3, 6.187, 38.5)
 	},
 	"Riverside": {
 		# The child spawns sit farther into the office and laboratory than

@@ -9,7 +9,7 @@ Add-Type -AssemblyName System.IO.Compression.FileSystem
 $OutputDir = (Get-Item -LiteralPath $OutputDir).FullName
 $GameDir = (Get-Item -LiteralPath $GameDir).FullName
 $title = 'Cash Run Map Pack'
-$version = '1.4.1'
+$version = '1.4.2'
 $base = "Cash-Run-Map-Pack-$version"
 $hashes = Get-Content -LiteralPath (Join-Path $OutputDir 'SHA256SUMS.txt')
 foreach ($name in "$base-Setup.exe","$base.zip") {
@@ -39,7 +39,7 @@ foreach ($pack in $installed,$portable) {
         }
     }
     $manifest = Get-Content -LiteralPath (Join-Path $pack 'Intruder Maps\maps.json') -Raw | ConvertFrom-Json
-    if ($manifest.version -cne '1.0.6-cr7maps141') { throw "Incorrect lobby version in $pack" }
+    if ($manifest.version -cne '1.0.6-cr7maps142') { throw "Incorrect lobby version in $pack" }
     $maps = Join-Path $pack 'Intruder Maps\Maps'
     if (@(Get-ChildItem -File -Recurse -LiteralPath $maps).Count -ne 363) { throw "Incorrect map asset count in $pack" }
     $vents = @{mountainside=14; riverside=8; cliffside=4; headquarters=6; tutorial=1; cleanlevel3=0}

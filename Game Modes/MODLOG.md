@@ -42,3 +42,11 @@ wrapper was absent. Tests use Godot's offline lobby and isolated user data.
   fallback raid case away from insertion. Added rescue-side swapping and
   fixed VIP's capture-point spawn override.
 * See QA.md for all 176 pad checks and release testing.
+
+## 1.4.2
+
+The prior test checked grounding at every spawn, which missed a Sperm Bank
+guard snagging on the security wall. Added a forward movement check and a
+full-roster Cash Run probe. Moved the affected guard away from the wall
+and adjusted the Mountainside guard view. Trial angles on Headquarters and
+Cliffside reduced forward clearance during actual play and were discarded.

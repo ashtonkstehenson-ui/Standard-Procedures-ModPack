@@ -45,8 +45,14 @@ func team_spawn(police: bool, center: Vector3, facing: Vector3) -> void:
 	# Leave the middle open for an objective or the path out.
 	for x in [-1.1, 0.0, 1.1]:
 		for z in [-1.1, 0.0, 1.1]:
-			if x != 0.0 or z != 0.0:
-				spawn_at(police, center + Vector3(x, 0, z), facing)
+			if x == 0.0 and z == 0.0:
+				continue
+			var offset := Vector3(x, 0, z)
+			# The back corner in security is only 10 cm from the wall.
+			# Stagger that guard toward the clear strip behind the row.
+			if police and x < 0 and z < 0:
+				offset = Vector3(-0.70, 0, -1.95)
+			spawn_at(police, center + offset, facing)
 
 func random_spawn(at: Vector3, facing: Vector3) -> void:
 	_make_spawn($random_spawnpoints, RANDOM_SPAWN, at, facing)

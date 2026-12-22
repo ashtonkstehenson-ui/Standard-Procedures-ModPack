@@ -1,4 +1,22 @@
-# Standard Procedures ModPack 1.4.1 verification
+# Standard Procedures ModPack 1.4.2 verification
+
+Windows, Standard Procedures 1.0.6, Steam build 27543873. Use the same pack on every machine. The version in the game log should be `1.0.6-cr7maps142`. Earlier desktop launchers can still open older copies.
+
+## Spawn and movement checks
+
+* **Both teams** stayed on their assigned sides in 294 checks across 49 offline matches. These covered all seven community maps in Cash Run, Bank Raid, Defusal, Team Deathmatch, Freeplay and both Hostage variants. Each match checked both teams at first placement, ordinary respawn and with all eight positions occupied. SMOG used the attacking approach in rescue-only Hostage.
+* **All 176 starts** passed placement and forward movement checks on the eleven maps. The lab spawned a local player at each marker in Freeplay, waited 70 frames, then held forward for 50 frames at 60 Hz. Each player stayed upright and grounded and advanced more than 0.2 m along the assigned heading.
+* **Sperm Bank** originally passed the grounded check with a guard just 10 cm from the wall. Forward progress measured 0.077 m. The revised start moved that guard clear of the wall inside security. Progress measured 0.643 m. The guard room, objective, extraction and attacker freeway start stay on their respective sides.
+* **Mountainside** guard position 07 advanced 0.632 m compared with 0.356 m before adjusting the direction. All eight attackers still start on the high road.
+* **Full rosters** tested eight attackers and eight guards in Cash Run on each of the seven community maps. The host assigned 16 distinct positions on every opening. After forcing all pads to show as occupied, all 16 assignments stayed on the proper side for every map. The fallback allows reuse on the same side. That makes 224 host assignments. These were local stand-ins with one real offline player, so they check the host's placement decisions, not remote physics or internet latency.
+
+## Packages and limitations
+
+The installer, ZIP, source checkout and prepared player copy matched on all 534 payload files. Both release digests and all five original Steam files verified. The installer, shortcut, repeated preparation, mouse setting, autoload order and changed-file rejection passed on a clean run. A first attempt at the rejection check reported access denied while other lab processes were exiting.
+
+The completed headless probes still faulted at shutdown after logging the test results. The dummy renderer can report shader and material messages. Live multiplayer and physical mouse behavior remain unverified.
+
+## Prior 1.4.1 verification
 
 Tested on Windows with Steam build 27543873, game 1.0.6 and lobby protocol `1.0.6-cr7maps141`. Use the same pack on every machine. These are offline tests. Live multiplayer, raw input from a physical mouse and switching focus during an online match are unverified.
 
@@ -63,7 +81,8 @@ Create a new writable results folder and set the `MP_RESULTS` environment variab
 | Probe | Parameters after -- |
 | --- | --- |
 | `Game Modes/tests/team_spawns.gd` | `objectives`, `hostages`, `teams`, `random` or `all`. Optional map names without spaces. |
-| `Game Modes/tests/pads.gd` | `all` or selected map names without spaces |
+| `Game Modes/tests/pads.gd` | `all` or selected map names without spaces. Includes forward movement. |
+| `Game Modes/tests/roster.gd` | `all` for the seven community maps with two teams of eight local players |
 | `Game Modes/tests/vip.gd` | `all` or one of Street, District and Firm |
 | `Game Modes/tests/modes.gd` | `all` for all new-mode starts, `all bomb reverse` to swap sites, `edge bomb` for the Street cases, or individual map names with spaces removed |
 | `Game Modes/tests/mouse_lobbies.gd` | None |

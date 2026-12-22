@@ -15,7 +15,7 @@ $BankRepo = Join-Path $CashRepo 'Sperm Bank'
 $MapDir = Join-Path $BankRepo 'Local'
 $Intruder = Join-Path $CashRepo 'Intruder Maps'
 $OutputDir = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($OutputDir)
-$base = 'Cash-Run-Map-Pack-1.4.1'
+$base = 'Cash-Run-Map-Pack-1.4.2'
 $prefix = 'Cash Run Map Pack/'
 $utf8 = [Text.UTF8Encoding]::new($false)
 $tempRoot = (Get-Item -LiteralPath ([IO.Path]::GetTempPath())).FullName.TrimEnd('\')
@@ -152,7 +152,7 @@ try {
         Add-PayloadFile (Join-Path $Intruder "mod\$name") "Intruder Maps/mod/$name"
     }
     $manifest = Get-Content -Raw -LiteralPath "$payload\Intruder Maps\maps.json" | ConvertFrom-Json
-    if ($manifest.version -cne '1.0.6-cr7maps141') { throw 'Check the lobby version in maps.json.' }
+    if ($manifest.version -cne '1.0.6-cr7maps142') { throw 'Check the lobby version in maps.json.' }
     $maps = $manifest.maps
     if (($maps.id -join ',') -cne 'mountainside,riverside,cliffside,headquarters,tutorial,cleanlevel3') {throw "Invalid map order"}
     $count = 0

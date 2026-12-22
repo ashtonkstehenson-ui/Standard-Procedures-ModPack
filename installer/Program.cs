@@ -12,12 +12,12 @@ using Microsoft.Win32;
 
 [assembly: AssemblyTitle("Cash Run Map Pack")]
 [assembly: AssemblyProduct("Standard Procedures Mods")]
-[assembly: AssemblyVersion("1.4.1.0")]
+[assembly: AssemblyVersion("1.4.2.0")]
 
 internal static class Package {
     internal const string Title = "Cash Run Map Pack";
     internal const string GameExe = "Standard_Procedures.exe";
-    internal const string Version = "1.4.1";
+    internal const string Version = "1.4.2";
     const string Marker = "; " + Title + " " + Version;
     static readonly UTF8Encoding Utf8 = new UTF8Encoding(false);
     static readonly string Home = AppDomain.CurrentDomain.BaseDirectory;

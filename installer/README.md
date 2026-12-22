@@ -1,4 +1,4 @@
-# Build Cash Run Map Pack 1.4.1
+# Build Cash Run Map Pack 1.4.2
 
 The repository includes the four modes, seven maps and prebuilt launcher. Players can [start here](../README.md).
 

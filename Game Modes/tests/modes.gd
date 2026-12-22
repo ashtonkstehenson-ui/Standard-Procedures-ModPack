@@ -10,7 +10,7 @@ func run_matches():
 		var row = lobby.gamemode_picker_vbox.get_child(i)
 		if not check(row.select_button.text == ["DEFUSAL", "GUN GAME", "CASH RUN", "BANK RAID"][i], "mode row " + str(i + 1)):
 			return
-	if not check(ProjectSettings.get_setting("application/config/version") == "1.0.6-cr7maps141", "combined version"):
+	if not check(ProjectSettings.get_setting("application/config/version") == "1.0.6-cr7maps142", "combined version"):
 		return
 	if not check(ProjectSettings.get_setting("input_devices/compatibility/windows/disable_raw_event_bulk_processing", false) == true, "Windows mouse fix active at startup"):
 		return
