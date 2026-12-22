@@ -1,11 +1,11 @@
 extends "res://levels/gamemodes/tdm/gamemode_tdm.gd"
 
 # The inherited scene supplies native team selection, kits, setup barriers,
-# match progression and score screens. Only the objective can award a round.
+# match progression and score screens. Only the host resolves captures and team defeats.
 const StatusHUD = preload("status.gd")
 const Bag = preload("sealed_bag.gd")
 const RETURN_DELAY := 20.0
-enum State { GUARDED, RELOCATING, STOLEN, DROPPED, RETURNED, CAPTURED, DEFENDED }
+enum State { GUARDED, RELOCATING, STOLEN, DROPPED, RETURNED, CAPTURED, DEFENDED, ELIMINATED }
 
 var home: CollisionShape3D
 var extraction: CollisionShape3D
@@ -13,6 +13,8 @@ var bag: Item
 var hud: CanvasLayer
 var state := -1
 var had_attackers := false
+var had_defenders := false
+var fallen_officers := {}
 var returning := false
 var orphan_seconds := 0.0
 var dropped_at := Vector3.ZERO
@@ -39,8 +41,8 @@ func _ready() -> void:
 	])
 	_add_briefing("cr_steal", "STEAL THE CASH", Color("ffd077"), [
 		"Take the sealed bag from the blue zone.",
-		"Carry it into the gold zone at your spawn.",
-		"Eliminating SMOG alone does not win."
+		"Carry it into the gold extraction zone.",
+		"Or eliminate every SMOG officer."
 	])
 	hud = StatusHUD.new()
 	add_child(hud)
@@ -87,10 +89,13 @@ func _on_phase_started(prev_phase: GamemodeManager.PHASE) -> void:
 	match current_phase:
 		PHASE.SETUP:
 			had_attackers = not get_all_player_ids(TEAM.BANDIT).is_empty()
+			had_defenders = not get_all_player_ids(TEAM.POLICE).is_empty()
+			fallen_officers.clear()
 			check_players_in = 0.0
 			returning = false
 			_spawn_bag()
 		PHASE.INGAME:
+			check_players_in = 0.20
 			profit_logger.earnings_enabled = false
 		PHASE.WAITINGROOM:
 			bag = null
@@ -105,19 +110,46 @@ func _on_phase_ended(prev_phase: GamemodeManager.PHASE) -> void:
 	super(prev_phase)
 	profit_logger.earnings_enabled = false
 
-func _on_team_defeated(team):
-	# The last cop can die but the attackers still have to extract.
-	if Network.is_host and had_attackers and team in [TEAM.BANDIT, TEAM.NONE]:
-		_check_attackers()
+func human_killed(human: Human):
+	if Network.is_host and current_phase in [PHASE.SETUP, PHASE.INGAME] and human.team == TEAM.POLICE:
+		fallen_officers[human.id] = true
+		had_defenders = true
+	super(human)
 
-func _check_attackers() -> void:
-	if not had_attackers or current_phase != PHASE.INGAME or game_ended:
+func _on_team_defeated(_team):
+	# Native death processing can emit defeat before detaching the victim.
+	if Network.is_host and current_phase == PHASE.INGAME and not game_ended:
+		_check_teams.call_deferred()
+
+func _check_teams() -> void:
+	if not Network.is_host or current_phase != PHASE.INGAME or game_ended:
 		return
+	if not Globals.main.lobby_menu.in_level or round_timer.time_left <= 0.0:
+		return
+	var attackers_alive := false
 	for id in get_all_player_ids(TEAM.BANDIT):
-		var human: Human = Globals.get_human_by_id(id)
-		if _active(human):
+		if _active(Globals.get_human_by_id(id)):
+			attackers_alive = true
+			had_attackers = true
+			break
+	# As in Bank Raid, a simultaneous wipe leaves the objective defended.
+	if not attackers_alive:
+		if had_attackers:
+			_finish(false, "No attackers remaining")
+		return
+	var defenders = get_all_player_ids(TEAM.POLICE)
+	# An empty practice side or a disconnect is not proof of a death.
+	if defenders.is_empty():
+		return
+	for id in defenders:
+		var officer: Human = Globals.get_human_by_id(id)
+		if is_instance_valid(officer) and officer.alive:
+			had_defenders = true
 			return
-	_finish(false, "No attackers remaining")
+		if not is_instance_valid(officer) and not fallen_officers.has(id):
+			return
+	if had_defenders:
+		_finish(true, "All SMOG officers eliminated", true)
 
 func _active(human: Human) -> bool:
 	if not is_instance_valid(human) or not human.alive or human.is_arrested:
@@ -152,7 +184,7 @@ func _physics_process(delta: float) -> void:
 	check_players_in -= delta
 	if check_players_in <= 0.0:
 		check_players_in = 0.25
-		_check_attackers()
+		_check_teams()
 	if game_ended or returning:
 		return
 	if not is_instance_valid(bag):
@@ -244,17 +276,17 @@ func RPC_cash_status(remote_id: int, value: int) -> void:
 	hud.set_status(value)
 	print("[Cash Run] ", State.keys()[value])
 
-func _finish(stolen: bool, reason: String) -> void:
+func _finish(attackers_won: bool, reason: String, eliminated := false) -> void:
 	if not Network.is_host or game_ended or current_phase != PHASE.INGAME:
 		return
 	game_ended = true
 	round_timer.stop()
-	_publish(State.CAPTURED if stolen else State.DEFENDED)
-	var winner := TEAM.BANDIT if stolen else TEAM.POLICE
+	_publish(State.ELIMINATED if eliminated else (State.CAPTURED if attackers_won else State.DEFENDED))
+	var winner := TEAM.BANDIT if attackers_won else TEAM.POLICE
 	profit_logger.earnings_enabled = true
 	profit_logger.add_profit(winner, Bag.CASH, reason)
 	profit_logger.earnings_enabled = false
-	newspaper_manager.current_headline = "Zelenomash Escapes With Sealed Cash" if stolen else "SMOG Foils Cash Raid"
+	newspaper_manager.current_headline = "SMOG Squad Eliminated" if eliminated else ("Zelenomash Escapes With Sealed Cash" if attackers_won else "SMOG Foils Cash Raid")
 	newspaper_manager.current_photos_data = []
 	for photo_type in [NewspaperManager.PHOTOTYPE.DUFFEL_TAKE, NewspaperManager.PHOTOTYPE.KILL]:
 		var photo: Image = newspaper_manager.get_photo(photo_type)

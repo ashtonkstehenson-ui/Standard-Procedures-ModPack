@@ -1,24 +1,24 @@
-# Install Cash Run Map Pack 1.4.0 with an AI assistant
+# Install Cash Run Map Pack 1.4.1 with an AI assistant
 
 ## Prompt to copy
 
-> Help me install Cash Run Map Pack 1.4.0 for Standard Procedures from my supplied package. Ask before downloading, installing, closing a running game or launching anything. Check my Steam build and verify the chosen release package against SHA256SUMS.txt. Use one installer for all seven maps unless I prefer the portable ZIP. Leave my original Steam files, mods and settings intact. Stop on a mismatch or security warning. Tell me where Play Cash Run.cmd is and which checks passed.
+> Help me install Cash Run Map Pack 1.4.1 for Standard Procedures from my supplied package. Ask before downloading, installing, closing a running game or launching anything. Check my Steam build and verify the chosen release package against SHA256SUMS.txt. Use one installer for all seven maps unless I prefer the portable ZIP. Leave my original Steam files, mods and settings intact. Stop on a mismatch or security warning. Tell me where Play Cash Run.cmd is and which checks passed.
 
 ## Verify the package
 
 1. Confirm Windows x64 and **Standard Procedures 1.0.6** from Steam, app **3585490**, build **27543873**. Check `steamapps\appmanifest_3585490.acf` in the game's library. Keep Steam signed in and close the game with the player's approval.
-2. Obtain permission before downloading anything. Use the supplied Cash-Run-Map-Pack-1.4.0-Setup.exe or Cash-Run-Map-Pack-1.4.0.zip. Each contains the seven community maps, Defusal, Gun Game, Cash Run and Bank Raid. No additional mod, Workshop subscription, Intruder installation, Python or administrator access is needed.
+2. Obtain permission before downloading anything. Use the supplied Cash-Run-Map-Pack-1.4.1-Setup.exe or Cash-Run-Map-Pack-1.4.1.zip. Each contains the seven community maps, Defusal, Gun Game, Cash Run and Bank Raid. No additional mod, Workshop subscription, Intruder installation, Python or administrator access is needed.
 3. Compare the complete SHA-256 of the selected file with its matching entry in the supplied SHA256SUMS.txt. In PowerShell, replace the example path with the actual downloaded file.
 
 ```powershell
-Get-FileHash -Algorithm SHA256 -LiteralPath 'C:\Downloads\Cash-Run-Map-Pack-1.4.0-Setup.exe'
+Get-FileHash -Algorithm SHA256 -LiteralPath 'C:\Downloads\Cash-Run-Map-Pack-1.4.1-Setup.exe'
 ```
 
 The Windows executables are unsigned. The checksum verifies file integrity. Leave system protections enabled. Stop on security warnings, unexpected elevation requests or mismatches. GitHub's **Code → Download ZIP** also runs after extraction, but its hash differs from the release ZIP. Use the named release for this checksum check.
 
 ## Install one copy
 
-**Setup** — With approval, run `Cash-Run-Map-Pack-1.4.0-Setup.exe`. If needed, browse to the folder containing the original `Standard_Procedures.exe`. Choose **Install** and create the optional desktop shortcut if wanted. It should target `%LOCALAPPDATA%\Standard Procedures Mods\Cash Run Map Pack\1.4.0\Play Cash Run.cmd`. Use **Play** only with launch approval.
+**Setup** — With approval, run `Cash-Run-Map-Pack-1.4.1-Setup.exe`. If needed, browse to the folder containing the original `Standard_Procedures.exe`. Choose **Install** and create the optional desktop shortcut if wanted. It should target `%LOCALAPPDATA%\Standard Procedures Mods\Cash Run Map Pack\1.4.1\Play Cash Run.cmd`. Use **Play** only with launch approval.
 
 **Portable** — Check the ZIP for unsafe paths, duplicate entries and links. With approval, extract the whole archive to a fresh writable folder outside Steam. Use the root **Play Cash Run.cmd** beside `Play.exe`. Keep the extracted layout intact. Do not merge it with an older mod folder.
 
@@ -51,4 +51,4 @@ With launch approval, open the new shortcut or double-click **Play Cash Run.cmd*
 
 Every friend should open the same release before joining a private lobby through Steam. Live multiplayer remains unverified. Some earlier automated tests crashed during shutdown.
 
-For removal, get approval and close the game. Remove only the installed `1.4.0` folder or extracted portable folder, including its dedicated `Game` copy, and the matching shortcut. Preserve `%APPDATA%\Godot\app_userdata\Standard Procedures - Cash Run Map Pack`.
+For removal, get approval and close the game. Remove only the installed `1.4.1` folder or extracted portable folder, including its dedicated `Game` copy, and the matching shortcut. Preserve `%APPDATA%\Godot\app_userdata\Standard Procedures - Cash Run Map Pack`.

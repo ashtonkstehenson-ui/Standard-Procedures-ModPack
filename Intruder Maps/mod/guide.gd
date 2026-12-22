@@ -1,5 +1,5 @@
 extends CanvasLayer
-## Local route guide. Only static ladder and cable anchors are marked.
+## Local route guide. Mark ladders, cable anchors and walk-in duct entrances.
 var pins: Array = []
 var legend := Label.new()
 
@@ -16,10 +16,12 @@ func _ready() -> void:
 		if cable.is_in_group("BankRaidZipline"):
 			_pin(cable.launch, "J   ZIP   " + cable._line_name, Color("ffab64"))
 			_pin(cable.landing, "K   WINCH   " + cable._line_name, Color("80e7fa"))
+	for port in terrain.data.get("vent_entries", []):
+		_pin(terrain.vec(port), "CROUCH   VENT", Color("95f5c8"))
 	legend.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	legend.text = "ROUTES    /    J   Ride or climb    /    K   Winch up    /    J   Let go"
+	legend.text = "ROUTES    /    J   Ride or climb    /    K   Winch up    /    Crouch   Vents"
 	if pins.is_empty():
-		legend.text = "No ladders or cables on this map"
+		legend.text = "No travel markers on this map"
 	_style(legend, Color.WHITE)
 	add_child(legend)
 	legend.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)

@@ -4,14 +4,14 @@ Use [Play Cash Run.cmd in the main folder](../README.md) to load all seven maps.
 
 ## Sperm Bank route
 
-SMOG guards the bag in security. Zelenomash starts on the street beyond the barricades. Follow the road to the main doors, go up the entrance stairs and take the lower corridor to security. Carry the bag back to your starting point. Bank Raid keeps the freeway start and a separate green extraction ring. See [map controls and Bank Raid rules](../Sperm%20Bank/README.md#start-a-raid).
+SMOG guards the bag in security. Zelenomash rides down from the freeway. Follow the road to the main doors, go up the entrance stairs and take the lower corridor to security. Carry the bag out to the marked street zone. Bank Raid uses a green extraction ring. See [map controls and Bank Raid rules](../Sperm%20Bank/README.md#start-a-raid).
 
 ## Rules
 
 | Side | How to win |
 | --- | --- |
-| SMOG · police | Keep the bag out of enemy spawn until time expires or eliminate all attackers. |
-| Zelenomash · attackers | Carry the bag into the gold zone at your own spawn. Both the living carrier and the bag must be inside. Eliminating the cops or throwing the bag over the line does not score. |
+| SMOG · police | Keep the bag out of the gold extraction zone until time expires or eliminate all attackers. |
+| Zelenomash · attackers | Carry the bag into the gold zone with both the living carrier and bag inside, or eliminate SMOG with an attacker still alive. Empty practice teams and throws over the line do not score. |
 
 Stand close, look at **SEALED CASH**, and press **Interact** with a free hand. The default key is **E**. Use **Q** to drop it and **X** to switch hands. Your existing key bindings take precedence.
 

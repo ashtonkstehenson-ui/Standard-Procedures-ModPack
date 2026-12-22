@@ -36,8 +36,6 @@ func _ready() -> void:
 		if Network.is_host:
 			return_to_lobby.call_deferred()
 		return
-	if level.has_method("configure_cash_run"):
-		level.call("configure_cash_run") # Street approach on Sperm Bank.
 	if not InputMap.has_action(INTERACT):
 		_owns_action = true
 		InputMap.add_action(INTERACT)

@@ -86,12 +86,15 @@ func _refresh() -> void:
 		mode.State.RELOCATING:
 			text = "SMOG HAS THE BAG" if steal else "STAY INSIDE THE BLUE LINE"
 		mode.State.STOLEN:
-			text = "RETURN TO GOLD SPAWN" if steal else "STOP THE CARRIER"
+			text = "DELIVER TO GOLD ZONE" if steal else "STOP THE CARRIER"
 		mode.State.DROPPED:
 			text = "BAG DROPPED"
 			tint = GOLD
 		mode.State.RETURNED:
 			text = "BAG RETURNED"
+		mode.State.ELIMINATED:
+			text = "SMOG ELIMINATED"
+			tint = GOLD
 		mode.State.CAPTURED:
 			text = "CASH DELIVERED"
 			tint = GOLD

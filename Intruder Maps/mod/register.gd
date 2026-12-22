@@ -2,7 +2,7 @@ extends Node
 ## Last autoload in the seven-map pack. The menu reads Globals just once.
 ## Register in manifest order and reorder only the visual rows afterwards.
 
-const RESERVED := ["1.0.6", "1.0.6-cashrun1", "1.0.6-bankraid1", "1.0.6-bankcash1"]
+const RESERVED := ["1.0.6", "1.0.6-cashrun1", "1.0.6-bankraid1", "1.0.6-bankcash1", "1.0.6-bankcash2", "1.0.6-cashrun2"]
 var entries: Array[LevelReference] = []
 
 func _ready() -> void:

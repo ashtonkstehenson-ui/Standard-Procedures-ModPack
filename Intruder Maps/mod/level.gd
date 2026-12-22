@@ -8,6 +8,8 @@ var materials := {}
 var textures := {}
 var moving := {}
 
+var vent_runs: Array = []
+
 func _ready() -> void:
 	var level = get_parent()
 	var ref: LevelReference = level.level_reference
@@ -24,10 +26,53 @@ func _ready() -> void:
 		return
 	level.build_mission(mission)
 	_traversal()
+	for route in data.get("vent_ducts", []):
+		for j in range(1,route.size()):
+			var start := vec(route[j-1])
+			var segment := vec(route[j]) - start
+			vent_runs.append([start,segment,Vector2(segment.x,segment.z).length_squared()])
+	process_physics_priority = 90
+	set_physics_process(not vent_runs.is_empty())
 	var guide = load((get_script() as Script).resource_path.get_base_dir().path_join("guide.gd")).new()
 	guide.name = "Routes"
 	add_child(guide)
 	print("[Map Pack] Ready ", map_id, " / ", data.surfaces.size(), " surfaces / ", data.triangles, " collision triangles / ", textures.size(), " textures")
+
+# Help the crouching character plant their feet on shallow ramps. The actual
+# ragdoll, contact response and steering stay active. No automatic path travel.
+func _physics_process(delta: float) -> void:
+	var p := Globals.get_player_by_id(Network.steam_id)
+	if not is_instance_valid(p) or not p.avatar is Human: return
+	var h := p.avatar as Human
+	if not h.authority or not h.alive or h.player != p or not h.is_grounded: return
+	if not h.input_is_crouching or h.current_state != 1 or h.is_ragdoll or h.forced_ragdoll or h.frozen or h.is_stunned or h.is_bound or h.is_arrested or h.is_restrained: return
+	if p.is_typing or p.pause_menu.visible or p.admin_menu_active or p.buy_menu_active: return
+	var ladder := get_node_or_null("Ladders")
+	if ladder and is_instance_valid(ladder.climber): return
+	var dir := h.rotated_input_dir
+	if dir.length_squared() < 0.3: return
+	var closest := 0.55 * 0.55
+	var incline := 0.0
+	for pair in vent_runs:
+		var d: Vector3 = pair[1]
+		var offset: Vector3 = h.hips.global_position - pair[0]
+		var t := clampf((offset.x*d.x + offset.z*d.z) / float(pair[2]), 0.0, 1.0)
+		var error := offset - d*t
+		if error.y < 0.32 or error.y > 1.04: continue
+		var dist := error.x*error.x + error.z*error.z
+		if dist >= closest: continue
+		closest = dist
+		incline = d.y*(dir.x*d.x + dir.z*d.z)/float(pair[2])
+	if closest >= 0.55 * 0.55: return
+	dir.y = incline
+	dir = dir.normalized()
+	var uphill := clampf(incline,0.0,0.65)
+	var extra := clampf((1.16 - h.hips.linear_velocity.dot(dir))*6.0 + uphill*13.5,0.0,12.0)
+	if extra <= 0.0: return
+	var drive := dir * extra * delta
+	for part: HumanBone in h.bones.get_children():
+		if not part.disabled and not part.severed:
+			part.linear_velocity += drive
 
 func _fail(message: String) -> void:
 	# Do not start a match with a missing collision world or missing markers.
@@ -59,11 +104,48 @@ func _texture(file: String) -> Texture2D:
 		textures[file] = ImageTexture.create_from_image(image)
 	return textures[file]
 
-func _material(key: int) -> StandardMaterial3D:
+# Continuous seams across the separately clipped faces of each metal duct.
+func _liner() -> ShaderMaterial:
+	var shader := Shader.new()
+	shader.code = """
+shader_type spatial;
+render_mode cull_disabled;
+varying vec3 position;
+varying vec3 face;
+void vertex(){
+	position = VERTEX;
+	face = abs(NORMAL);
+}
+void fragment(){
+	vec2 uv = face.y > 0.68 ? position.xz : (face.x > face.z ? position.zy : position.xy);
+	vec2 size = vec2(1.24,0.82);
+	vec2 panel = floor(uv / size);
+	float value = fract(sin(dot(panel,vec2(31.3,78.21))) * 1053.27);
+	vec2 edge = abs(fract(uv / size + 0.5) - 0.5) * size;
+	float dist = min(edge.x,edge.y);
+	float aa = clamp(length(fwidth(uv)),0.001,0.018);
+	float seam = 1.0 - smoothstep(0.004,0.007+aa,dist);
+	float lip = 1.0 - smoothstep(0.015,0.020+aa,dist);
+	float rivet = 1.0 - smoothstep(0.006,0.009+aa,length(edge-vec2(0.036)));
+	vec3 steel = vec3(0.32,0.39,0.43) * (0.8+0.20*value+0.27*lip-0.8*seam-0.6*rivet);
+	ALBEDO = steel;
+	METALLIC = 0.36;
+	ROUGHNESS = 0.55;
+	EMISSION = steel*0.25;
+}
+"""
+	var finish := ShaderMaterial.new()
+	finish.shader = shader
+	return finish
+
+func _material(key: int) -> Material:
 	if materials.has(key):
 		return materials[key]
 	var m := StandardMaterial3D.new()
 	var d: Dictionary = data.materials[str(key)]
+	if d.name == "GalvanizedVent":
+		materials[key] = _liner()
+		return materials[key]
 	m.resource_name = d.name
 	m.cull_mode = BaseMaterial3D.CULL_DISABLED
 	m.roughness = 0.83

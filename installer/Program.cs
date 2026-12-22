@@ -12,12 +12,12 @@ using Microsoft.Win32;
 
 [assembly: AssemblyTitle("Cash Run Map Pack")]
 [assembly: AssemblyProduct("Standard Procedures Mods")]
-[assembly: AssemblyVersion("1.4.0.0")]
+[assembly: AssemblyVersion("1.4.1.0")]
 
 internal static class Package {
     internal const string Title = "Cash Run Map Pack";
     internal const string GameExe = "Standard_Procedures.exe";
-    internal const string Version = "1.4.0";
+    internal const string Version = "1.4.1";
     const string Marker = "; " + Title + " " + Version;
     static readonly UTF8Encoding Utf8 = new UTF8Encoding(false);
     static readonly string Home = AppDomain.CurrentDomain.BaseDirectory;
@@ -105,11 +105,16 @@ internal static class Package {
                 files.Add(line.Substring(66),line.Substring(0,64));
             }
         }
-        if (files.Count < 728 || !files.ContainsKey("Sperm Bank/Local/scene.bin") || !files.ContainsKey("Sperm Bank/mod/register.gd") ||
+        // Minimum excludes the optional bank thumbnail and the setup-only Play.exe entry.
+        if (files.Count < 532 || !files.ContainsKey("Sperm Bank/Local/scene.bin") || !files.ContainsKey("Sperm Bank/mod/register.gd") ||
             !files.ContainsKey("Cash Run/mod/register.gd") || !files.ContainsKey("Play Cash Run.cmd") ||
-            !files.ContainsKey("Intruder Maps/mod/register.gd") || !files.ContainsKey("Game Modes/mod/register.gd") ||
-            !files.ContainsKey("Game Modes/mod/defusal.tscn") || !files.ContainsKey("Game Modes/mod/gun_game.tscn"))
+            !files.ContainsKey("Intruder Maps/mod/register.gd") || !files.ContainsKey("Intruder Maps/maps.json"))
             throw new InvalidDataException("Incomplete release.");
+        foreach (string file in new[] {"register.gd","team_spawns.gd","intruder_starts.gd","vip_spawns.gd",
+                                      "vip_spawns.tscn","sites.gd","defusal.gd","defusal_hud.gd","defusal.tscn",
+                                      "gun_game.gd","gun_hud.gd","gun_game.tscn"})
+            if (!files.ContainsKey("Game Modes/mod/" + file))
+                throw new InvalidDataException("Missing mode file " + file + ".");
         foreach (string id in new[] {"mountainside","riverside","cliffside","headquarters","tutorial","cleanlevel3"})
             foreach (string file in new[] {"scene.bin","scene.json","mission.json","ladders.json","zips.json","thumbnail.png"})
                 if (!files.ContainsKey("Intruder Maps/Maps/" + id + "/" + file))

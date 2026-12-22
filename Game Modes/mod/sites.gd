@@ -1,7 +1,7 @@
 extends RefCounted
 
 # Floor centres in world space, in A / B order. Keep the two pads off the
-# team spawn points. Sperm Bank uses the street start via configure_cash_run().
+# team spawn points.
 static func for_map(level_name: String) -> Array[Vector3]:
 	match level_name:
 		"Street": # West courtyard / roadway between parked vehicles
@@ -18,8 +18,8 @@ static func for_map(level_name: String) -> Array[Vector3]:
 			return [Vector3(0, 500, 14.1), Vector3(12.8, 500, 16)]
 		"Tutorial": # Upper gallery / lower training yard by the ladder
 			return [Vector3(-16.5, 4, 12.2), Vector3(-13.8, 0, 19.3)]
-		"CleanLevel3": # West yard / northeast yard
-			return [Vector3(-9, 0, 7.1), Vector3(6.9, 0, -8.4)]
+		"CleanLevel3": # West yard / center crossing
+			return [Vector3(-9, 0, 7.1), Vector3(3, 0, -2.5)]
 		"Sperm Bank": # Inside the garage shutter / far end of the lower concourse
 			return [Vector3(-8.6, -3.3, -17.6), Vector3(-25.8, -3.3, 16.4)]
 	return []

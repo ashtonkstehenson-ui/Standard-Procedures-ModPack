@@ -74,7 +74,7 @@ func _ready() -> void:
 	await frames(3)
 	if not check(lobby.selected_gamemode != null and lobby.selected_gamemode.name == "CASH RUN" and Globals.gamemode_references.back() == lobby.selected_gamemode, "picker selection and original mode index"):
 		return
-	var expected_version := "1.0.6-bankcash1" if combined else "1.0.6-cashrun1"
+	var expected_version := "1.0.6-bankcash2" if combined else "1.0.6-cashrun2"
 	if not check(ProjectSettings.get_setting("application/config/version") == expected_version, "lobby version " + expected_version): return
 	if combined and not picker_button(lobby.level_picker_vbox, "Sperm Bank", 0): return
 	var playable := []
@@ -221,7 +221,7 @@ func defend(bag: Item) -> void:
 
 func attack(bag: Item) -> void:
 	mode._on_team_defeated(mode.TEAM.POLICE)
-	if not check(not mode.game_ended, "police wipe does not score"): return
+	if not check(not mode.game_ended, "empty SMOG roster does not end solo practice"): return
 	var drop_spot := find_floor()
 	if not check(drop_spot.is_finite(), "valid drop location outside guard zone"): return
 	human.RPC_teleport_to(Network.steam_id, drop_spot, Vector3.ZERO)

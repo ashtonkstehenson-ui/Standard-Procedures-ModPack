@@ -2,7 +2,7 @@ extends Node
 ## Lab-only offline probe. With no filters this starts eight matches.
 ## Pass -- spermbank for both bank modes or -- bankraid for just the raid.
 const BANNER := "CASH RUN   /   4 MODES   /   7 MAPS"
-const MARKERS := {"mountainside":28,"riverside":10,"cliffside":2,"headquarters":0,"tutorial":6,"cleanlevel3":2}
+const MARKERS := {"mountainside":57,"riverside":30,"cliffside":10,"headquarters":9,"tutorial":8,"cleanlevel3":2}
 var report: FileAccess
 var root := ""
 var visual := false
@@ -182,7 +182,7 @@ func test(row,key:String):
 		check(get_tree().get_nodes_in_group("bank_case").is_empty(),"no raid cases "+key)
 	var goal:Vector3=mode.extraction if raid else level.duffel_depot.global_position
 	record("POSITION "+str(human.hips.global_position)+" / goal "+str(goal))
-	if bank: check(human.hips.global_position.distance_to(level.duffel_depot.global_position)<4.0,"bandit at expected base "+key)
+	if bank: check(human.hips.global_position.distance_to(Vector3(-104.47,11.255,-30.03))<4.0,"bandit at expected base "+key)
 	if visual:
 		var c=get_viewport().get_camera_3d()
 		if c:record("CAMERA "+str(c.get_path())+" "+str(c.global_position))

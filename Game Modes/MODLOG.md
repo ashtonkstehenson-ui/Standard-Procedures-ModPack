@@ -29,3 +29,16 @@ wrapper was absent. Tests use Godot's offline lobby and isolated user data.
   final installer and ZIP are local in the sibling Compatibility 1.4.0 folder.
   Raw logs live outside version control under Modes QA. The repo was renamed
   to Standard-Procedures-ModPack and retains private visibility.
+
+## 1.4.1
+
+* Integrated the six vent maps and both Cash Run win conditions from
+  7514ae9. Kept the four-mode launcher, versioned lobby and mouse fix.
+* Compared the original SpawnA guard and SpawnB attacker markers with the
+  converted layouts. Kept distinct starts in Tutorial and Headquarters
+  where the original markers overlap or are inactive. Separated deployment
+  from lower delivery zones on Mountainside and Sperm Bank.
+* Moved CleanLevel3 site B outside the guard start. Assigned the second
+  fallback raid case away from insertion. Added rescue-side swapping and
+  fixed VIP's capture-point spawn override.
+* See QA.md for all 176 pad checks and release testing.

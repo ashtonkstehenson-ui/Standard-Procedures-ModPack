@@ -4,9 +4,9 @@ Use [Play Cash Run.cmd in the main folder](../README.md) to load all seven maps.
 
 ## Cash Run on Sperm Bank
 
-SMOG guards the sealed **2,500P** bag in security. Move it only within the blue depot. Crossing the line returns it. Zelenomash starts at street level beyond the barricades. Follow the road to the main doors, go up the entrance stairs and follow the lower corridor to security. Carry the bag back to the **gold zone at your own spawn**. The street start keeps the route walkable in both directions. The freeway ziplines run downhill only.
+SMOG guards the sealed **2,500P** bag in security. Move it only within the blue depot. Crossing the line returns it. Zelenomash starts on the freeway. Take a downhill zipline. Follow the road to the main doors, go up the entrance stairs and follow the lower corridor to security. Deliver the bag to the **gold zone on the street** beyond the barricades.
 
-Use **E** with a free hand to pick up the bag, **X** to swap hands and **Q** to drop it. The cash stays sealed. A dropped bag outside the guard zone returns after 20 seconds. Both a living carrier and the bag must enter the gold zone. Throws and eliminating SMOG alone do not score. Police win by holding out for five minutes or stopping all attackers.
+Use **E** with a free hand to pick up the bag, **X** to swap hands and **Q** to drop it. The cash stays sealed. A dropped bag outside the guard zone returns after 20 seconds. Both a living carrier and the bag must enter the gold zone. Throwing the bag over the line scores nothing. Attackers can also win by eliminating all SMOG officers with at least one attacker alive. Police win by holding out for five minutes or stopping all attackers.
 
 ## Start a raid
 

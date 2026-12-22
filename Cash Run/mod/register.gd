@@ -17,7 +17,7 @@ func _ready() -> void:
 		return
 	var mode := GamemodeReference.new()
 	mode.name = "CASH RUN"
-	mode.description = "SMOG guards the sealed cash bag inside the blue zone. Zelenomash must carry it back to their own spawn before time runs out."
+	mode.description = "SMOG guards the sealed cash bag inside the blue zone. Zelenomash wins by bringing the bag home or eliminating all of SMOG."
 	mode.compatable_with_arena = false
 	mode.compatable_with_atkdef = true
 	mode.compatable_with_vip = false
@@ -30,7 +30,7 @@ func _ready() -> void:
 	Globals.object_list["cash_run_bag"] = bag_scene
 	Globals.gamemode_references.append(mode)
 	# A combined lobby has an extra level and BANK RAID precedes CASH RUN.
-	var version := "1.0.6-bankcash1" if with_bank else "1.0.6-cashrun1"
+	var version := "1.0.6-bankcash2" if with_bank else "1.0.6-cashrun2"
 	ProjectSettings.set_setting("application/config/version", version)
 	print("[Cash Run] Registered mode ", Globals.gamemode_references.find(mode))
 	while not is_instance_valid(Globals.main) or not Globals.main.is_node_ready():

@@ -12,13 +12,22 @@ func _vec(v: Array) -> Vector3:
 	return Vector3(v[0], v[1], v[2])
 
 func build_mission(layout: Dictionary) -> void:
-	var guard := _vec(layout.guard)
-	var drop := _vec(layout.exit)
+	# The combined pack supplies the original teams' landing points. Keep
+	# the separate arena pool on the walkable mission floor, including the
+	# lower Mountainside lodge, so a free-for-all can start on either side.
+	var pads: Dictionary = level_reference.get_meta("team_starts", {})
+	var guard: Vector3 = pads.get("defend_center", _vec(layout.guard))
+	var insertion: Vector3 = pads.get("attack_center", _vec(layout.exit))
+	var drop: Vector3 = pads.get("extraction", insertion)
 	var overview := _vec(layout.camera)
 	var target := _vec(layout.look_at)
-	_team($police_spawnpoints, layout.police, guard, drop)
 	var approach := _vec(layout.approach) if layout.has("approach") else guard
-	_team($bandit_spawnpoints, layout.bandits, drop, approach)
+	_team($police_spawnpoints, pads.get("defend", layout.police), guard, pads.get("guard_view", drop))
+	_team($bandit_spawnpoints, pads.get("attack", layout.bandits), insertion, pads.get("approach", approach))
+	for point in layout.police:
+		_spawn($random_spawnpoints, RANDOM_SPAWN, _vec(point), _vec(layout.exit))
+	for point in layout.bandits:
+		_spawn($random_spawnpoints, RANDOM_SPAWN, _vec(point), approach)
 	# The native attack/defense modes also query hostage and wallet markers.
 	hostage_spawnpoint = _marker("hostage_spawnpoint", drop)
 	hostage_spawnpoint.rotation.y = atan2(guard.x - drop.x, guard.z - drop.z)
@@ -49,9 +58,8 @@ func _team(group: Node3D, positions: Array, center: Vector3, target: Vector3) ->
 	var lo := center.y
 	var hi := center.y
 	for pos in positions:
-		var point := _vec(pos)
+		var point: Vector3 = pos if pos is Vector3 else _vec(pos)
 		_spawn(group, SPAWN, point, target)
-		_spawn($random_spawnpoints, RANDOM_SPAWN, point, target)
 		half_x = maxf(half_x, absf(point.x - center.x) + 0.55)
 		half_z = maxf(half_z, absf(point.z - center.z) + 0.55)
 		lo = minf(lo, point.y)

@@ -1,6 +1,10 @@
-# Standard Procedures ModPack 1.4.0
+# Standard Procedures ModPack 1.4.1
 
 **Defusal** and **Gun Game** join Cash Run and Bank Raid. Both new modes work on all seven community maps. Defusal also uses Street and Firm. Gun Game adds Street, Firm, District and Pipes.
+
+[**Windows installer**](https://github.com/ashtonkstehenson-ui/Standard-Procedures-ModPack/releases/download/v1.4.1/Cash-Run-Map-Pack-1.4.1-Setup.exe) · [Portable ZIP](https://github.com/ashtonkstehenson-ui/Standard-Procedures-ModPack/releases/download/v1.4.1/Cash-Run-Map-Pack-1.4.1.zip) · [Checksums](https://github.com/ashtonkstehenson-ui/Standard-Procedures-ModPack/releases/download/v1.4.1/SHA256SUMS.txt)
+
+Sign in with an invited GitHub account to download. Use the same version as your friends.
 
 ![Mountainside in Standard Procedures](Intruder%20Maps/Maps/mountainside/thumbnail.png)
 
@@ -8,8 +12,8 @@
 
 Use **Standard Procedures 1.0.6**, Steam build **27543873**. Sign in to Steam and close the game. You only need one package. No separate loader, Python, Workshop subscription or Intruder installation is required. Check the unsigned installer or ZIP against the supplied SHA256SUMS.txt before opening it.
 
-* **Installer** — Run `Cash-Run-Map-Pack-1.4.0-Setup.exe`. If needed, browse to the folder containing `Standard_Procedures.exe`. Choose **Install**, then **Play**. The optional **Cash Run Map Pack 1.4.0** desktop shortcut opens the pack.
-* **Portable** — Extract the whole `Cash-Run-Map-Pack-1.4.0.zip` to a fresh writable folder outside Steam. Open **Play Cash Run.cmd** beside **Play.exe** in the root folder. The same command works in a complete source checkout after a matching build.
+* **Installer** — Run `Cash-Run-Map-Pack-1.4.1-Setup.exe`. If needed, browse to the folder containing `Standard_Procedures.exe`. Choose **Install**, then **Play**. The optional **Cash Run Map Pack 1.4.1** desktop shortcut opens the pack.
+* **Portable** — Extract the whole `Cash-Run-Map-Pack-1.4.1.zip` to a fresh writable folder outside Steam. Open **Play Cash Run.cmd** beside **Play.exe** in the root folder. The same command works in a complete source checkout after a matching build.
 
 Look for **CASH RUN / 4 MODES / 7 MAPS** above **HOST**. The launcher creates an isolated copy of the game. Starting the original game from Steam still opens vanilla. Keep previous releases separate. See the [installation checklist](AI-INSTALL.md).
 
@@ -28,7 +32,21 @@ The setting applies only to the modded copy. The intermittent turning issue stil
 
 ## Start a match
 
-Choose **Host → Offline** for solo practice. For a private match, everyone must launch 1.4.0 before joining through Steam. The host picks the mode and map, then holds **Start**. Choose a team and hold **Start Round**. The lobby stays friends-only and modded. Separate-account multiplayer has yet to be tested.
+Choose **Host → Offline** for solo practice. For a private match, everyone must launch 1.4.1 before joining through Steam. The host picks the mode and map, then holds **Start**. Choose a team and hold **Start Round**. The lobby stays friends-only and modded. Separate-account multiplayer has yet to be tested.
+
+### Team starts
+
+Attackers always enter from the approach. Guards deploy at the defended end. Each side has eight positions. A crowded spawn or a new round still uses your own side. Zelenomash attacks in Defusal, Cash Run and Bank Raid. In Hostage with **Attack/Defense Mode** on, SMOG attacks and brings the hostage back to the approach. VIP reinforcements return to their own base. Gun Game, Arena and Undercover keep their scattered starts.
+
+| Intruder map | Attackers | Defenders |
+| --- | --- | --- |
+| Mountainside | High road near Bridge | Lodge classroom |
+| Riverside | Office approach | Laboratory side |
+| Cliffside | Entrance side | Office wing |
+| Headquarters | Near end of the hall | Far end of the hall |
+| Tutorial | Gallery entrance | Opposite end of the gallery |
+| CleanLevel3 | South yard | North yard |
+| Sperm Bank | Freeway above the bank | Security room |
 
 ### Defusal
 
@@ -47,12 +65,12 @@ Everyone gets one life. Releasing Y, leaving the ring, losing access to the site
 | Cliffside | Office junction | Entrance hall |
 | Headquarters | Side room by the central hall | Opposite wing |
 | Tutorial | Upper gallery | Lower yard at the ladder |
-| CleanLevel3 | West yard | Northeast yard |
+| CleanLevel3 | West yard | Center crossing |
 | Sperm Bank | Inside the garage shutter | Far end of the lower concourse |
 | Street | West courtyard | Roadway between parked vehicles |
 | Firm | Lobby by the couch | Rear hall |
 
-On Tutorial, walk through the opening in the gallery and press **J** at the ladder to reach the yard. Defusal starts Sperm Bank attackers on the street. The original map files remain unchanged.
+On Tutorial, walk through the opening in the gallery and press **J** at the ladder to reach the yard. On Sperm Bank, use a downhill cable from the freeway and head for the bank.
 
 ### Gun Game
 
@@ -66,7 +84,9 @@ The default time limit is ten minutes. In a private match the sole leader wins o
 
 **SMOG** guards a sealed 2,500P bag. Reposition it during setup or play, keeping both the carrier and the bag in the blue police zone. Crossing the boundary releases the bag and sends it home. Hold until the five-minute timer expires or stop all attackers to win.
 
-**Zelenomash** must steal the bag and carry it back to the gold zone at their own spawn. The living carrier and the bag must both be inside. Throwing the bag across the line or eliminating the police alone earns no capture. A teammate can recover a bag dropped outside the blue zone before it returns after 20 seconds.
+**Zelenomash** can win by carrying the bag into the gold extraction zone or by eliminating every SMOG officer while at least one attacker survives. An empty defense in solo practice does not count. If both teams die together, SMOG wins.
+
+For a delivery, the living carrier and bag must both enter the gold zone. A throw across the line earns no capture. A teammate can recover a dropped bag before it returns after 20 seconds.
 
 Look at **SEALED CASH** and press **E** with a free hand. Press **Q** to drop it or **X** to swap hands. Custom bindings take precedence. Nobody can open the bag, remove money, add cash or stow it. A round win pays 2,500P toward the default 7,500P match target.
 
@@ -74,15 +94,15 @@ Look at **SEALED CASH** and press **E** with a free hand. Press **Q** to drop it
 
 | Map | First route to try |
 | --- | --- |
-| Mountainside | Raid the lodge. Take the roof winch back up to the bridge. |
+| Mountainside | Take the Bridge cable, then Roof. Descend the east ladder. Deliver cash at the lower lodge approach. |
 | Riverside | Cross the walkway connecting the buildings. |
 | Cliffside | Approach the offices along the main floor. |
 | Headquarters | Push through the central hall. |
 | Tutorial | Practice a short run along the upper gallery. |
 | CleanLevel3 | Try a quick round in the compact test arena. |
-| Sperm Bank | From the street, enter the main doors and follow the lower corridor to security. Carry the bag back past the barricades. |
+| Sperm Bank | Ride down from the freeway, enter the main doors and take the lower corridor to security. Extract on the street beyond the barricades. |
 
-On the six built-in Intruder maps, hold **F8** to find nearby ladders and cable stations in view. Stand upright on the marked pad. Press **J** to climb or ride downhill and **K** to winch uphill. Press **J** again to let go. The six maps include 18 ladders and six ziplines.
+Hold **F8** to find nearby vents, ladders and cable stations. Crouch before walking into a duct. Press **J** to climb a ladder, even while crouched. Stand on a cable pad and press **J** to ride downhill or **K** to winch uphill. Press **J** again to let go. The six built-in Intruder maps have 37 ladders, six cables and 33 vent segments. CleanLevel3 has no vents.
 
 **Bank Raid on Sperm Bank** starts the raiders on the freeway. Take either briefcase from security or the vault and carry it into the green extraction ring outside. Raiders can also win by eliminating all guards. Hold **F8** for case photos. **J** operates the three downhill ziplines and garage ladder. Hold **K** at a vent to travel.
 
@@ -90,7 +110,7 @@ See the [Intruder map controls and limits](Intruder%20Maps/README.md), [Sperm Ba
 
 ## Troubleshooting and removal
 
-- **Missing the banner?** Close the game and open **Play Cash Run.cmd** from this pack. The installer places it in `%LOCALAPPDATA%\Standard Procedures Mods\Cash Run Map Pack\1.4.0`. Earlier shortcuts can still open older versions.
+- **Missing the banner?** Close the game and open **Play Cash Run.cmd** from this pack. The installer places it in `%LOCALAPPDATA%\Standard Procedures Mods\Cash Run Map Pack\1.4.1`. Earlier shortcuts can still open older versions.
 - **Checking without starting a match?** Open Command Prompt in the launcher folder and run `".\Play Cash Run.cmd" --prepare-only`. A successful check returns exit code 0 and prepares the separate game copy without launching it.
 - **Game folder missing?** Use the command below with your actual Steam game path. The launcher reads the original files and prepares an isolated copy in `Game` beside the command file. Your Steam game files stay unchanged.
 
@@ -98,7 +118,7 @@ See the [Intruder map controls and limits](Intruder%20Maps/README.md), [Sperm Ba
 ".\Play Cash Run.cmd" --game-dir "D:\SteamLibrary\steamapps\common\Standard Procedures"
 ```
 
-To uninstall, close the game and remove only the installed `1.4.0` folder or the extracted portable folder, plus the shortcut if present. The `Game` copy is inside that folder. Keep settings and logs in `%APPDATA%\Godot\app_userdata\Standard Procedures - Cash Run Map Pack`.
+To uninstall, close the game and remove only the installed `1.4.1` folder or the extracted portable folder, plus the shortcut if present. The `Game` copy is inside that folder. Keep settings and logs in `%APPDATA%\Godot\app_userdata\Standard Procedures - Cash Run Map Pack`.
 
 ## Compatibility and credits
 

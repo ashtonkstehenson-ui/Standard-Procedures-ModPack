@@ -2,8 +2,9 @@ extends Node
 
 # Append after the seven-map pack. The order of these references is part of
 # the game protocol. Only move the presentation rows once the menu exists.
+const TeamSpawns := preload("team_spawns.gd")
 const ORDER := ["DEFUSAL", "GUN GAME", "CASH RUN", "BANK RAID"]
-const VERSION := "1.0.6-cr7maps140"
+const VERSION := "1.0.6-cr7maps141"
 
 func _ready() -> void:
 	if ProjectSettings.get_setting("application/config/version") != VERSION or not has_node("/root/MapPack"):
@@ -14,6 +15,7 @@ func _ready() -> void:
 	# value here. The launcher owns the startup configuration.
 	print("[Game Modes] Windows mouse fix active: ", ProjectSettings.get_setting("input_devices/compatibility/windows/disable_raw_event_bulk_processing", false))
 	var folder := (get_script() as Script).resource_path.get_base_dir()
+	TeamSpawns.register(folder)
 	var bomb := GamemodeReference.new()
 	bomb.name = ORDER[0]
 	bomb.description = "Zelenomash plants at A or B. SMOG has 40 seconds to defuse. Hold Y inside the ring. One life each."
@@ -45,6 +47,7 @@ func _ready() -> void:
 
 	while not is_instance_valid(Globals.main) or not Globals.main.is_node_ready():
 		await get_tree().process_frame
+	Globals.main.world.level_spawner.child_entered_tree.connect(TeamSpawns.on_level)
 	await get_tree().process_frame
 	# MapPack finishes configuring the seven level rows on the first frame.
 	var lobby = Globals.main.lobby_menu

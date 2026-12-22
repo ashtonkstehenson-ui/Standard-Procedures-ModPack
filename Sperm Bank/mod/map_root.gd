@@ -9,12 +9,14 @@ const BARRIER := preload("res://levels/mechanics/setup_barrier.tscn")
 
 var _raider_barriers: Array[SetupBarrier] = []
 
-# The freeway's downhill ziplines have no return path. Cash Run requires
-# walking the bag back to spawn, so move the entire Bandit base together.
-# Called by that mode on every peer, before teams spawn. Bank Raid keeps
-# the original freeway layout and its separate street extraction.
+# The freeway's downhill ziplines have no return path. In the modpack
+# only the delivery zone moves to the street. Preserve the original
+# street start for the standalone version of Cash Run.
 func configure_cash_run() -> void:
 	var street: Vector3 = map.get_meta("bank_exit")
+	if has_meta("keep_freeway_start"):
+		duffel_depot.position = street
+		return
 	var shift := street - duffel_depot.position
 	var approach := Vector3(-61.0, -6.2, -21.0)
 	for point: Spawnpoint in bandit_spawnpoints.get_children():

@@ -1,4 +1,30 @@
-# Standard Procedures ModPack 1.4.0 verification
+# Standard Procedures ModPack 1.4.1 verification
+
+Tested on Windows with Steam build 27543873, game 1.0.6 and lobby protocol `1.0.6-cr7maps141`. Use the same pack on every machine. These are offline tests. Live multiplayer, raw input from a physical mouse and switching focus during an online match are unverified.
+
+## Team starts
+
+| Test | Observed result |
+| --- | --- |
+| Team selection | 402 positions checked in 67 team matches. Each side landed at its own end on initial placement, normal respawn and fallback with all eight spawn timers occupied. |
+| Per-map coverage | All seven community maps and the two compatible stock maps passed in Defusal, Cash Run, Bank Raid, Hostage and rescue-only Hostage. All eleven maps passed Team Deathmatch and Freeplay. |
+| Pad clearance | A separate Freeplay pass forced each pad individually on the packaged maps. The player was alive, grounded, upright and within 1.6 m on 112 community pads and 64 stock pads. |
+| VIP | 95 checks across six matches on Street, District and Firm, including VIP phone assignments, all three calls and both delayed SMOG waves on each map. |
+| Free-for-all | Gun Game, Arena and Undercover retained the random pool on all eleven maps. Each of the six converted built-in maps had 16 arena starts and two additional Gun Game starts. |
+| Traversal | All 33 crouch routes passed in both directions. From a random Mountainside freeway start, the player rode Bridge and Roof, climbed down to the lodge, took the cash and scored 2,500P at the lower exit. Walks from the new starts reached both sites on Riverside and CleanLevel3. |
+
+The selector test changes the local player's team stat in the isolated host, then calls the native respawn method. This exercises the host selector without a remote client. It does not add respawns to one-life modes. The separate pad test explicitly supplies one spawn at a time to check each location. The VIP test triggers call events directly. No game binaries or lab probes are in the packages.
+
+## Packaged build
+
+Both SHA-256 values matched. All 534 payload files in the installer and portable ZIP matched the checkout byte for byte. The setup shortcut, both CMD launchers, repeated preparation, startup setting and rejection of a changed site list passed. The five original Steam files kept their hashes.
+
+* The portable pack passed 335 checks in 20 matches, covering both bomb outcomes across nine maps and Gun Game respawn and re-equipping across eleven.
+* The installed pack passed 122 checks in all seven Cash Run starts and the Sperm Bank raid. Another 72 checks covered the last officer, last attacker, simultaneous wipe, delivery and empty-team timeout.
+* Two successive offline lobbies passed 41 checks with simulated mouse input. The launcher setting was enabled on startup.
+* A windowed copy with the normal four autoloads opened the menu and exited with code 0. Headless gameplay probes reported completion and lobby cleanup, then exited with Windows fault `0xC0000374`. A matching signature predates the pack. The cause is unresolved. The dummy renderer also reported shader or material messages. The completed gameplay runs had no script errors.
+
+## Prior 1.4.0 verification
 
 Tested locally on Windows with Standard Procedures 1.0.6, Steam build 27543873, Godot 4.8. The release packages retain the Cash Run Map Pack filenames. The combined version is `1.0.6-cr7maps140`.
 
@@ -36,6 +62,9 @@ Create a new writable results folder and set the `MP_RESULTS` environment variab
 
 | Probe | Parameters after -- |
 | --- | --- |
+| `Game Modes/tests/team_spawns.gd` | `objectives`, `hostages`, `teams`, `random` or `all`. Optional map names without spaces. |
+| `Game Modes/tests/pads.gd` | `all` or selected map names without spaces |
+| `Game Modes/tests/vip.gd` | `all` or one of Street, District and Firm |
 | `Game Modes/tests/modes.gd` | `all` for all new-mode starts, `all bomb reverse` to swap sites, `edge bomb` for the Street cases, or individual map names with spaces removed |
 | `Game Modes/tests/mouse_lobbies.gd` | None |
 | `Cash Run/tests/check_seven.gd` | None |

@@ -1,5 +1,9 @@
 # Cash Run test notes
 
+## 1.4.1 team spawns and scoring
+
+The installed pack passed five offline cases on CleanLevel3. Killing the first of two officers left the round live. Killing the last awarded a single 2,500P payout to the surviving attackers. SMOG won on an attacker wipe, simultaneous wipe and solo timeout. A carried delivery also paid out exactly once. All 72 checks passed before the known headless shutdown fault. See the [combined test report](../Game%20Modes/QA.md) for spawn positions, movement and package checks.
+
 ## 1.2.0 installer and lobby
 
 Tests used a separate folder containing only the five verified files of Steam build 27543873. An independent download of the old combined ZIP reproduced the missing map cache. Even after conversion, CASH RUN was at the bottom of the mode list, clipped at 1280 × 720. Both mods loaded from the new installer without running any conversion steps on the player side.
