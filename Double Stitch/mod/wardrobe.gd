@@ -14,12 +14,12 @@ var initialized = false
 
 func _ready():
 	if not has_node("/root/GameModes"):
-		ProjectSettings.set_setting("application/config/version", "1.0.6-stitch2")
+		ProjectSettings.set_setting("application/config/version", "1.0.7-stitch2")
 	tables = [CosmeticLayerManager.accessory_type_lookup, CosmeticLayerManager.top_type_lookup, CosmeticLayerManager.pants_type_lookup]
 	for team in [1,2]:
 		for slot in 3:
 			if tables[slot][team].is_read_only() or tables[slot][team].size()!=base_counts[team][slot]:
-				push_error("Double Stitch needs the launcher and unmodified 1.0.6 tables.")
+				push_error("Double Stitch needs the launcher and unmodified 1.0.7 tables.")
 				get_tree().quit(1)
 				return
 	rack=load(folder.path_join("collection.gd"))

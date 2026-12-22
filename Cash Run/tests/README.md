@@ -3,7 +3,7 @@
 These developer probes use a separate test game and private offline lobbies. They are excluded from the two release packages. Close Standard Procedures before running them. Keep the original game and installed pack untouched.
 
 1. In a separate copy of this branch, run `Play Cash Run.cmd --prepare-only`. Copy that checkout's prepared `Game` directory to a new scratch directory.
-2. Edit only the scratch copy of `override.cfg`. Set `config/name="SP Pack Lab"` and retain the four absolute registration paths. Under `[autoload]`, append one probe such as `Probe="*D:/Test Pack/Cash Run/tests/vent_test.gd"`, using the actual absolute path with forward slashes.
+2. Edit only the scratch copy of `override.cfg`. Set `config/name="SP Pack Lab"` and retain the six absolute registration paths. Under `[autoload]`, append one probe such as `Probe="*D:/Test Pack/Cash Run/tests/vent_test.gd"`, using the actual absolute path with forward slashes.
 3. Open PowerShell in the scratch game directory and adjust the paths below. Use a fresh results directory per run and a separate shell for the temporary profile.
 
 ```powershell

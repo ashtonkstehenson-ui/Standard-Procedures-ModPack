@@ -1,4 +1,4 @@
-# Build Cash Run Map Pack 1.11.0
+# Build Cash Run Map Pack 1.11.1
 
 The repository includes four modes, seven maps, Field Kit, Double Stitch and the combined launcher. Players can [start here](../README.md).
 
@@ -27,17 +27,17 @@ When changing the roster or adding scripts, update the file lists in `Build.ps1`
 
 ## Double Stitch preparation
 
-The payload contains the runtime tree under `Double Stitch/mod`, its README and `Double Stitch/tools/prepare.gd`. The build checks the wardrobe scripts and maps each swatch in `mod/fabric/colors.json` to a PNG. Keep test scripts, standalone launchers and local output outside the runtime tree. The lobby version for this pack is `1.0.6-cr7maps1110`.
+The payload contains the runtime tree under `Double Stitch/mod`, its README and `Double Stitch/tools/prepare.gd`. The build checks the wardrobe scripts and maps each swatch in `mod/fabric/colors.json` to a PNG. Keep test scripts, standalone launchers and local output outside the runtime tree. The lobby version for this pack is `1.0.7-cr7maps1111`.
 
 Both Setup and Play verify the original five Steam files and the package manifest. On first preparation, including `--prepare-only`, the launcher copies those files into a fresh `SPDoubleStitch\Stage-…` folder under the pack. It runs that verified copy once in headless mode with only the wardrobe builder as an extra autoload. This takes no player input and opens no lobby.
 
-The builder makes the three clothing lists extensible. The launcher checks the temporary patch against its expected SHA-256, applies it to a new PCK in staging and verifies the result. The prepared PCK must match `68C27D7A0CFBE5223B9653A513BC2B64B0000CE96FBB350430F0393FF62C7F76`. The other four files must match Steam. Only then does the launcher rename the prepared directory to `Game`. Further runs verify the private copy and refresh the autoload paths if the portable folder moved.
+The builder makes the three clothing lists extensible. The launcher checks the temporary patch against its expected SHA-256, applies it to a new PCK in staging and verifies the result. The prepared PCK must match `052E9CD93DD0185BAF71A12F79CE639390555C587DD04A5E1C406D13E04CEE2B`. The other four files must match Steam. Only then does the launcher rename the prepared directory to `Game`. Further runs verify the private copy and refresh the autoload paths if the portable folder moved.
 
 An interrupted or failed preparation may leave a staging folder with a diagnostic `prepare.log`. Keep that folder separate from `Game`. A retry uses a fresh staging directory. If an existing `Game` fails verification, close that copy and move its `Game` folder aside before retrying. Leave the Steam folder untouched.
 
 ## Offline preparation test
 
-Point the test at a copy of the five original game files from Steam build 27543873.
+Point the test at a copy of the five original game files from Steam build 27607833.
 
 ```powershell
 .\installer\Test-Package.ps1 -OutputDir .\Output -GameDir 'D:\Test\Standard Procedures'

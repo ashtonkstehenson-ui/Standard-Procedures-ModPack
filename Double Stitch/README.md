@@ -31,6 +31,6 @@ The candy has no damage, knockback or hit detection. Only the propeller hat gran
 
 ## Notes
 
-Designed for Windows x64, Standard Procedures 1.0.6, Steam build 27543873. Play offline or use identical builds in a private lobby. Separate Steam accounts have not been tested. Scripted offline tests sometimes faulted during shutdown after returning to the menu, including with the original game.
+Designed for Windows x64, Standard Procedures 1.0.7, Steam build 27607833. Play offline or use identical builds in a private lobby. Separate Steam accounts have not been tested. Scripted offline tests sometimes faulted during shutdown after returning to the menu, including with the original game.
 
 The loader prepares the three clothing tables in an isolated game copy. The artwork includes 76 fabric patterns, procedural accessories, a candy mesh and matching inventory icons. Game files stay on your computer. Created with OpenAI Codex (GPT-6).

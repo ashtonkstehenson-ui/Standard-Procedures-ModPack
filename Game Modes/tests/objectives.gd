@@ -107,6 +107,14 @@ func _enter_round(defending: bool):
 	check(mode.current_phase == mode.PHASE.INGAME and mode._active(human)
 			and human.team == (mode.TEAM.POLICE if defending else mode.TEAM.BANDIT), "live solo round")
 
+func _stand_by_bag() -> bool:
+	# RPC_teleport_to places every bone at the supplied point for six ticks.
+	# Start at hip height so contact with the floor cannot launch the actor.
+	human.RPC_teleport_to(Network.steam_id, mode.home.global_position + Vector3(0,0,-1.5), Vector3.ZERO)
+	await frames(65)
+	return check(human.is_grounded and not human.is_ragdoll and mode._active(human)
+			and mode.inside(mode.home,human.hips.global_position),"standing live player in guard zone")
+
 func _cash(fixed: bool):
 	await _enter_round(true)
 	if failed: return
@@ -116,15 +124,26 @@ func _cash(fixed: bool):
 	bag.cash = 0
 	if not check(bag.cash == expected and str(expected) in bag.interaction_point.title and not bag.can_stow
 			and not bag.has_method("RPC_extract_cash") and not bag.has_method("RPC_deposit_cash"), "sealed award and label"): return
+	var start: Vector3 = bag.global_position
+	bag.apply_central_impulse(Vector3.DOWN * 6.0 * bag.mass)
 	human.RPC_disarm(Network.steam_id)
 	await frames(12)
-	human.RPC_teleport_to(Network.steam_id, mode.home.global_position + Vector3(0,-0.7,-1.25), Vector3.ZERO)
-	await frames(65)
+	if not await _stand_by_bag():return
+	if not check(is_instance_valid(bag) and mode.bag==bag and bag.global_position.distance_to(start)<0.01,
+			"loose gear cannot dislodge the untouched bag"):return
+	record("HOME center=%s size=%s local player=%s local bag=%s fixed=%s alive=%s" % [
+		mode.home.global_position, mode.home.shape.size, mode.home.to_local(human.hips.global_position),
+		mode.home.to_local(bag.global_position), mode.fixed_bag, mode._active(human)])
 	if not check(mode.inside(mode.home, human.hips.global_position) and mode.inside(mode.home, bag.global_position)
 			and mode.can_take(bag, human) == (not fixed), "SMOG permission inside home"): return
 	bag.interaction_point.interacted_with.emit(human, false)
 	await frames(35)
-	if not check(is_instance_valid(bag) and bag.is_attached == (not fixed), "native pickup enforces host choice"): return
+	if not check(is_instance_valid(bag) and bag.is_attached == (not fixed) and bag.freeze==fixed, "native pickup enforces host choice"): return
+	if not fixed:
+		human.RPC_teleport_to(Network.steam_id,mode.extraction.global_position,Vector3.ZERO)
+		await frames(48)
+		if not check(mode.bag!=bag and is_instance_valid(mode.bag) and mode.inside(mode.home,mode.bag.global_position)
+				and mode.state==mode.State.GUARDED,"guard boundary returns bag without awarding capture"):return
 	if fixed:
 		# Simulate an unattended stolen bag, avoiding drift and throw resets.
 		bag.freeze = true
@@ -150,11 +169,10 @@ func _cash(fixed: bool):
 	bag = mode.bag
 	human.RPC_disarm(Network.steam_id)
 	await frames(12)
-	human.RPC_teleport_to(Network.steam_id, mode.home.global_position + Vector3(0,-0.7,-1.25), Vector3.ZERO)
-	await frames(65)
+	if not await _stand_by_bag():return
 	bag.interaction_point.interacted_with.emit(human, false)
 	await frames(35)
-	if not check(is_instance_valid(bag) and bag.is_attached and bag.anchor_master.attached_item == bag
+	if not check(is_instance_valid(bag) and bag.is_attached and not bag.freeze and bag.anchor_master.attached_item == bag
 			and mode.fixed_bag and mode.state == mode.State.STOLEN, "attacker carries fixed bag"): return
 	human.RPC_teleport_to(Network.steam_id, mode.extraction.global_position, Vector3.ZERO)
 	await frames(45)

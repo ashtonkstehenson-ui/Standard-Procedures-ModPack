@@ -18,9 +18,9 @@ $profileName = 'SP Double Stitch Lab'
 if ($Test -eq 'linked') { $profileName += ' Linked' }
 if ($Test -in 'hits','projectile') { $profileName += ' Hits' }
 $profileDir = Join-Path ([Environment]::GetFolderPath('ApplicationData')) "Godot\app_userdata\$profileName"
-$cache = Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'SPDoubleStitch\Game-27543873'
+$cache = Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'SPDoubleStitch\Game-27607833'
 $projectLab = Join-Path $root 'Lab'
-$lab = Join-Path $projectLab 'Verify-27543873'
+$lab = Join-Path $projectLab 'Verify-27607833'
 $marker = '; Double Stitch offline verifier 1'
 $utf8 = [Text.UTF8Encoding]::new($false)
 $Extra = $Extra.Trim()
@@ -171,7 +171,7 @@ function Test-VerifierLog([string] $LogPath) {
     if (!($lines -match $ok)) { throw "Missing completion marker for $Test. Check the frame limit and full log." }
 }
 
-$lock = [Threading.Mutex]::new($false, 'Local\SPDoubleStitchVerifier27543873')
+$lock = [Threading.Mutex]::new($false, 'Local\SPDoubleStitchVerifier27607833')
 $acquired = $false
 try {
     try { $acquired = $lock.WaitOne(0) } catch [Threading.AbandonedMutexException] { $acquired = $true }

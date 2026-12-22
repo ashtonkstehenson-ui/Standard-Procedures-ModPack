@@ -146,6 +146,16 @@ func traversal(h,level,key):
 			if up or h.hips.global_position.distance_to(source+Vector3.UP*.75)>.65:
 				h.RPC_teleport_to(Network.steam_id,source+Vector3.UP*(0.825 if vent else 1.15),Vector3.ZERO)
 				await frames(96)
+				# Repositioning all bones can leave the player crawling on
+				# the floor. Use the normal get-up input before trying a rung.
+				if not vent and h.current_state==Human.STATE.CRAWLING:
+					record("Get up after repositioning at "+str(fn.id))
+					Input.action_press("crouch")
+					await frames(65)
+					Input.action_release("crouch")
+					await frames(45)
+			if not check(h.alive and h.is_grounded and not h.is_ragdoll,
+					"ready to climb "+str(fn.id)+" "+way):return
 			landed=false
 			var before:Vector3=h.hips.global_position
 			var grabbed:bool=climbs.try_climb(h)

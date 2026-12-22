@@ -1,5 +1,5 @@
 extends Node3D
-## One downhill run for Standard Procedures 1.0.6. Add to the live map, then
+## One downhill run for Standard Procedures 1.0.7. Add to the live map, then
 ## call setup() with the world-space floor centers of two unobstructed pads.
 ## The map provides the floors. Leave 3.8 m of headroom, at most 3 m of deck
 ## ahead at launch, and at least 4 m of runout for the rough landing.

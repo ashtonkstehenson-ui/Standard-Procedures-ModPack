@@ -167,6 +167,10 @@ func _active(human: Human) -> bool:
 func _spawn_bag() -> void:
 	var marker := level.duffel_spawnpoint
 	bag = Globals.spawn_object("cash_run_bag", Network.steam_id, marker.global_position, marker.global_rotation)
+	# Loose gear can drive an untouched bag through the floor. Hold it at
+	# the marker until the first legal pickup. Native Item.RPC_attach
+	# enables physics for the carrying peer, including on a later drop.
+	bag.freeze = true
 	had_thief = false
 	orphan_seconds = 0.0
 	loose_seconds = 0.0

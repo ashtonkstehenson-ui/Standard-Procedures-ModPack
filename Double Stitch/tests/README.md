@@ -10,7 +10,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\tests\Verify.ps1 round
 
 The first command runs the real clothing selectors, swatches and presets. It replaces the test outfit and catalog in `%APPDATA%\Godot\app_userdata\SP Double Stitch Lab`. The two round checks load that saved outfit in separate offline Street Freeplay matches, first Zelenomash and then SMOG. Each checks the active meshes, materials, camera visibility and gas mask. All three run headless by default. A round check does not establish internet multiplayer compatibility.
 
-The verifier invokes `Launch.ps1 -PrepareOnly`, which validates the installed game and refreshes the player cache's reference to this source folder. It copies the five verified files to `Lab\Verify-27543873`. Only this separate copy loads the tests. To use another Steam library, append `-GameDir "D:\Steam\steamapps\common\Standard Procedures"` with the correct location. The player cache and test copy each use about 405 MiB, plus any captures.
+The verifier invokes `Launch.ps1 -PrepareOnly`, which validates the installed game and refreshes the player cache's reference to this source folder. It copies the five verified files to `Lab\Verify-27607833`. Only this separate copy loads the tests. To use another Steam library, append `-GameDir "D:\Steam\steamapps\common\Standard Procedures"` with the correct location. The player cache and test copy each use about 405 MiB, plus any captures.
 
 ## Accessory hits and saved outfits
 
@@ -35,16 +35,16 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\tests\Verify.ps1 look
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\tests\Verify.ps1 preview
 ```
 
-These checks automatically use a windowed renderer with dummy audio. The default resolution is 1600 by 900. The `fit` test saves both factions' full pose sets under `Lab\Verify-27543873\fit`. It uses zero-based team arguments, unlike the round tests. Use `-Extra '0 head'` for Zelenomash close-ups, `-Extra '1 body'` for SMOG body and weapon shots or `-Extra '0 spin'` for the Whirlybird set. The `look` test saves a smaller selection of outfit and interface PNGs in the test directory. The `preview` test writes silent JPEG frames to its `capture` subfolder. Each render overwrites the corresponding lab captures.
+These checks automatically use a windowed renderer with dummy audio. The default resolution is 1600 by 900. The `fit` test saves both factions' full pose sets under `Lab\Verify-27607833\fit`. It uses zero-based team arguments, unlike the round tests. Use `-Extra '0 head'` for Zelenomash close-ups, `-Extra '1 body'` for SMOG body and weapon shots or `-Extra '0 spin'` for the Whirlybird set. The `look` test saves a smaller selection of outfit and interface PNGs in the test directory. The `preview` test writes silent JPEG frames to its `capture` subfolder. Each render overwrites the corresponding lab captures.
 
 To rebuild the optional HTML viewer after a successful catalog and a complete fit pass, run this command from the source root with Python 3. The generator uses the standard library and writes `Release\Fit Review\index.html`.
 
 ```powershell
-python -B -c "from tools import gallery as g; g.PHOTOS = g.ROOT / 'Lab/Verify-27543873/fit'; g.main()"
+python -B -c "from tools import gallery as g; g.PHOTOS = g.ROOT / 'Lab/Verify-27607833/fit'; g.main()"
 ```
 
 ## Results
 
-Each process reports its exit code and writes separate logs in `Lab\Verify-27543873\logs`. Success requires a completion marker and a clean process exit. The verifier reports known Godot dummy-renderer diagnostics separately and retains them in the logs. Script errors, failed checks, missing captures or other engine errors fail the test. Use `-Render` on the catalog test to cross-check the headless result with graphics enabled. A slower computer may need `-TimeoutSeconds 600` or `-Frames 24000`.
+Each process reports its exit code and writes separate logs in `Lab\Verify-27607833\logs`. Success requires a completion marker and a clean process exit. The verifier reports known Godot dummy-renderer diagnostics separately and retains them in the logs. Script errors, failed checks, missing captures or other engine errors fail the test. Use `-Render` on the catalog test to cross-check the headless result with graphics enabled. A slower computer may need `-TimeoutSeconds 600` or `-Frames 24000`.
 
 Keep the lab private. It contains a copy of your game and logs that may include local account details. To play again from a different extracted folder, run its normal launcher.

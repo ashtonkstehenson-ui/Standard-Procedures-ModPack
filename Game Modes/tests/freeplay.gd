@@ -123,4 +123,22 @@ func _grid():
 	manager.freeplay.RPC_field_spawn(uid,mode.current_round,"claw",false)
 	await frames(8)
 	check(gun.get_meta("fk_slots",{}).get("Rail")=="light" and _amount("fk_claw")==0,"rail and purchase-only restrictions")
+	# The game added two native weapon scenes and magazines in 1.0.7.
+	# Exercise both native button callbacks after using the Field Kit rows.
+	for id in ["rpk","saiga"]:
+		var ammo: String = "magazine_" + id
+		if not check(entries.has(id) and not entries.has(ammo),id+" native weapon row with ammo shortcut"):return
+		admin.filter_text.text=id
+		admin.filter(id)
+		await frames(4)
+		var button = entries[id]
+		if not check(button.visible and button.icon_texturerect.texture!=null,id+" searchable native icon"):return
+		var weapons := _amount(id)
+		button.pressed.emit()
+		await frames(20)
+		if not check(_amount(id)==weapons+1,id+" native spawn"):return
+		var spares := _amount(ammo)
+		button.gui_input.emit(right)
+		await frames(20)
+		if not check(_amount(ammo)==spares+1,id+" matching native magazine"):return
 	admin.toggle(false)

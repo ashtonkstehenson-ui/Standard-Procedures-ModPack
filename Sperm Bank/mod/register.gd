@@ -22,7 +22,7 @@ func _ready() -> void:
 			ref.thumbnail = ImageTexture.create_from_image(img)
 	Globals.level_references.append(ref)
 	load(folder.path_join("register_mode.gd")).new().register(folder)
-	ProjectSettings.set_setting("application/config/version", "1.0.6-bankraid1")
+	ProjectSettings.set_setting("application/config/version", "1.0.7-bankraid1")
 	print("[Bank Raid] Registered ", ref.name, " at map index ", Globals.level_references.find(ref))
 
 	while not is_instance_valid(Globals.main) or not Globals.main.is_node_ready():

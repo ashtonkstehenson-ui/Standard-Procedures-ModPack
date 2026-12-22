@@ -24,8 +24,8 @@ internal static class Package {
     internal static bool Ready, Test;
     internal static int Result = 1;
     static readonly Dictionary<string, string> GameFiles = new Dictionary<string, string> {
-        {"Standard_Procedures.exe", "82FB7B967F47D7912DAE969619E8AEC07AD17DBA4F59A88016FAD86DDE6432C3"},
-        {"Standard_Procedures.pck", "D53AF1F44750FF00CBD704115952DD8DEB0A3FEAFAD597D9C4FB5069C3893D09"},
+        {"Standard_Procedures.exe", "0A5AD9EC8C5D6860B174220B8CF8A0CEE36B589D8525AB4E12C5B286494450F3"},
+        {"Standard_Procedures.pck", "C80C265FFFBCA4E8C0B96AAE72B3D2CF6B76D243A7C6705664FCD338625CBDF3"},
         {"libdd3d.windows.template_release.x86_64.dll", "C2DAA6BA64696F1B5AEBD84E19331FBDFA31CE8745F48203B6F2E628507D7043"},
         {"libgodotsteam.windows.template_release.x86_64.dll", "176A0CC3B9C8E0F29C58126A98F0ED28EB772D0C859AAA8F894011BD54C94873"},
         {"steam_api64.dll", "8DE54D32508E216C9135B8BF025749243D44E404C1C22A8E5FE35ACECABE7A9C"}
@@ -211,7 +211,7 @@ internal static class Package {
         status("Checking your Steam files...");
         foreach (var pair in GameFiles)
             if (!Valid(Path.Combine(Source,pair.Key),pair.Value))
-                throw new IOException("Check " + pair.Key + ". This release needs the original Windows Steam build 27543873 (1.0.6).");
+                throw new IOException("Check " + pair.Key + ". This release needs the original Windows Steam build 27607833 (1.0.7).");
         status("Checking Cash Run and the complete Sperm Bank map...");
         var files = Manifest();
 #if SETUP

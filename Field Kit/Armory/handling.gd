@@ -118,7 +118,7 @@ func _tilt(offset: Vector2) -> Basis:
 	return Basis(Vector3.FORWARD, deg_to_rad(offset.x)) * Basis(Vector3.RIGHT, deg_to_rad(offset.y))
 
 func _before_projectiles() -> void:
-	# Build 27543873 sets a fresh flash tween, then emits the ammo signal
+	# Build 27607833 sets a fresh flash tween, then emits the ammo signal
 	# immediately before writing one shot's pellet directions. A magazine
 	# change, chamber cycle or dry trigger does not create a new tween.
 	var flash := weapon.muzzle_light_tween
