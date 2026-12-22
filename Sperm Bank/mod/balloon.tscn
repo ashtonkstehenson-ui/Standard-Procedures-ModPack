@@ -1,0 +1,12 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://objects/items/utility/camera.tscn" id="1"]
+[ext_resource type="Script" path="balloon.gd" id="2"]
+
+[node name="bank_balloon" instance=ExtResource("1")]
+script = ExtResource("2")
+id = "bank_balloon"
+inventory_name = "BloonCam"
+description = "Primary deploys or reels in the balloon. Look to aim the live feed. Secondary toggles zoom."
+preferred_hand = "R"
+disable_on_empty = false

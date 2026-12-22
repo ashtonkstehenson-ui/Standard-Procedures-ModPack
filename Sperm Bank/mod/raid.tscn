@@ -1,0 +1,10 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://levels/gamemodes/tdm/gamemode_tdm.tscn" id="1"]
+[ext_resource type="Script" path="raid.gd" id="2"]
+
+[node name="bank_raid" instance=ExtResource("1")]
+script = ExtResource("2")
+kill_rewards = false
+multipliers_enabled = false
+use_random_spawns = false

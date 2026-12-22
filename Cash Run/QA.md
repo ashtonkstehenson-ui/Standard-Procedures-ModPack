@@ -16,7 +16,7 @@ Tested offline on the Windows Steam 27543873 game with the prepared Sperm Bank m
 
 The separate guard and attacker checks passed 49 and 54 assertions respectively, including lobby selection, 16 spawn markers, eight setup walls, sealed cash, boundary resets, hand swaps, recovery, payouts and cleanup. These checks used scripted positions. Bank Raid passed 24 checks with both modes registered, including the original freeway layout, two cases and no cash bag. The standalone Street guard test passed 28 assertions. The processes faulted during shutdown after the final assertions (0xC0000374). Two-account multiplayer remains untested.
 
-To run the bank variant of the offline check below, use the combined launcher’s prepared copy as the source for an isolated test folder. Keep the same autoload order, **BankRaid** from the prepared Sperm Bank folder first, **CashRun** from its nested Cash Run folder second and **CashCheck** from this repository last. Use the lab profile below and pass `-- "Sperm Bank" guard` or `-- "Sperm Bank" steal`. Never edit the launcher's actual cache.
+For a new bank check, [prepare the map](../Sperm%20Bank/README.md#prepare-the-map) in this checkout and use the [offline test setup](#repeat-an-offline-check) below. Keep the launcher's own cache untouched.
 
 ## Original 1.0 tests
 
@@ -39,7 +39,7 @@ A real two-account session, latency, actual player disconnects and Steam invites
 
 ## Repeat an offline check
 
-Use a separate copy of the five original Steam game files with Steam signed in. Keep the live game closed. In the test copy only, create an override.cfg beside the copied executable using the actual absolute paths of the extracted mod.
+Use a separate copy of the five original Steam game files with Steam signed in. Keep the live game closed. In the test copy only, create an override.cfg beside the copied executable using the actual absolute paths of the source checkout. For Street or Firm use the following autoloads.
 
 ```ini
 [application]
@@ -49,11 +49,29 @@ CashRun="*C:/Path/Cash Run/mod/register.gd"
 CashCheck="*C:/Path/Cash Run/tests/offline.gd"
 ```
 
+For Sperm Bank, register Bank Raid first. The two source folders sit side by side under `C:/Path` in this example.
+
+```ini
+[application]
+config/name="SP CashRun Lab"
+[autoload]
+BankRaid="*C:/Path/Sperm Bank/mod/register.gd"
+CashRun="*C:/Path/Cash Run/mod/register.gd"
+CashCheck="*C:/Path/Cash Run/tests/offline.gd"
+```
+
 Run the copied executable once per case. These scripts move the local player, skip setup timers, write trace.txt and screenshots to that test copy and quit the game. A complete trace ends in `PASS offline session complete`. Inspect the process exit separately.
 
 ```powershell
 .\Standard_Procedures.exe --windowed --fixed-fps 60 --log-file guard.log -- Street guard
 .\Standard_Procedures.exe --windowed --fixed-fps 60 --log-file steal.log -- Firm steal
+```
+
+With the Sperm Bank autoloads, use the following cases.
+
+```powershell
+.\Standard_Procedures.exe --windowed --fixed-fps 60 --log-file bank-guard.log -- "Sperm Bank" guard
+.\Standard_Procedures.exe --windowed --fixed-fps 60 --log-file bank-steal.log -- "Sperm Bank" steal
 ```
 
 The included regression script tests one role per launch. The final recording used a variation that changed teams for the second round. Never add the test autoload to a normal session.

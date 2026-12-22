@@ -1,0 +1,183 @@
+# Windows PowerShell 5.1 or PowerShell 7, using only the local .NET Framework.
+[CmdletBinding()]
+param(
+    [Parameter(Mandatory)][string]$OutputDir
+)
+
+$ErrorActionPreference = 'Stop'
+Import-Module "$PSHOME\Modules\Microsoft.PowerShell.Utility"
+Add-Type -AssemblyName System.IO.Compression
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+$framework = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319'
+$compiler = Join-Path $framework 'csc.exe'
+$CashRepo = (Get-Item -LiteralPath (Join-Path $PSScriptRoot '..')).FullName
+$BankRepo = Join-Path $CashRepo 'Sperm Bank'
+$MapDir = Join-Path $BankRepo 'Local'
+$Intruder = Join-Path $CashRepo 'Intruder Maps'
+$OutputDir = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($OutputDir)
+$base = 'Cash-Run-Map-Pack-1.3.0'
+$prefix = 'Cash Run Map Pack/'
+$utf8 = [Text.UTF8Encoding]::new($false)
+$tempRoot = (Get-Item -LiteralPath ([IO.Path]::GetTempPath())).FullName.TrimEnd('\')
+$token = 'SPBuild-' + [guid]::NewGuid().ToString('N')
+$stage = Join-Path $tempRoot $token
+$payload = Join-Path $stage 'payload'
+$hashes = @{}
+
+function Get-PayloadHash([string]$File) {
+    return (Get-FileHash -LiteralPath $File -Algorithm SHA256).Hash.ToUpperInvariant()
+}
+
+function Add-PayloadFile([string]$Source, [string]$Relative, [string]$Expected) {
+    if ($hashes.ContainsKey($Relative)) { throw "Duplicate payload path $Relative" }
+    $item = Get-Item -LiteralPath $Source -Force
+    if ($item.PSIsContainer -or ($item.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
+        throw "Expected a regular file at $Source"
+    }
+    $target = Join-Path $payload $Relative
+    [void][IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($target))
+    [IO.File]::Copy($item.FullName, $target, $false)
+    $actual = Get-PayloadHash $target
+    if ($Expected -and $actual -ne $Expected) { throw "Checksum mismatch for $Relative" }
+    $hashes[$Relative] = $actual
+}
+
+function Write-PayloadList {
+    [string[]]$lines = foreach ($name in ($hashes.Keys | Sort-Object)) {
+        $hashes[$name] + '  ' + $name
+    }
+    [IO.File]::WriteAllLines((Join-Path $stage 'files.txt'), $lines, $utf8)
+}
+
+function Build-Program([string]$Target, [switch]$Setup) {
+    # Relative resource names keep spaces and commas in build paths out of csc's
+    # resource option syntax. Only Setup includes the archive and Play.exe hash.
+    Write-PayloadList
+    $options = @('/nologo', '/noconfig', '/target:winexe', '/platform:x64',
+        '/codepage:65001', '/optimize+', '/win32manifest:app.manifest',
+        '/resource:files.txt,files', "/out:$Target")
+    foreach ($lib in 'System','System.Core','System.Windows.Forms','System.Drawing',
+            'System.IO.Compression','System.IO.Compression.FileSystem','Microsoft.CSharp') {
+        $options += '/reference:' + (Join-Path $framework "$lib.dll")
+    }
+    if ($Setup) { $options += '/define:SETUP', '/resource:portable.zip,bundle' }
+    & $compiler @options Program.cs Window.cs
+    if ($LASTEXITCODE -ne 0) { throw "csc failed building $Target ($LASTEXITCODE)" }
+}
+
+function New-PortableBundle {
+    $zipPath = Join-Path $stage 'portable.zip'
+    $zip = [IO.Compression.ZipFile]::Open($zipPath, [IO.Compression.ZipArchiveMode]::Create)
+    try {
+        foreach ($name in ($hashes.Keys | Sort-Object)) {
+            [void][IO.Compression.ZipFileExtensions]::CreateEntryFromFile(
+                $zip, (Join-Path $payload $name), ($prefix + $name),
+                $(if ($name.EndsWith('.png')) {[IO.Compression.CompressionLevel]::NoCompression} else {[IO.Compression.CompressionLevel]::Fastest}))
+        }
+    } finally { $zip.Dispose() }
+
+    # Verify the exact entries that will be embedded in the setup executable.
+    $zip = [IO.Compression.ZipFile]::OpenRead($zipPath)
+    try {
+        if ($zip.Entries.Count -ne $hashes.Count) { throw 'Archive entry count mismatch.' }
+        foreach ($name in $hashes.Keys) {
+            $entry = $zip.GetEntry($prefix + $name)
+            if (!$entry) { throw "Missing archive entry $name" }
+            $stream = $entry.Open()
+            try { $actual = (Get-FileHash -InputStream $stream -Algorithm SHA256).Hash }
+            finally { $stream.Dispose() }
+            if ($actual -ne $hashes[$name]) { throw "Archive verification failed for $name" }
+        }
+    } finally { $zip.Dispose() }
+}
+
+if (Test-Path -LiteralPath $stage) { throw "Temporary directory already exists at $stage" }
+$cmd = [IO.File]::ReadAllText((Join-Path $CashRepo 'Play Cash Run.cmd'))
+if (!$cmd.StartsWith('@echo off' + [Environment]::NewLine) -or !$cmd.Contains('"%~dp0Play.exe" %*')) {
+    throw 'Check the CMD entrypoint and its Windows line endings.'
+}
+[void][IO.Directory]::CreateDirectory($stage)
+try {
+    foreach ($source in 'Program.cs','Window.cs','app.manifest') {
+        [IO.File]::Copy((Join-Path $CashRepo "installer\$source"), (Join-Path $stage $source))
+    }
+    foreach ($name in 'README.md','AI-INSTALL.md','CREDITS.md','Play Cash Run.cmd','Cash Run/README.md','Sperm Bank/README.md','Sperm Bank/cache.json','Sperm Bank/cash-run.json','Intruder Maps/README.md','Intruder Maps/TESTS.md','Intruder Maps/maps.json') {
+        Add-PayloadFile (Join-Path $CashRepo $name) $name
+    }
+
+    # Explicit allowlists exclude local developer files, loaders and test scripts.
+    $bankFiles = @('balloon.gd','balloon.tscn','bank.tscn','cables.gd','case.gd','case.tscn',
+        'case_board.gd','doors.gd','level.gd','map_root.gd','pickups.gd','pickups_decoy.gd',
+        'pickups_decoy.tscn','pickups_gear.gd','pickups_optic.tscn','pickups_peel.tscn',
+        'pickups_sensor.gd','pickups_sensor.tscn','pickups_vest.tscn','props.gd','raid.gd',
+        'raid.tscn','register.gd','register_mode.gd','systems.gd','vents.gd','zipline.gd')
+    foreach ($name in $bankFiles) {
+        Add-PayloadFile (Join-Path $BankRepo "mod\$name") "Sperm Bank/mod/$name"
+    }
+
+    $cash = Get-Content -LiteralPath (Join-Path $payload 'Sperm Bank/cash-run.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+    $cashFiles = @('register.gd','cash_run.gd','cash_run.tscn','sealed_bag.gd','sealed_bag.tscn','status.gd')
+    if (@($cash.PSObject.Properties).Count -ne $cashFiles.Count) { throw 'Unexpected Cash Run index.' }
+    foreach ($name in $cashFiles) {
+        if ([string]$cash.$name -notmatch '^[a-f0-9]{64}$') { throw "Invalid Cash Run hash for $name" }
+        Add-PayloadFile (Join-Path $CashRepo "Cash Run\mod\$name") "Cash Run/mod/$name" $cash.$name
+    }
+
+    $map = Get-Content -LiteralPath (Join-Path $payload 'Sperm Bank/cache.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+    if (@($map.PSObject.Properties).Count -ne 106) { throw 'Expected exactly 106 map files.' }
+    foreach ($entry in $map.PSObject.Properties) {
+        $name = $entry.Name
+        if ($name -cnotmatch '^[A-Za-z0-9_-]+\.(bin|json|png|wav)$' -or
+                [string]$entry.Value -notmatch '^[a-f0-9]{64}$') { throw "Invalid map entry $name" }
+        Add-PayloadFile (Join-Path $MapDir $name) "Sperm Bank/Local/$name" $entry.Value
+    }
+    $thumb = Join-Path $MapDir 'thumbnail.png'
+    if (Test-Path -LiteralPath $thumb -PathType Leaf) {
+        Add-PayloadFile $thumb 'Sperm Bank/Local/thumbnail.png'
+    }
+
+    foreach ($name in 'guide.gd','ladders.gd','level.gd','map.tscn','map_root.gd','register.gd','zipline.gd') {
+        Add-PayloadFile (Join-Path $Intruder "mod\$name") "Intruder Maps/mod/$name"
+    }
+    $maps = (Get-Content -Raw -LiteralPath "$Intruder\maps.json" | ConvertFrom-Json).maps
+    if (($maps.id -join ',') -cne 'mountainside,riverside,cliffside,headquarters,tutorial,cleanlevel3') {throw "Invalid map order"}
+    $count = 0
+    foreach ($map in $maps) {
+        $dir = Join-Path $Intruder "Maps\$($map.id)"
+        foreach ($name in 'scene.json','scene.bin','mission.json','ladders.json','zips.json','thumbnail.png') {
+            if (!(Test-Path -LiteralPath (Join-Path $dir $name) -PathType Leaf)) {throw "Missing $name in $dir"}
+        }
+        foreach ($file in (Get-ChildItem -File -LiteralPath $dir)) {
+            if ($file.Name -cnotmatch '^(scene\.bin|thumbnail\.png|t[0-9]+\.png|(mission|scene|ladders|zips)\.json)$') { throw "Unexpected map asset $file" }
+            Add-PayloadFile $file.FullName "Intruder Maps/Maps/$($map.id)/$($file.Name)"
+            $count++
+        }
+    }
+    if ($count -ne 564) { throw 'Incomplete map assets' }
+    Push-Location -LiteralPath $stage
+    try {
+        Build-Program 'Play.exe'
+        Add-PayloadFile (Join-Path $stage 'Play.exe') 'Play.exe'
+        New-PortableBundle
+        Build-Program 'Setup.exe' -Setup
+    } finally { Pop-Location }
+
+    [void][IO.Directory]::CreateDirectory($OutputDir)
+    [IO.File]::Copy((Join-Path $stage 'Play.exe'), (Join-Path $CashRepo 'Play.exe'), $true)
+    $outputs = [ordered]@{ 'portable.zip' = "$base.zip"; 'Setup.exe' = "$base-Setup.exe" }
+    [string[]]$sums = foreach ($name in $outputs.Keys) {
+        $dest = Join-Path $OutputDir $outputs[$name]
+        [IO.File]::Copy((Join-Path $stage $name), $dest, $true)
+        (Get-PayloadHash $dest) + '  ' + $outputs[$name]
+    }
+    [IO.File]::WriteAllLines((Join-Path $OutputDir 'SHA256SUMS.txt'), $sums, $utf8)
+    Write-Host "Verified $($hashes.Count) portable files. Release output in $OutputDir"
+    $sums
+} finally {
+    # Only remove the fresh private staging directory created by this run.
+    $root = Get-Item -LiteralPath $stage -Force
+    if ($root.Parent.FullName -eq $tempRoot -and $root.Name -eq $token -and
+            $root.FullName -eq $stage -and !($root.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
+        Remove-Item -LiteralPath $root.FullName -Recurse -Force
+    }
+}

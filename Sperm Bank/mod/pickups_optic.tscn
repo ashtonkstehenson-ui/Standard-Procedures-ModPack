@@ -1,0 +1,28 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="PackedScene" path="res://objects/items/utility/mission/duffel_bag.tscn" id="1"]
+[ext_resource type="Script" path="pickups_gear.gd" id="2"]
+
+[sub_resource type="BoxShape3D" id="shape"]
+size = Vector3(0.07, 0.16, 0.17)
+
+[node name="bank_optic" instance=ExtResource("1")]
+script = ExtResource("2")
+id = "bank_optic"
+inventory_name = "Binoculars"
+description = "Hold in your right hand and enter the aiming stance to zoom."
+can_stow = false
+preferred_hand = "R"
+can_take_bullet_damage = false
+can_take_environmental_damage = false
+is_flammable = false
+mass = 0.45
+carry_mass = 0.45
+pushable = false
+
+[node name="CollisionShape3D" parent="." index="0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 0)
+shape = SubResource("shape")
+
+[node name="CollisionShape3D2" parent="." index="1"]
+disabled = true

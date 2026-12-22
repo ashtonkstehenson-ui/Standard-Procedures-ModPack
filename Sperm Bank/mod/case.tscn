@@ -1,0 +1,16 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://objects/items/utility/mission/duffel_bag.tscn" id="1"]
+[ext_resource type="Script" path="case.gd" id="2"]
+
+[node name="bank_case" instance=ExtResource("1")]
+script = ExtResource("2")
+id = "bank_case"
+inventory_name = "BRIEFCASE"
+description = "Carry this sealed briefcase by hand to the extraction ring."
+can_stow = false
+can_take_bullet_damage = false
+can_take_environmental_damage = false
+is_flammable = false
+pushable = false
+throw_velocity_multiplier = 0.25

@@ -1,0 +1,35 @@
+{
+  "version": "1.0.6-cr7maps130",
+  "maps": [
+    {
+      "id": "mountainside",
+      "name": "Mountainside",
+      "description": "Raid the lodge on the snowy ridge."
+    },
+    {
+      "id": "riverside",
+      "name": "Riverside",
+      "description": "Cross the river and clear the offices."
+    },
+    {
+      "id": "cliffside",
+      "name": "Cliffside",
+      "description": "Move through the coastal compound."
+    },
+    {
+      "id": "headquarters",
+      "name": "Headquarters",
+      "description": "Fight through the central hall."
+    },
+    {
+      "id": "tutorial",
+      "name": "Tutorial",
+      "description": "Practice a short run along the gallery."
+    },
+    {
+      "id": "cleanlevel3",
+      "name": "CleanLevel3",
+      "description": "Train in a compact test arena."
+    }
+  ]
+}

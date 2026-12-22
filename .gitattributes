@@ -1,7 +1,8 @@
-# Keep the shipped source byte-for-byte identical to the player archive.
-"Cash Run/**" -text
-images/*.jpg binary
-*.md text eol=lf
-"Cash Run/*.md" -text
-SHA256SUMS -text
+# The embedded manifest verifies every player file byte for byte.
+* -text
+*.jpg binary
+*.png binary
+*.bin binary
+*.exe binary
+*.wav binary
 .gitattributes text eol=lf

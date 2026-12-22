@@ -1,0 +1,32 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="map_root.gd" id="1_root"]
+[ext_resource type="Script" path="level.gd" id="2_map"]
+
+[node name="PackLevel" type="Node3D"]
+script = ExtResource("1_root")
+date = "9/14/1993"
+date_verbose = "September 14th, 1993"
+starting_time = 52200
+
+[node name="bandit_spawnpoints" type="Node3D" parent="."]
+
+[node name="police_spawnpoints" type="Node3D" parent="."]
+
+[node name="random_spawnpoints" type="Node3D" parent="."]
+
+[node name="waiting_room_spawnpoints" type="Node3D" parent="."]
+
+[node name="security_cameras" type="Node3D" parent="."]
+
+[node name="mission" type="Node3D" parent="."]
+
+[node name="level_camera_base" type="Camera3D" parent="."]
+
+[node name="time_tick" type="Timer" parent="."]
+autostart = true
+
+[node name="map" type="Node3D" parent="."]
+script = ExtResource("2_map")
+
+[connection signal="timeout" from="time_tick" to="." method="_on_time_tick_timeout"]

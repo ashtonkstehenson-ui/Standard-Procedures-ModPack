@@ -1,0 +1,15 @@
+/Cash Run/
+/Output/
+/Preview/
+/.venv/
+/.map-build-*/
+__pycache__/
+*.pyc
+*.ilfw
+*.pck
+*.dll
+*.exe
+*.log
+*.zip
+.env
+.env.*

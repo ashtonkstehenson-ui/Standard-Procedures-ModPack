@@ -1,0 +1,30 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="PackedScene" path="res://objects/items/utility/mission/duffel_bag.tscn" id="1"]
+[ext_resource type="Script" path="pickups_decoy.gd" id="2"]
+
+[sub_resource type="BoxShape3D" id="shape"]
+size = Vector3(0.068, 0.265, 0.235)
+
+[node name="bank_decoy" instance=ExtResource("1")]
+script = ExtResource("2")
+id = "bank_decoy"
+inventory_name = "Cardboard decoy"
+description = "Primary action places a single-use cutout on clear ground ahead. Shoot it to destroy it."
+can_stow = false
+preferred_hand = "R"
+can_take_bullet_damage = false
+can_take_environmental_damage = false
+is_flammable = false
+mass = 0.65
+carry_mass = 0.65
+pushable = false
+base_health = 1.0
+remove_on_destroy = true
+
+[node name="CollisionShape3D" parent="." index="0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
+shape = SubResource("shape")
+
+[node name="CollisionShape3D2" parent="." index="1"]
+disabled = true

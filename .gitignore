@@ -1,0 +1,11 @@
+/Game/
+/Output/
+*.log
+*.pck
+*.dll
+*.zip
+*.partial
+*.tmp
+**/__pycache__/
+Thumbs.db
+Desktop.ini
