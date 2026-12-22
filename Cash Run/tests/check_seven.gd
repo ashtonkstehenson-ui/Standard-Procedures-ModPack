@@ -1,7 +1,7 @@
 extends Node
 ## Lab-only offline probe. With no filters this starts eight matches.
 ## Pass -- spermbank for both bank modes or -- bankraid for just the raid.
-const BANNER := "CASH RUN   /   4 MODES   /   7 MAPS"
+const BANNER := "CASH RUN   /   4 MODES   /   7 MAPS   /   DOUBLE STITCH"
 const MARKERS := {"mountainside":57,"riverside":30,"cliffside":10,"headquarters":9,"tutorial":8,"cleanlevel3":2}
 var report: FileAccess
 var root := ""
@@ -59,6 +59,14 @@ func _ready():
 	check(title!=null and title.is_visible_in_tree() and title.text==BANNER,"visible banner "+BANNER)
 	var host=tabs.get_tab_control(MainMenu.MENUTAB.HOST)
 	check(host.hidden_checkbutton.button_pressed and host.modded_checkbutton.button_pressed,"private defaults")
+	if OS.get_environment("DS_SILLY")=="1":
+		for i in 2:
+			SaveSystem.pref_top_types[i]=[56,41][i]
+			SaveSystem.pref_pants_types[i]=[23,11][i]
+			SaveSystem.pref_accessory_types[i]=[12,29][i]
+			SaveSystem.pref_top_pattern1_indices[i]=0
+			SaveSystem.pref_pants_pattern1_indices[i]=0
+			SaveSystem.pref_accessory_pattern1_indices[i]=0
 	host._on_start_offline_button_hold_pressed()
 	await frames(60)
 	lobby=Globals.main.lobby_menu
@@ -191,8 +199,49 @@ func test(row,key:String):
 		var routes=level.map.get_node_or_null("Routes")
 		var rows:int=routes.pins.size() if routes else -1
 		check(rows==MARKERS[key],"travel markers "+key+" "+str(rows))
+	verify_silly(human,key)
 	check(human.alive and human.is_grounded, "live spawn grounded "+key)
 	mode.return_to_lobby()
 	await frames(42)
 	if check(lobby.visible and get_tree().get_nodes_in_group("cash_run_bag").is_empty() and get_tree().get_nodes_in_group("bank_case").is_empty(),"lobby cleanup "+key):
 		completed+=1
+
+
+func verify_silly(actor: Human, stage: String, gun = null):
+	if OS.get_environment("DS_SILLY")!="1": return
+	var layer=actor.visual_layer_manager
+	var is_bandit=actor.team==1
+	var expected_names=["Sushi Special","Fish Sticks","Whirlybird"] if is_bandit else ["Mission Control","Moon Walk","Deep Space"]
+	var actual=[]
+	var meshes=true
+	for kind in [CosmeticReference.TYPES.TOP, CosmeticReference.TYPES.PANTS, CosmeticReference.TYPES.ACCESSORY]:
+		var garment=layer.get_layer_of_type(0,kind)
+		if not is_instance_valid(garment) or not is_instance_valid(garment.mesh_instance):
+			meshes=false
+			continue
+		var chosen=garment.cosmetic_reference
+		actual.append(chosen.name)
+		if not chosen.has_meta("ds_mesh") or chosen.get_meta("ds_mesh")!=garment.mesh_instance.mesh:
+			meshes=false
+	check(meshes and expected_names==actual,"actual Silly meshes "+stage+" "+str(actual))
+	var total=0
+	var held=0
+	var candy_arm=null
+	var inventory=[]
+	for item in Globals.main.world.object_spawner.get_children():
+		if item is Item and item.id=="ds_lollipop":
+			total+=1
+			if item.is_attached and item.anchor_master is Arm and item.anchor_master.human==actor and item.anchor_master.attached_item==item:
+				held+=1
+				candy_arm=item.anchor_master
+				inventory.append(str(item.name)+":held")
+			else:
+				inventory.append(str(item.name)+":other")
+	var hands=[]
+	for arm in [actor.armL_manager,actor.armR_manager]:
+		hands.append(arm.attached_item.id if is_instance_valid(arm.attached_item) else "-")
+	record("HANDS "+stage+" team="+str(actor.team)+" left/right="+str(hands)+" held="+str(held)+" in world="+str(total)+" "+str(inventory))
+	check(total==held, "no loose gifts at "+stage)
+	check(held==(1 if is_bandit else 0),"held lollipop count "+stage+" "+str(held))
+	if gun!=null:
+		check(gun.is_attached and gun.anchor_master is Arm and gun.anchor_master.human==actor and gun.anchor_master.attached_item==gun and gun.anchor_master!=candy_arm, "Gun Game weapon held by second hand at "+stage)

@@ -12,12 +12,17 @@ using Microsoft.Win32;
 
 [assembly: AssemblyTitle("Cash Run Map Pack")]
 [assembly: AssemblyProduct("Standard Procedures Mods")]
-[assembly: AssemblyVersion("1.4.2.0")]
+[assembly: AssemblyVersion("1.5.0.0")]
 
 internal static class Package {
     internal const string Title = "Cash Run Map Pack";
     internal const string GameExe = "Standard_Procedures.exe";
-    internal const string Version = "1.4.2";
+    internal const string Version = "1.5.0";
+    const string PackName = "Standard_Procedures.pck";
+    const string PatchedPack = "68C27D7A0CFBE5223B9653A513BC2B64B0000CE96FBB350430F0393FF62C7F76";
+    const string PatchDigest = "EF5CF633755AFC564FA66D0E6F01F9C236879CABA8295CB4087BC73F213CE6F3";
+    const string Builder = "Double Stitch/tools/prepare.gd";
+    const string Wardrobe = "Double Stitch/mod/wardrobe.gd";
     const string Marker = "; " + Title + " " + Version;
     static readonly UTF8Encoding Utf8 = new UTF8Encoding(false);
     static readonly string Home = AppDomain.CurrentDomain.BaseDirectory;
@@ -26,7 +31,7 @@ internal static class Package {
     internal static int Result = 1;
     static readonly Dictionary<string, string> GameFiles = new Dictionary<string, string> {
         {"Standard_Procedures.exe", "82FB7B967F47D7912DAE969619E8AEC07AD17DBA4F59A88016FAD86DDE6432C3"},
-        {"Standard_Procedures.pck", "D53AF1F44750FF00CBD704115952DD8DEB0A3FEAFAD597D9C4FB5069C3893D09"},
+        {PackName, "D53AF1F44750FF00CBD704115952DD8DEB0A3FEAFAD597D9C4FB5069C3893D09"},
         {"libdd3d.windows.template_release.x86_64.dll", "C2DAA6BA64696F1B5AEBD84E19331FBDFA31CE8745F48203B6F2E628507D7043"},
         {"libgodotsteam.windows.template_release.x86_64.dll", "176A0CC3B9C8E0F29C58126A98F0ED28EB772D0C859AAA8F894011BD54C94873"},
         {"steam_api64.dll", "8DE54D32508E216C9135B8BF025749243D44E404C1C22A8E5FE35ACECABE7A9C"}
@@ -106,10 +111,16 @@ internal static class Package {
             }
         }
         // Minimum excludes the optional bank thumbnail and the setup-only Play.exe entry.
-        if (files.Count < 532 || !files.ContainsKey("Sperm Bank/Local/scene.bin") || !files.ContainsKey("Sperm Bank/mod/register.gd") ||
+        if (files.Count < 532 + 15 || !files.ContainsKey("Sperm Bank/Local/scene.bin") || !files.ContainsKey("Sperm Bank/mod/register.gd") ||
             !files.ContainsKey("Cash Run/mod/register.gd") || !files.ContainsKey("Play Cash Run.cmd") ||
             !files.ContainsKey("Intruder Maps/mod/register.gd") || !files.ContainsKey("Intruder Maps/maps.json"))
             throw new InvalidDataException("Incomplete release.");
+        foreach (string required in new[] {Builder, Wardrobe, "Double Stitch/README.md", "Double Stitch/mod/fabric/colors.json"})
+            if (!files.ContainsKey(required)) throw new InvalidDataException("Missing " + required + ".");
+        foreach (string file in new[] {"collection.gd","headgear.gd","millinery.gd","picker.gd","mascots.gd","novelty.gd",
+                                      "spinner.gd","sweets.gd","lollipop.gd","lollipop.tscn","candy_icon.gd"})
+            if (!files.ContainsKey("Double Stitch/mod/" + file))
+                throw new InvalidDataException("Missing wardrobe file " + file + ".");
         foreach (string file in new[] {"register.gd","team_spawns.gd","intruder_starts.gd","vip_spawns.gd",
                                       "vip_spawns.tscn","sites.gd","defusal.gd","defusal_hud.gd","defusal.tscn",
                                       "gun_game.gd","gun_hud.gd","gun_game.tscn"})
@@ -175,59 +186,144 @@ internal static class Package {
         link.TargetPath = target;
         link.Arguments = "";
         link.WorkingDirectory = Root;
-        link.Description = "Open Standard Procedures with Defusal, Gun Game, Cash Run, Bank Raid and seven maps.";
+        link.Description = "Open Standard Procedures with Double Stitch, four modes and seven maps.";
         link.Save();
     }
 #endif
 
     static string GamePath { get { return Path.Combine(Root, "Game"); } }
-    static void PrepareGame() {
-        string cfg = Path.Combine(GamePath, "override.cfg");
+    static void NewText(string path, string value) {
+        using (var f = new FileStream(path,FileMode.CreateNew,FileAccess.Write,FileShare.None))
+        using (var w = new StreamWriter(f,Utf8)) w.Write(value);
+    }
+
+    static void CheckGame(string path, bool patched) {
+        Regular(path);
+        foreach (string file in Directory.GetFileSystemEntries(path)) {
+            Regular(file);
+            string name = Path.GetFileName(file);
+            if (Directory.Exists(file) || (name != "override.cfg" && !GameFiles.ContainsKey(name)))
+                throw new IOException("Unexpected item in the private game copy. Check " + file);
+        }
+        foreach (var pair in GameFiles) {
+            string digest = patched && pair.Key == PackName ? PatchedPack : pair.Value;
+            if (!Valid(Path.Combine(path,pair.Key),digest))
+                throw new IOException("Missing or changed private copy of " + pair.Key + ". Move the mod's Game folder aside and try again.");
+        }
+    }
+
+    // The builder reads the unmodified PCK and emits one fixed directory
+    // entry plus one replacement script. Only a newly created local file is
+    // written, even if something changes a link while the helper is running.
+    static void ApplyWardrobePatch(string stage) {
+        const int directoryOffset = 318443300;
+        const int entryLength = 32;
+        string patch = Path.Combine(stage,"lookup.patch");
+        string bundle = Path.Combine(stage,PackName);
+        string output = Path.Combine(stage,"prepared.part");
+        Regular(stage);
+        if (!File.Exists(patch)) throw new IOException("The wardrobe builder produced no patch. Check " + stage);
+        Regular(patch);
+        if (new FileInfo(patch).Length != 49516)
+            throw new InvalidDataException("Unexpected wardrobe patch size.");
+        byte[] data = File.ReadAllBytes(patch);
+        using (var hash = SHA256.Create())
+            if (BitConverter.ToString(hash.ComputeHash(data)).Replace("-","") != PatchDigest)
+                throw new InvalidDataException("Unexpected wardrobe patch. Check " + stage);
+        if (!Valid(bundle,GameFiles[PackName]))
+            throw new InvalidDataException("The private game pack changed during wardrobe preparation.");
+        using (var source = File.OpenRead(bundle))
+        using (var target = new FileStream(output,FileMode.CreateNew,FileAccess.Write,FileShare.None)) {
+            source.CopyTo(target);
+            target.Write(data,entryLength,data.Length-entryLength);
+            target.Position = directoryOffset;
+            target.Write(data,0,entryLength);
+        }
+        if (!Valid(output,PatchedPack))
+            throw new InvalidDataException("The locally prepared wardrobe failed verification. Check " + stage);
+        File.Replace(output,bundle,null);
+        File.Delete(patch);
+    }
+
+    static void BuildGame(string config) {
+        // prepare.gd also requires the exact SPDoubleStitch/Stage-* layout.
+        // Keep it under this release, separate from any standalone installation.
+        string parent = Path.Combine(Root,"SPDoubleStitch");
+        CheckDestination(parent);
+        bool createdParent = !Directory.Exists(parent);
+        Directory.CreateDirectory(parent);
+        Regular(parent);
+        string stage = Path.Combine(parent,"Stage-" + Guid.NewGuid().ToString("N"));
+        if (Directory.Exists(stage)) throw new IOException("Staging folder already exists.");
+        Directory.CreateDirectory(stage);
+        Regular(stage);
+        foreach (string name in GameFiles.Keys)
+            File.Copy(Path.Combine(Source,name),Path.Combine(stage,name),false);
+        CheckGame(stage,false);
+        string cfg = Path.Combine(stage,"override.cfg");
+        string builderPath = Path.Combine(Root,Builder).Replace('\\','/');
+        NewText(cfg,String.Join("\r\n",new[] {
+            "[application]", "config/name=\"SP Double Stitch Builder\"",
+            "[autoload]", "StitchBuilder=\"*" + builderPath + "\"", ""
+        }));
+        string log = Path.Combine(stage,"prepare.log");
+        var info = new ProcessStartInfo(Path.Combine(stage,GameExe),
+            "--headless --audio-driver Dummy --log-file prepare.log --quit-after 2") {
+            WorkingDirectory = stage, UseShellExecute = false, CreateNoWindow = true,
+            WindowStyle = ProcessWindowStyle.Hidden
+        };
+        using (var child = Process.Start(info)) {
+            if (child == null) throw new IOException("The wardrobe builder did not start.");
+            if (!child.WaitForExit(90000)) {
+                child.Kill();
+                throw new IOException("Wardrobe preparation timed out. Check " + log);
+            }
+            if (child.ExitCode != 0)
+                throw new IOException("Wardrobe preparation failed (" + child.ExitCode + "). Check " + log);
+        }
+        Regular(parent);
+        ApplyWardrobePatch(stage);
+        if (File.Exists(log)) {
+            Regular(log);
+            File.Delete(log);
+        }
+        Regular(cfg);
+        File.Delete(cfg);
+        NewText(cfg,config);
+        CheckGame(stage,true);
+        // A failed or interrupted run cannot be mistaken for a ready game.
+        Directory.Move(stage,GamePath);
+        if (createdParent && Directory.GetFileSystemEntries(parent).Length == 0)
+            Directory.Delete(parent,false);
+    }
+
+    static void PrepareGame(Action<string> status) {
+        string cfg = Path.Combine(GamePath,"override.cfg");
         string normalized = Path.GetFullPath(Root).TrimEnd('\\').Replace('\\','/');
         string config = String.Join("\r\n", new[] {
             Marker, "[application]", "run/flush_stdout_on_print=true",
-            "config/name=\"Standard Procedures - Cash Run Map Pack\"",
+            "config/name=\"Standard Procedures - Cash Run Map Pack 1.5\"",
             "[input_devices]", "compatibility/windows/disable_raw_event_bulk_processing=true",
             "[autoload]",
             "BankRaid=\"*" + normalized + "/Sperm Bank/mod/register.gd\"",
             "CashRun=\"*" + normalized + "/Cash Run/mod/register.gd\"",
             "MapPack=\"*" + normalized + "/Intruder Maps/mod/register.gd\"",
-            "GameModes=\"*" + normalized + "/Game Modes/mod/register.gd\"", ""
+            "GameModes=\"*" + normalized + "/Game Modes/mod/register.gd\"",
+            "DoubleStitch=\"*" + normalized + "/" + Wardrobe + "\"", ""
         });
-        if (Directory.Exists(GamePath)) {
-            Regular(GamePath);
-            foreach (var item in Directory.GetFileSystemEntries(GamePath)) {
-                Regular(item);
-                string name = Path.GetFileName(item);
-                if (Directory.Exists(item) || (name != "override.cfg" && !GameFiles.ContainsKey(name)))
-                    throw new IOException("Unexpected item in the mod's Game folder. Move that folder aside and try again.");
-            }
-            if (!File.Exists(cfg)) throw new IOException("The Game folder is already in use. Extract into a new folder.");
-            Regular(cfg);
-            using (var r = File.OpenText(cfg))
-                if (r.ReadLine() != Marker) throw new IOException("Unrecognized Game folder. Choose a clean folder.");
-        } else {
-            Directory.CreateDirectory(GamePath);
-            using (var f = new FileStream(cfg, FileMode.CreateNew, FileAccess.Write))
-            using (var w = new StreamWriter(f,Utf8)) w.Write(config);
+        if (!Directory.Exists(GamePath)) {
+            status("Preparing Double Stitch in a private copy of the game...");
+            BuildGame(config);
+            return;
         }
-        foreach (var pair in GameFiles) {
-            string path = Path.Combine(GamePath,pair.Key);
-            if (!File.Exists(path)) {
-                string temp = path + "." + Guid.NewGuid().ToString("N") + ".part";
-                try {
-                    File.Copy(Path.Combine(Source,pair.Key),temp,false);
-                    File.Move(temp,path);
-                } finally {
-                    if (File.Exists(temp)) File.Delete(temp);
-                }
-            }
-            if (!Valid(path,pair.Value))
-                throw new IOException("Unexpected copy of " + pair.Key + ". Move the mod's Game folder aside and try again.");
-        }
+        status("Verifying the prepared game and wardrobe...");
+        CheckGame(GamePath,true);
+        if (!File.Exists(cfg)) throw new IOException("The Game folder is already in use. Extract into a new folder.");
+        using (var r = File.OpenText(cfg))
+            if (r.ReadLine() != Marker) throw new IOException("Unrecognized Game folder. Choose a clean folder.");
         if (File.ReadAllText(cfg) != config) {
-            string temp = cfg + "." + Guid.NewGuid().ToString("N") + ".tmp";
-            File.WriteAllText(temp,config,Utf8);
+            string temp = Path.Combine(Root,"settings-" + Guid.NewGuid().ToString("N") + ".tmp");
+            NewText(temp,config);
             File.Replace(temp,cfg,null);
         }
     }
@@ -249,7 +345,7 @@ internal static class Package {
         foreach (var pair in GameFiles)
             if (!Valid(Path.Combine(Source,pair.Key),pair.Value))
                 throw new IOException("Check " + pair.Key + ". This release needs the original Windows Steam build 27543873 (1.0.6).");
-        status("Checking four modes and all seven maps...");
+        status("Checking Double Stitch, four modes and seven maps...");
         var files = Manifest();
 #if SETUP
         if (!Directory.Exists(Root)) Unpack(files);
@@ -257,8 +353,7 @@ internal static class Package {
 #else
         CheckFiles(Root,files);
 #endif
-        status("Preparing a separate copy of Standard Procedures...");
-        PrepareGame();
+        PrepareGame(status);
 #if SETUP
         if (shortcut) Shortcut();
 #endif

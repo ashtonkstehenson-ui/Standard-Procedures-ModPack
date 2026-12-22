@@ -1,8 +1,8 @@
-# Standard Procedures ModPack 1.4.2
+# Standard Procedures ModPack 1.5.0
 
-**Defusal** and **Gun Game** join Cash Run and Bank Raid. Both new modes work on all seven community maps. Defusal also uses Street and Firm. Gun Game adds Street, Firm, District and Pipes.
+**Double Stitch** adds 125 wearable choices for Zelenomash and SMOG. The same launcher includes Defusal, Gun Game, Cash Run, Bank Raid, all seven community maps and the Windows mouse fix.
 
-[**Windows installer**](https://github.com/ashtonkstehenson-ui/Standard-Procedures-ModPack/releases/download/v1.4.2/Cash-Run-Map-Pack-1.4.2-Setup.exe) · [Portable ZIP](https://github.com/ashtonkstehenson-ui/Standard-Procedures-ModPack/releases/download/v1.4.2/Cash-Run-Map-Pack-1.4.2.zip) · [Checksums](https://github.com/ashtonkstehenson-ui/Standard-Procedures-ModPack/releases/download/v1.4.2/SHA256SUMS.txt)
+[**Windows installer**](https://github.com/ashtonkstehenson-ui/Standard-Procedures-ModPack/releases/download/v1.5.0/Cash-Run-Map-Pack-1.5.0-Setup.exe) · [Portable ZIP](https://github.com/ashtonkstehenson-ui/Standard-Procedures-ModPack/releases/download/v1.5.0/Cash-Run-Map-Pack-1.5.0.zip) · [Checksums](https://github.com/ashtonkstehenson-ui/Standard-Procedures-ModPack/releases/download/v1.5.0/SHA256SUMS.txt)
 
 Sign in with an invited GitHub account to download. Use the same version as your friends.
 
@@ -12,10 +12,16 @@ Sign in with an invited GitHub account to download. Use the same version as your
 
 Use **Standard Procedures 1.0.6**, Steam build **27543873**. Sign in to Steam and close the game. You only need one package. No separate loader, Python, Workshop subscription or Intruder installation is required. Check the unsigned installer or ZIP against the supplied SHA256SUMS.txt before opening it.
 
-* **Installer** — Run `Cash-Run-Map-Pack-1.4.2-Setup.exe`. If needed, browse to the folder containing `Standard_Procedures.exe`. Choose **Install**, then **Play**. The optional **Cash Run Map Pack 1.4.2** desktop shortcut opens the pack.
-* **Portable** — Extract the whole `Cash-Run-Map-Pack-1.4.2.zip` to a fresh writable folder outside Steam. Open **Play Cash Run.cmd** beside **Play.exe** in the root folder. The same command works in a complete source checkout after a matching build.
+* **Installer** — Run `Cash-Run-Map-Pack-1.5.0-Setup.exe`. If needed, browse to the folder containing `Standard_Procedures.exe`. Choose **Install**, then **Play**. The optional **Cash Run Map Pack 1.5.0** desktop shortcut opens the pack.
+* **Portable** — Extract the whole `Cash-Run-Map-Pack-1.5.0.zip` to a fresh writable folder outside Steam. Open **Play Cash Run.cmd** beside **Play.exe** in the root folder. The same command works in a complete source checkout after a matching build.
 
-Look for **CASH RUN / 4 MODES / 7 MAPS** above **HOST**. The launcher creates an isolated copy of the game. Starting the original game from Steam still opens vanilla. Keep previous releases separate. See the [installation checklist](AI-INSTALL.md).
+Look for **CASH RUN / 4 MODES / 7 MAPS / DOUBLE STITCH** above **HOST**. The launcher creates an isolated copy of the game. First preparation briefly runs that copy without a window to enable the wardrobe. The new 1.5 profile starts fresh so older releases can still read their original outfit settings. Starting the original game from Steam still opens vanilla. Keep previous releases separate. See the [installation checklist](AI-INSTALL.md).
+
+## Choose a look
+
+Open **Customize**, choose your team and try the quick outfits on the right. Zelenomash has 94 selections and SMOG has 84. Mix pieces from different pages, cycle the fabrics and click **Apply Changes** before joining a lobby.
+
+For the propeller beanie, pick **Zelenomash → Accessory → Silly → 13**. Whirlybird gives its wearer a giant rainbow lollipop at spawn. Hold the item action for that hand and move the mouse to swing it harmlessly. Put it away with **Z** to free a hand. See the [wardrobe guide](Double%20Stitch/README.md) for controls and all seven novelty hats.
 
 ### Built-in Windows mouse fix
 
@@ -32,7 +38,7 @@ The setting applies only to the modded copy. The intermittent turning issue stil
 
 ## Start a match
 
-Choose **Host → Offline** for solo practice. For a private match, everyone must launch 1.4.2 before joining through Steam. The host picks the mode and map, then holds **Start**. Choose a team and hold **Start Round**. The lobby stays friends-only and modded. Separate-account multiplayer has yet to be tested.
+Choose **Host → Offline** for solo practice. For a private match, everyone must launch 1.5.0 before joining through Steam. The host picks the mode and map, then holds **Start**. Choose a team and hold **Start Round**. The lobby stays friends-only and modded. Separate-account multiplayer has yet to be tested.
 
 ### Team starts
 
@@ -110,19 +116,19 @@ See the [Intruder map controls and limits](Intruder%20Maps/README.md), [Sperm Ba
 
 ## Troubleshooting and removal
 
-- **Missing the banner?** Close the game and open **Play Cash Run.cmd** from this pack. The installer places it in `%LOCALAPPDATA%\Standard Procedures Mods\Cash Run Map Pack\1.4.2`. Earlier shortcuts can still open older versions. To confirm this build, open `Game\override.cfg` in the prepared pack. The first line should read `; Cash Run Map Pack 1.4.2`.
-- **Checking without starting a match?** Open Command Prompt in the launcher folder and run `".\Play Cash Run.cmd" --prepare-only`. A successful check returns exit code 0 and prepares the separate game copy without launching it.
+- **Missing the banner?** Close the game and open **Play Cash Run.cmd** from this pack. The installer places it in `%LOCALAPPDATA%\Standard Procedures Mods\Cash Run Map Pack\1.5.0`. Earlier shortcuts can still open older versions. To confirm this build, open `Game\override.cfg` in the prepared pack. The first line should read `; Cash Run Map Pack 1.5.0`.
+- **Checking without starting a match?** Open Command Prompt in the launcher folder and run `".\Play Cash Run.cmd" --prepare-only`. A successful check returns exit code 0 and prepares the separate game copy without starting a playable session.
 - **Game folder missing?** Use the command below with your actual Steam game path. The launcher reads the original files and prepares an isolated copy in `Game` beside the command file. Your Steam game files stay unchanged.
 
 ```bat
 ".\Play Cash Run.cmd" --game-dir "D:\SteamLibrary\steamapps\common\Standard Procedures"
 ```
 
-To uninstall, close the game and remove only the installed `1.4.2` folder or the extracted portable folder, plus the shortcut if present. The `Game` copy is inside that folder. Keep settings and logs in `%APPDATA%\Godot\app_userdata\Standard Procedures - Cash Run Map Pack`.
+To uninstall, close the game and remove only the installed `1.5.0` folder or the extracted portable folder, plus the shortcut if present. The `Game` copy is inside that folder. Keep settings and logs in `%APPDATA%\Godot\app_userdata\Standard Procedures - Cash Run Map Pack 1.5`.
 
 ## Compatibility and credits
 
-Scripted offline checks covered both new modes and the original objectives. Some automated sessions crashed during shutdown after returning to the menu. A shutdown fault with the same Windows signature also occurred in the original game.
+Scripted offline checks covered the wardrobe and all four modes. Some automated sessions crashed during shutdown after returning to the menu. A shutdown fault with the same Windows signature also occurred in the original game.
 
 The six Intruder scenes use Standard Procedures movement and weapons. Their doorways are open. Original scripted events, locks, breakable glass, swimming, elevators and tutorial prompts are omitted. Lighting, foliage and materials can differ from the originals.
 

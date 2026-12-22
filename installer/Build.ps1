@@ -15,7 +15,7 @@ $BankRepo = Join-Path $CashRepo 'Sperm Bank'
 $MapDir = Join-Path $BankRepo 'Local'
 $Intruder = Join-Path $CashRepo 'Intruder Maps'
 $OutputDir = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($OutputDir)
-$base = 'Cash-Run-Map-Pack-1.4.2'
+$base = 'Cash-Run-Map-Pack-1.5.0'
 $prefix = 'Cash Run Map Pack/'
 $utf8 = [Text.UTF8Encoding]::new($false)
 $tempRoot = (Get-Item -LiteralPath ([IO.Path]::GetTempPath())).FullName.TrimEnd('\')
@@ -40,6 +40,29 @@ function Add-PayloadFile([string]$Source, [string]$Relative, [string]$Expected) 
     $actual = Get-PayloadHash $target
     if ($Expected -and $actual -ne $Expected) { throw "Checksum mismatch for $Relative" }
     $hashes[$Relative] = $actual
+}
+
+# Walk the wardrobe one directory at a time so that a junction is rejected
+# before descent. Include runtime art and code only, never a local Game copy.
+function Add-WardrobeDirectory([string]$Relative) {
+    $dir = Get-Item -LiteralPath (Join-Path $CashRepo $Relative) -Force
+    if (!$dir.PSIsContainer -or ($dir.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
+        throw "Expected a regular wardrobe directory at $Relative"
+    }
+    foreach ($entry in (Get-ChildItem -LiteralPath $dir.FullName -Force)) {
+        $path = "$Relative/$($entry.Name)"
+        if ($entry.Name -cnotmatch '^[a-zA-Z0-9_+-][a-zA-Z0-9_ +.-]*$' -or $entry.Name.Contains('..') -or
+                ($entry.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
+            throw "Unexpected wardrobe entry at $path"
+        }
+        if ($entry.PSIsContainer) {
+            Add-WardrobeDirectory $path
+        } elseif ($entry.Extension -cin '.gd','.tscn','.png','.json','.gdshader','.tres') {
+            Add-PayloadFile $entry.FullName $path
+        } else {
+            throw "Unexpected file in the wardrobe runtime at $path"
+        }
+    }
 }
 
 function Write-PayloadList {
@@ -105,6 +128,29 @@ try {
         Add-PayloadFile (Join-Path $CashRepo $name) $name
     }
 
+    foreach ($name in 'Double Stitch', 'Double Stitch/tools') {
+        $dir = Get-Item -LiteralPath (Join-Path $CashRepo $name) -Force
+        if (!$dir.PSIsContainer -or ($dir.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
+            throw "Expected a regular directory at $name"
+        }
+    }
+    foreach ($name in 'Double Stitch/README.md','Double Stitch/tools/prepare.gd') {
+        Add-PayloadFile (Join-Path $CashRepo $name) $name
+    }
+    Add-WardrobeDirectory 'Double Stitch/mod'
+    foreach ($name in 'wardrobe.gd','collection.gd','picker.gd','headgear.gd','millinery.gd','mascots.gd','novelty.gd',
+            'spinner.gd','sweets.gd','lollipop.gd','lollipop.tscn','candy_icon.gd','fabric/colors.json') {
+        if (!$hashes.ContainsKey("Double Stitch/mod/$name")) { throw "Missing Double Stitch file $name" }
+    }
+    $swatches = Get-Content -LiteralPath (Join-Path $payload 'Double Stitch/mod/fabric/colors.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+    if (@($swatches.PSObject.Properties).Count -eq 0) { throw 'Missing fabric swatches.' }
+    foreach ($swatch in $swatches.PSObject.Properties) {
+        if ($swatch.Name -cnotmatch '^[a-zA-Z0-9_-]+$' -or [string]$swatch.Value -notmatch '^[a-f0-9]{6}$' -or
+                !$hashes.ContainsKey("Double Stitch/mod/fabric/$($swatch.Name).png")) {
+            throw "Check Double Stitch fabric $($swatch.Name)"
+        }
+    }
+
     # Explicit allowlists exclude local developer files, loaders and test scripts.
     $bankFiles = @('balloon.gd','balloon.tscn','bank.tscn','cables.gd','case.gd','case.tscn',
         'case_board.gd','doors.gd','level.gd','map_root.gd','pickups.gd','pickups_decoy.gd',
@@ -152,7 +198,7 @@ try {
         Add-PayloadFile (Join-Path $Intruder "mod\$name") "Intruder Maps/mod/$name"
     }
     $manifest = Get-Content -Raw -LiteralPath "$payload\Intruder Maps\maps.json" | ConvertFrom-Json
-    if ($manifest.version -cne '1.0.6-cr7maps142') { throw 'Check the lobby version in maps.json.' }
+    if ($manifest.version -cne '1.0.6-cr7maps150') { throw 'Check the lobby version in maps.json.' }
     $maps = $manifest.maps
     if (($maps.id -join ',') -cne 'mountainside,riverside,cliffside,headquarters,tutorial,cleanlevel3') {throw "Invalid map order"}
     $count = 0

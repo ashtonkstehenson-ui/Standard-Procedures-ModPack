@@ -1,0 +1,27 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://objects/items/melee/melee_baton.tscn" id="1"]
+[ext_resource type="Script" path="lollipop.gd" id="2"]
+
+[node name="lollipop" instance=ExtResource("1")]
+script = ExtResource("2")
+id = "ds_lollipop"
+inventory_name = "LOLLIPOP"
+description = "Rainbow swirl. Hold item action and move the mouse to wave it around. Does no damage."
+holding_offset = Vector3(-0.04, -0.1, 0.417)
+mass = 0.14
+carry_mass = 0.0
+inventory_size = 1
+icon_type = 0
+can_stow = true
+use_offhand = false
+can_take_bullet_damage = false
+can_take_environmental_damage = false
+is_flammable = false
+throw_velocity_multiplier = 0.0
+damage = 0.0
+bounceback = 0.0
+knockback = 0.0
+damage_speed_threshold = 1000000.0
+collision_layer = 0
+collision_mask = 1

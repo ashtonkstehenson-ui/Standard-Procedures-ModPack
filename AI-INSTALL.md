@@ -1,28 +1,30 @@
-# Install Cash Run Map Pack 1.4.2 with an AI assistant
+# Install Cash Run Map Pack 1.5.0 with an AI assistant
 
 ## Prompt to copy
 
-> Help me install Cash Run Map Pack 1.4.2 for Standard Procedures from my supplied package. Ask before downloading, installing, closing a running game or launching anything. Check my Steam build and verify the chosen release package against SHA256SUMS.txt. Use one installer for all seven maps unless I prefer the portable ZIP. Leave my original Steam files, mods and settings intact. Stop on a mismatch or security warning. Tell me where Play Cash Run.cmd is and which checks passed.
+> Help me install Cash Run Map Pack 1.5.0 for Standard Procedures from my supplied package. Ask before downloading, installing, closing a running game or launching anything. Check my Steam build and verify the chosen release package against SHA256SUMS.txt. Use one installer for all seven maps unless I prefer the portable ZIP. Leave my original Steam files, mods and settings intact. Stop on a mismatch or security warning. Tell me where Play Cash Run.cmd is and which checks passed.
 
 ## Verify the package
 
 1. Confirm Windows x64 and **Standard Procedures 1.0.6** from Steam, app **3585490**, build **27543873**. Check `steamapps\appmanifest_3585490.acf` in the game's library. Keep Steam signed in and close the game with the player's approval.
-2. Obtain permission before downloading anything. Use the supplied Cash-Run-Map-Pack-1.4.2-Setup.exe or Cash-Run-Map-Pack-1.4.2.zip. Each contains the seven community maps, Defusal, Gun Game, Cash Run and Bank Raid. No additional mod, Workshop subscription, Intruder installation, Python or administrator access is needed.
+2. Obtain permission before downloading anything. Use the supplied Cash-Run-Map-Pack-1.5.0-Setup.exe or Cash-Run-Map-Pack-1.5.0.zip. Each contains Double Stitch, the seven community maps, Defusal, Gun Game, Cash Run and Bank Raid. No additional mod, Workshop subscription, Intruder installation, Python or administrator access is needed.
 3. Compare the complete SHA-256 of the selected file with its matching entry in the supplied SHA256SUMS.txt. In PowerShell, replace the example path with the actual downloaded file.
 
 ```powershell
-Get-FileHash -Algorithm SHA256 -LiteralPath 'C:\Downloads\Cash-Run-Map-Pack-1.4.2-Setup.exe'
+Get-FileHash -Algorithm SHA256 -LiteralPath 'C:\Downloads\Cash-Run-Map-Pack-1.5.0-Setup.exe'
 ```
 
 The Windows executables are unsigned. The checksum verifies file integrity. Leave system protections enabled. Stop on security warnings, unexpected elevation requests or mismatches. GitHub's **Code → Download ZIP** also runs after extraction, but its hash differs from the release ZIP. Use the named release for this checksum check.
 
 ## Install one copy
 
-**Setup** — With approval, run `Cash-Run-Map-Pack-1.4.2-Setup.exe`. If needed, browse to the folder containing the original `Standard_Procedures.exe`. Choose **Install** and create the optional desktop shortcut if wanted. It should target `%LOCALAPPDATA%\Standard Procedures Mods\Cash Run Map Pack\1.4.2\Play Cash Run.cmd`. Use **Play** only with launch approval.
+**Setup** — With approval, run `Cash-Run-Map-Pack-1.5.0-Setup.exe`. If needed, browse to the folder containing the original `Standard_Procedures.exe`. Choose **Install** and create the optional desktop shortcut if wanted. It should target `%LOCALAPPDATA%\Standard Procedures Mods\Cash Run Map Pack\1.5.0\Play Cash Run.cmd`. Use **Play** only with launch approval.
 
 **Portable** — Check the ZIP for unsafe paths, duplicate entries and links. With approval, extract the whole archive to a fresh writable folder outside Steam. Use the root **Play Cash Run.cmd** beside `Play.exe`. Keep the extracted layout intact. Do not merge it with an older mod folder.
 
-## Prepare without starting the game
+## Prepare without opening a playable session
+
+The first preparation runs the local copy briefly in headless mode to enable the wardrobe. Allow for this when requesting launch approval. Later checks verify the prepared files.
 
 With permission to run the launcher, open **Command Prompt** in the folder containing **Play Cash Run.cmd**. Run these lines separately.
 
@@ -31,7 +33,7 @@ With permission to run the launcher, open **Command Prompt** in the folder conta
 echo %ERRORLEVEL%
 ```
 
-Require exit code **0** and confirm that the launcher prepared an isolated `Game` folder beside the command file. Confirm that `Game\override.cfg` starts with `; Cash Run Map Pack 1.4.2`. In that file, check that `[input_devices]` has `compatibility/windows/disable_raw_event_bulk_processing=true`. The root launcher includes the Windows mouse workaround. Leave the Steam copy and any older helper utility untouched. This verifies preparation only. It does not establish that a map loaded.
+Require exit code **0** and confirm that the launcher prepared an isolated `Game` folder beside the command file. Confirm that `Game\override.cfg` starts with `; Cash Run Map Pack 1.5.0`. In that file, check that `[input_devices]` has `compatibility/windows/disable_raw_event_bulk_processing=true`. The root launcher includes the Windows mouse workaround. Leave the Steam copy and any older helper utility untouched. This verifies preparation only. It does not establish that a map loaded.
 
 If Steam detection fails, substitute the player's actual game folder and repeat the check. The `--game-dir` option supplies the original game as a read-only source. Keep the mod pack and the Steam game in separate folders.
 
@@ -45,10 +47,11 @@ Report any other error exactly. Preserve existing files and avoid bypassing chec
 
 With launch approval, open the new shortcut or double-click **Play Cash Run.cmd**. For a custom Steam path, repeat the working command without `--prepare-only`.
 
-- Check for **CASH RUN / 4 MODES / 7 MAPS** above **HOST**. Launching from the Steam library opens the original game.
+- Check for **CASH RUN / 4 MODES / 7 MAPS / DOUBLE STITCH** above **HOST**. Launching from the Steam library opens the original game.
+- In **Customize**, confirm that both teams have four pages per row and the Quick outfits list. Apply a selection only if requested.
 - Choose **Host → Offline**. Try **DEFUSAL**, **GUN GAME** and **CASH RUN** in turn. Confirm Mountainside, Riverside, Cliffside, Headquarters, Tutorial, CleanLevel3 and Sperm Bank are available. Check that **BANK RAID** can be selected with **Sperm Bank**. Only the host controls the selections.
 - Report the exact command-file path, hash result, preparation status and in-game checks actually completed. If launch permission was withheld, leave the game closed and report startup as unverified.
 
 Every friend should open the same release before joining a private lobby through Steam. Live multiplayer remains unverified. Some earlier automated tests crashed during shutdown.
 
-For removal, get approval and close the game. Remove only the installed `1.4.2` folder or extracted portable folder, including its dedicated `Game` copy, and the matching shortcut. Preserve `%APPDATA%\Godot\app_userdata\Standard Procedures - Cash Run Map Pack`.
+For removal, get approval and close the game. Remove only the installed `1.5.0` folder or extracted portable folder, including its dedicated `Game` copy, and the matching shortcut. Preserve `%APPDATA%\Godot\app_userdata\Standard Procedures - Cash Run Map Pack 1.5`.

@@ -10,7 +10,7 @@ func run_matches():
 		var row = lobby.gamemode_picker_vbox.get_child(i)
 		if not check(row.select_button.text == ["DEFUSAL", "GUN GAME", "CASH RUN", "BANK RAID"][i], "mode row " + str(i + 1)):
 			return
-	if not check(ProjectSettings.get_setting("application/config/version") == "1.0.6-cr7maps142", "combined version"):
+	if not check(ProjectSettings.get_setting("application/config/version") == "1.0.6-cr7maps150", "combined version"):
 		return
 	if not check(ProjectSettings.get_setting("input_devices/compatibility/windows/disable_raw_event_bulk_processing", false) == true, "Windows mouse fix active at startup"):
 		return
@@ -96,6 +96,7 @@ func start(defender: bool):
 	human = Globals.get_human_by_id(Network.steam_id)
 	if not check(mode.current_phase == mode.PHASE.INGAME and is_instance_valid(human) and human.alive and human.is_grounded and mode.hud.visible, "live grounded player and HUD"):
 		return
+	verify_silly(human,mode.gamemode_reference.name+" initial",mode.issued[Network.steam_id][0] if mode.gamemode_reference.name=="GUN GAME" else null)
 	await shot(mode.level.level_reference.name + "-" + mode.gamemode_reference.name + "-live")
 
 func next_round():
@@ -214,3 +215,4 @@ func guns():
 	await frames(235)
 	var fresh: Human = Globals.get_human_by_id(id)
 	check(is_instance_valid(fresh) and fresh.alive and fresh.is_grounded and mode.issued[id][0].is_attached and mode.scores[id] == 0, "respawn and re-equip")
+	verify_silly(fresh,"Gun Game respawn",mode.issued[id][0])

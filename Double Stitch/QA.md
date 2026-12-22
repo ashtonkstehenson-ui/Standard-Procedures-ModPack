@@ -1,0 +1,34 @@
+# Double Stitch verification
+
+![Whirlybird in Customize](../images/06-Whirlybird.png)
+
+![Duck Patrol in Customize](../images/07-Duck-Patrol.png)
+
+![Large rainbow lollipop in Street Freeplay](../images/08-Lollipop.png)
+
+## Pack 1.5.0
+
+The 625-file portable archive and installer were built together. Both passed fresh preparation and repeat verification, the shortcut check, the mouse setting, all five autoloads in order, and rejection of altered scripts and an altered game copy. A rendered startup of the prepared portable copy reached the menu with version `1.0.6-cr7maps150` and exited cleanly on repeat. The first hidden startup was stopped while it appeared unresponsive.
+
+| Offline run | Combinations | Checks |
+| --- | ---: | ---: |
+| Default gear | 28 | 457 |
+| Silly outfits after cleanup fix | 28 | 623 |
+
+The matrix includes seven Cash Run maps, Bank Raid on Sperm Bank, nine Defusal maps and eleven Gun Game maps. Each returned to the lobby. The Silly pass checked the meshes on 48 live spawns. All 39 Whirlybird spawns had one candy, while the nine SMOG spawns had none. The 22 Gun Game spawns and respawns kept the pistol in the right hand and candy in the left. A separate five-respawn check also found one lollipop in the world after another 15 seconds.
+
+For source regression checks, use the isolated SP Pack Lab profile as in the [base tests](../Cash%20Run/tests/check_seven.gd). Set MP_RESULTS to an existing empty directory for each run. Add the test as the final autoload in the prepared **test copy** only. Run check_seven.gd and [modes.gd](../Game%20Modes/tests/modes.gd) once each with default gear and again with the environment variable DS_SILLY set to 1. Both passes should finish with RESULT complete. Inspect the exit code separately.
+
+## Wardrobe
+
+Tested on Windows with Standard Procedures 1.0.6 build 27543873. The rendered Customize pass selected all 178 entries, tested all 23 quick outfits and checked the first and last choices in 245 fabric and finish controls on the 125 new items. The test verified actual active meshes and materials, then saved non-default selections through Apply Changes. Both teams restored their choices in separate Street Freeplay sessions.
+
+The fit review covered every addition using 469 dressing-room images. The outfit views include front, back, both sides and a weapon pose. Headwear has four additional close-ups. Corrections included closing open collars, adjusting the way patterns wrap at sleeves and legs, tucking fabric under armor, and checking helmet clearances. These views cover representative pairings. Some hand or fabric overlap may still occur in animated poses and untested combinations.
+
+## Whirlybird
+
+The blades rotated and the wearer's camera excluded the hat and propeller. A gas mask removed the incompatible hat. A Zelenomash player spawned holding one lollipop. The native arm motion test moved it through a swing while damage, knockback, contact layers and the hit cast stayed off. Inventory icon lookup also passed. Bubble Trouble and SMOG spawned with zero lollipops.
+
+## Known limits
+
+Scripted offline sessions sometimes crashed after completing the assertions and leaving the lobby. A stock Street control also faulted on shutdown. This remains unresolved. The dummy graphics backend sometimes reported shader or material diagnostics. Rendered catalog verification completed with zero failed checks and a clean exit. Separate Steam accounts, late joins and internet play remain unverified.

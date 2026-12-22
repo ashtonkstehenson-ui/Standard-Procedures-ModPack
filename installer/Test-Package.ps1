@@ -1,4 +1,4 @@
-# Exercise the installer and portable launcher without starting the game.
+# Both first runs invoke the local headless wardrobe builder. No interactive game starts.
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)][string]$OutputDir,
@@ -8,8 +8,12 @@ $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $OutputDir = (Get-Item -LiteralPath $OutputDir).FullName
 $GameDir = (Get-Item -LiteralPath $GameDir).FullName
+$originalPack = 'D53AF1F44750FF00CBD704115952DD8DEB0A3FEAFAD597D9C4FB5069C3893D09'
+$patchedPack = '68C27D7A0CFBE5223B9653A513BC2B64B0000CE96FBB350430F0393FF62C7F76'
+$sourcePck = Join-Path $GameDir 'Standard_Procedures.pck'
+if ((Get-FileHash -LiteralPath $sourcePck).Hash -ne $originalPack) { throw 'Wrong source game pack.' }
 $title = 'Cash Run Map Pack'
-$version = '1.4.2'
+$version = '1.5.0'
 $base = "Cash-Run-Map-Pack-$version"
 $hashes = Get-Content -LiteralPath (Join-Path $OutputDir 'SHA256SUMS.txt')
 foreach ($name in "$base-Setup.exe","$base.zip") {
@@ -38,8 +42,26 @@ foreach ($pack in $installed,$portable) {
             throw "Missing $file in $pack"
         }
     }
+    $wardrobe = Join-Path $pack 'Double Stitch'
+    foreach ($name in 'README.md','tools/prepare.gd','mod/wardrobe.gd','mod/collection.gd','mod/picker.gd',
+            'mod/novelty.gd','mod/mascots.gd','mod/millinery.gd','mod/headgear.gd','mod/spinner.gd',
+            'mod/lollipop.gd','mod/lollipop.tscn','mod/candy_icon.gd','mod/sweets.gd','mod/fabric/colors.json') {
+        if (!(Test-Path -LiteralPath (Join-Path $wardrobe $name) -PathType Leaf)) { throw "Missing $name in $wardrobe" }
+    }
+    $swatches = Get-Content -LiteralPath (Join-Path $wardrobe 'mod/fabric/colors.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+    foreach ($swatch in $swatches.PSObject.Properties) {
+        if (!(Test-Path -LiteralPath (Join-Path $wardrobe "mod/fabric/$($swatch.Name).png") -PathType Leaf)) {
+            throw "Missing fabric $($swatch.Name) in $wardrobe"
+        }
+    }
+    foreach ($entry in (Get-ChildItem -LiteralPath $wardrobe -File -Recurse -Force)) {
+        $relative = $entry.FullName.Substring($wardrobe.Length+1).Replace('\','/')
+        if ($relative -notin 'README.md','tools/prepare.gd' -and !$relative.StartsWith('mod/')) {
+            throw "Unexpected standalone file $relative"
+        }
+    }
     $manifest = Get-Content -LiteralPath (Join-Path $pack 'Intruder Maps\maps.json') -Raw | ConvertFrom-Json
-    if ($manifest.version -cne '1.0.6-cr7maps142') { throw "Incorrect lobby version in $pack" }
+    if ($manifest.version -cne '1.0.6-cr7maps150') { throw "Incorrect lobby version in $pack" }
     $maps = Join-Path $pack 'Intruder Maps\Maps'
     if (@(Get-ChildItem -File -Recurse -LiteralPath $maps).Count -ne 363) { throw "Incorrect map asset count in $pack" }
     $vents = @{mountainside=14; riverside=8; cliffside=4; headquarters=6; tutorial=1; cleanlevel3=0}
@@ -53,14 +75,15 @@ foreach ($pack in $installed,$portable) {
         "; $title $version",
         '[application]',
         'run/flush_stdout_on_print=true',
-        'config/name="Standard Procedures - Cash Run Map Pack"',
+        'config/name="Standard Procedures - Cash Run Map Pack 1.5"',
         '[input_devices]',
         'compatibility/windows/disable_raw_event_bulk_processing=true',
         '[autoload]',
         ('BankRaid="*' + $root + '/Sperm Bank/mod/register.gd"'),
         ('CashRun="*' + $root + '/Cash Run/mod/register.gd"'),
         ('MapPack="*' + $root + '/Intruder Maps/mod/register.gd"'),
-        ('GameModes="*' + $root + '/Game Modes/mod/register.gd"')
+        ('GameModes="*' + $root + '/Game Modes/mod/register.gd"'),
+        ('DoubleStitch="*' + $root + '/Double Stitch/mod/wardrobe.gd"')
     ) -join [Environment]::NewLine
     foreach ($pass in 1,2) {
         # Setup already prepared its copy once. Check it before running Play.exe.
@@ -71,8 +94,17 @@ foreach ($pack in $installed,$portable) {
         if ([IO.File]::ReadAllText($config) -cne ($expected + [Environment]::NewLine)) {
             throw "Unexpected profile, mouse workaround or autoload order after preparation $pass in $pack"
         }
+        $copyPck = Join-Path $pack 'Game\Standard_Procedures.pck'
+        if ((Get-FileHash -LiteralPath $copyPck).Hash -ne $patchedPack) { throw "Wrong prepared pack in $pack" }
+        $stamp = (Get-Item -LiteralPath $copyPck).LastWriteTimeUtc
+        if ($pass -eq 1) { $firstStamp = $stamp }
+        elseif ($stamp -ne $firstStamp) { throw "Repeated preparation rebuilt $copyPck" }
+        if ((Test-Path -LiteralPath (Join-Path $pack 'SPDoubleStitch')) -or
+                @(Get-ChildItem -LiteralPath (Join-Path $pack 'Game') -Force).Count -ne 6) {
+            throw "Unexpected staging files in $pack"
+        }
     }
-    foreach ($name in 'Standard_Procedures.exe','Standard_Procedures.pck','steam_api64.dll',
+    foreach ($name in 'Standard_Procedures.exe','steam_api64.dll',
             'libdd3d.windows.template_release.x86_64.dll','libgodotsteam.windows.template_release.x86_64.dll') {
         $source = (Get-FileHash -LiteralPath (Join-Path $GameDir $name)).Hash
         $copy = (Get-FileHash -LiteralPath (Join-Path $pack "Game\$name")).Hash
@@ -80,18 +112,28 @@ foreach ($pack in $installed,$portable) {
     }
 }
 
-# Change only the disposable portable copy. Restore it for offline tests.
-$siteFile = Join-Path $portable 'Game Modes\mod\sites.gd'
-$original = [IO.File]::ReadAllBytes($siteFile)
-try {
-    [IO.File]::AppendAllText($siteFile, '# verification test')
-    $log = Join-Path $test 'rejection.txt'
-    $argsList = '--prepare-only --game-dir "' + $GameDir + '"'
-    $process = Start-Process -FilePath (Join-Path $portable 'Play.exe') -ArgumentList $argsList -RedirectStandardError $log -Wait -PassThru -WindowStyle Hidden
-    if ($process.ExitCode -ne 1 -or !(Select-String -LiteralPath $log -SimpleMatch 'Missing or changed Game Modes/mod/sites.gd.')) {
-        throw "Unexpected result for a changed site list. Check $log"
+# Append to the disposable portable copy only. Restore each file even on failure.
+function Test-PackageRejection([string]$Relative, [string]$Expected) {
+    $target = Join-Path $portable $Relative
+    $length = (Get-Item -LiteralPath $target).Length
+    $digest = (Get-FileHash -LiteralPath $target).Hash
+    $log = Join-Path $test ('rejection-' + [IO.Path]::GetFileName($Relative) + '.txt')
+    try {
+        [IO.File]::AppendAllText($target, '# verification test')
+        $argsList = '--prepare-only --game-dir "' + $GameDir + '"'
+        $process = Start-Process -FilePath (Join-Path $portable 'Play.exe') -ArgumentList $argsList -RedirectStandardError $log -Wait -PassThru -WindowStyle Hidden
+        if ($process.ExitCode -ne 1 -or !(Select-String -LiteralPath $log -SimpleMatch $Expected)) {
+            throw "Expected rejection for $Relative. Check $log"
+        }
+    } finally {
+        $stream = [IO.File]::Open($target,[IO.FileMode]::Open,[IO.FileAccess]::Write,[IO.FileShare]::None)
+        try { $stream.SetLength($length) } finally { $stream.Dispose() }
+        if ((Get-FileHash -LiteralPath $target).Hash -ne $digest) { throw "Failed to restore $Relative" }
     }
-} finally {
-    [IO.File]::WriteAllBytes($siteFile,$original)
 }
-Write-Host 'Passed setup, shortcut, both launchers, isolated copies, mouse setting on repeat preparation, autoload order and changed-file rejection.'
+foreach ($name in 'Game Modes/mod/sites.gd','Double Stitch/tools/prepare.gd','Double Stitch/mod/wardrobe.gd') {
+    Test-PackageRejection $name "Missing or changed $name."
+}
+Test-PackageRejection 'Game/Standard_Procedures.pck' 'Missing or changed private copy of Standard_Procedures.pck.'
+if ((Get-FileHash -LiteralPath $sourcePck).Hash -ne $originalPack) { throw 'Source game pack changed.' }
+Write-Host 'Passed both launchers, shortcut, private wardrobe build and reuse, mouse setting, autoload order and changed-file rejection.'
