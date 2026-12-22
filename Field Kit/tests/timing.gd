@@ -49,10 +49,12 @@ func _timing(key: String):
 	if not check(factor>0.15 and factor<0.6,key+" intermediate recovery %.3f"%factor): return
 	if key not in ["sable","pike","bison"]:
 		await frames(1)
-		var left := human.armL_manager
-		Network.send(0,gun,"RPC_reattach",[left.hand.get_path(),left.get_path(),true])
+		# Gun Game retains the chosen hand when it equips the next stage.
+		# Always move to the other hand, even when this gun started on the left.
+		var other := _other_arm(gun)
+		Network.send(0,gun,"RPC_reattach",[other.hand.get_path(),other.get_path(),true])
 		await frames(3)
-		if not check(gun.anchor_master==left and c.next_index==0 and c.last_offset.is_zero_approx() and ray.basis.is_equal_approx(c.ray_rest),key+" hand swap and reticle reset"): return
+		if not check(gun.anchor_master==other and c.next_index==0 and c.last_offset.is_zero_approx() and ray.basis.is_equal_approx(c.ray_rest),key+" hand swap and reticle reset"): return
 		await frames(16)
 		if not _sample(gun,key,2,0.0,Vector2.ZERO):return
 	Network.send(0,gun,"RPC_detach")
