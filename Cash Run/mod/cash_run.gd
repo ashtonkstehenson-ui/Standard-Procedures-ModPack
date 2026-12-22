@@ -4,9 +4,11 @@ extends "res://levels/gamemodes/tdm/gamemode_tdm.gd"
 # match progression and score screens. Only the host resolves captures and team defeats.
 const StatusHUD = preload("status.gd")
 const Bag = preload("sealed_bag.gd")
-const RETURN_DELAY := 20.0
 enum State { GUARDED, RELOCATING, STOLEN, DROPPED, RETURNED, CAPTURED, DEFENDED, ELIMINATED }
 
+var bag_return := 20.0
+var payout := Bag.CASH
+var fixed_bag := false
 var home: CollisionShape3D
 var extraction: CollisionShape3D
 var bag: Item
@@ -23,6 +25,10 @@ var had_thief := false
 var check_players_in := 0.0
 
 func _ready() -> void:
+	var rules: Dictionary = get_node("/root/GameModes").match_rules(self) if has_node("/root/GameModes") else {}
+	bag_return = rules.get("bag_return", bag_return)
+	payout = rules.get("payout", payout)
+	fixed_bag = rules.get("fixed_bag", fixed_bag)
 	# Let a custom level align its native spawns and depots before the HUD,
 	# round setup and team selection read them. Stock maps need no changes.
 	if level.has_method("configure_cash_run"):
@@ -36,7 +42,7 @@ func _ready() -> void:
 		return
 	_add_briefing("cr_guard", "GUARD THE CASH", Color("85d8ff"), [
 		"Keep the sealed bag inside the blue line.",
-		"Carry it by hand to reposition it.",
+		"Only attackers can carry the bag." if fixed_bag else "Carry it by hand to reposition it.",
 		"Stop the thieves or hold until timeout."
 	])
 	_add_briefing("cr_steal", "STEAL THE CASH", Color("ffd077"), [
@@ -172,6 +178,9 @@ func can_take(item: Item, human: Human) -> bool:
 	if current_phase not in [PHASE.SETUP, PHASE.INGAME]:
 		return false
 	if human.team == TEAM.POLICE:
+		if fixed_bag:
+			Globals.send_system_message(human.id, "Guard the bag. Only attackers can carry it this match.")
+			return false
 		if not inside(home, item.global_position) or not inside(home, human.hips.global_position):
 			Globals.send_system_message(human.id, "SMOG can only move the bag inside the blue zone.")
 			return false
@@ -210,7 +219,9 @@ func _physics_process(delta: float) -> void:
 		var body := human.hips.global_position
 		if human.team == TEAM.POLICE:
 			had_thief = false
-			if not in_home or not inside(home, body):
+			if fixed_bag:
+				_return_bag("Only attackers can carry the bag this match.")
+			elif not in_home or not inside(home, body):
 				_return_bag("SMOG must keep the bag inside the blue zone.")
 			else:
 				_publish(State.RELOCATING)
@@ -239,7 +250,7 @@ func _physics_process(delta: float) -> void:
 			dropped_at = pos
 			_publish(State.DROPPED)
 		loose_seconds += delta
-		if loose_seconds >= RETURN_DELAY or pos.distance_to(dropped_at) > 3.0:
+		if loose_seconds >= bag_return or pos.distance_to(dropped_at) > 3.0:
 			_return_bag("Unattended bag returned to SMOG.")
 
 func _return_bag(message: String) -> void:
@@ -284,7 +295,7 @@ func _finish(attackers_won: bool, reason: String, eliminated := false) -> void:
 	_publish(State.ELIMINATED if eliminated else (State.CAPTURED if attackers_won else State.DEFENDED))
 	var winner := TEAM.BANDIT if attackers_won else TEAM.POLICE
 	profit_logger.earnings_enabled = true
-	profit_logger.add_profit(winner, Bag.CASH, reason)
+	profit_logger.add_profit(winner, payout, reason)
 	profit_logger.earnings_enabled = false
 	newspaper_manager.current_headline = "SMOG Squad Eliminated" if eliminated else ("Zelenomash Escapes With Sealed Cash" if attackers_won else "SMOG Foils Cash Raid")
 	newspaper_manager.current_photos_data = []

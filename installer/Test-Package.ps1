@@ -13,7 +13,7 @@ $patchedPack = '68C27D7A0CFBE5223B9653A513BC2B64B0000CE96FBB350430F0393FF62C7F76
 $sourcePck = Join-Path $GameDir 'Standard_Procedures.pck'
 if ((Get-FileHash -LiteralPath $sourcePck).Hash -ne $originalPack) { throw 'Wrong source game pack.' }
 $title = 'Cash Run Map Pack'
-$version = '1.8.0'
+$version = '1.9.0'
 $base = "Cash-Run-Map-Pack-$version"
 $hashes = Get-Content -LiteralPath (Join-Path $OutputDir 'SHA256SUMS.txt')
 foreach ($name in "$base-Setup.exe","$base.zip") {
@@ -44,6 +44,9 @@ foreach ($model in 'argus','atlas','bison','cobalt','hush','jackal','kestrel','l
     $fieldKitFiles += "Armory/icons/$model.png"
 }
 $fieldKitHashes = @{}
+$ruleFiles = @('Game Modes/mod/rules_menu.gd','Game Modes/mod/match_rules.gd',
+    'Game Modes/mod/rule_spawner.gd','images/Match-Rules.png')
+$ruleHashes = @{}
 foreach ($pack in $installed,$portable) {
     $locations = Join-Path $pack 'File locations.cmd'
     if (![IO.File]::Exists($locations) -or [IO.File]::ReadAllText($locations) -notmatch 'Play\.exe"?\s+--files\b') {
@@ -53,6 +56,13 @@ foreach ($pack in $installed,$portable) {
         if (!(Test-Path -LiteralPath (Join-Path $pack "Game Modes\mod\$file") -PathType Leaf)) {
             throw "Missing $file in $pack"
         }
+    }
+    foreach ($name in $ruleFiles) {
+        $item = Get-Item -LiteralPath (Join-Path $pack $name)
+        if ($item.PSIsContainer -or $item.Length -eq 0) { throw "Missing or empty match rules file $name in $pack" }
+        $digest = (Get-FileHash -LiteralPath $item.FullName -Algorithm SHA256).Hash
+        if ($pack -eq $installed) { $ruleHashes.Add($name, $digest) }
+        elseif ($digest -ne $ruleHashes[$name]) { throw "Match rules package mismatch at $name" }
     }
     $fieldKit = Join-Path $pack 'Field Kit'
     $entries = @(Get-ChildItem -LiteralPath $fieldKit -File -Recurse -Force)
@@ -83,7 +93,7 @@ foreach ($pack in $installed,$portable) {
         }
     }
     $manifest = Get-Content -LiteralPath (Join-Path $pack 'Intruder Maps\maps.json') -Raw | ConvertFrom-Json
-    if ($manifest.version -cne '1.0.6-cr7maps180') { throw "Incorrect lobby version in $pack" }
+    if ($manifest.version -cne '1.0.6-cr7maps190') { throw "Incorrect lobby version in $pack" }
     $maps = Join-Path $pack 'Intruder Maps\Maps'
     if (@(Get-ChildItem -File -Recurse -LiteralPath $maps).Count -ne 363) { throw "Incorrect map asset count in $pack" }
     $vents = @{mountainside=14; riverside=8; cliffside=4; headquarters=6; tutorial=1; cleanlevel3=0}
@@ -154,10 +164,11 @@ function Test-PackageRejection([string]$Relative, [string]$Expected) {
         if ((Get-FileHash -LiteralPath $target).Hash -ne $digest) { throw "Failed to restore $Relative" }
     }
 }
-foreach ($name in 'Game Modes/mod/sites.gd','Double Stitch/tools/prepare.gd','Double Stitch/mod/wardrobe.gd','Double Stitch/mod/incognito.gd',
-        'Field Kit/Armory/register.gd','Field Kit/Armory/icons/rook.png','Field Kit/Armory/handling.gd','Field Kit/Armory/icons/regent.png') {
+$rejectionFiles = @('Game Modes/mod/sites.gd','Double Stitch/tools/prepare.gd','Double Stitch/mod/wardrobe.gd','Double Stitch/mod/incognito.gd',
+    'Field Kit/Armory/register.gd','Field Kit/Armory/icons/rook.png','Field Kit/Armory/handling.gd','Field Kit/Armory/icons/regent.png')
+foreach ($name in ($rejectionFiles + $ruleFiles)) {
     Test-PackageRejection $name "Missing or changed $name."
 }
 Test-PackageRejection 'Game/Standard_Procedures.pck' 'Missing or changed private copy of Standard_Procedures.pck.'
 if ((Get-FileHash -LiteralPath $sourcePck).Hash -ne $originalPack) { throw 'Source game pack changed.' }
-Write-Host 'Passed both launchers, shortcut, private wardrobe build and reuse, Field Kit manifest, mouse setting, autoload order and changed-file rejection.'
+Write-Host 'Passed both launchers, shortcut, private wardrobe build and reuse, Field Kit manifest, match rules, mouse setting, autoload order and changed-file rejection.'

@@ -5,26 +5,28 @@ extends "res://levels/gamemodes/arena/gamemode_arena.gd"
 const HUD = preload("gun_hud.gd")
 const Sites = preload("sites.gd")
 const RANDOM_SPAWN = preload("res://levels/mechanics/random_spawnpoint.tscn")
-# Keep stock stages in order and leave PB as the finisher.
-const GUNS := [
-	"pm", "fk_rook", "aps", "fk_hush", "fk_regent",
-	"kedr", "fk_lynx", "mp", "fk_swift", "fk_vector",
-	"suchka", "fk_kestrel", "akms", "fk_jackal", "devyatka",
-	"fk_warden", "fk_atlas", "svds", "fk_argus", "fk_falcon",
-	"fk_pike", "fk_bison", "fk_sable", "toz", "pb"
-]
-const TITLES := [
-	"PM", "ROOK 9", "STECHKIN", "HUSH 20", "REGENT .50",
-	"KEDR", "LYNX 9", "MP5", "SWIFT SD", "VORTEX 9",
-	"AKS-74U", "KESTREL 54", "AKMS", "JACKAL 762", "AS VAL",
-	"WARDEN L", "ATLAS 100", "SVD", "ARGUS 76", "FALCON DMR",
-	"PIKE LR", "BISON 6", "SABLE 2", "SAWED-OFF", "PB"
-]
-const RESPAWN := 3.0
-const RESUPPLY := 3.0
+const WEAPON_TITLES := {
+	"pm": "PM", "fk_rook": "ROOK 9", "aps": "STECHKIN", "fk_hush": "HUSH 20", "fk_regent": "REGENT .50",
+	"kedr": "KEDR", "fk_lynx": "LYNX 9", "mp": "MP5", "fk_swift": "SWIFT SD", "fk_vector": "VORTEX 9",
+	"suchka": "AKS-74U", "fk_kestrel": "KESTREL 54", "akms": "AKMS", "fk_jackal": "JACKAL 762", "devyatka": "AS VAL",
+	"fk_warden": "WARDEN L", "fk_atlas": "ATLAS 100", "svds": "SVD", "fk_argus": "ARGUS 76", "fk_falcon": "FALCON DMR",
+	"fk_pike": "PIKE LR", "fk_bison": "BISON 6", "fk_sable": "SABLE 2", "toz": "SAWED-OFF", "pb": "PB"
+}
+
+var GUNS: Array
+var TITLES: Array[String] = []
+var RESPAWN := 3.0
+var RESUPPLY := 3.0
+var kills_per_stage := 1
+var demote_on_death := false
 
 var hud: CanvasLayer
+# Scores count completed stages. Partial progress stays with the stage
+# through resupplies and ordinary respawns.
 var scores := {}
+var stage_kills := {}
+var _stage_tokens := {}
+var _next_token := 0
 var issued := {}
 var without_gun := {}
 var respawning := {}
@@ -38,12 +40,15 @@ class ScoringBullet extends Bullet:
 	# A player can be killed and lose the weapon before a shot lands. Keep
 	# its identity on that shot and reset it each time the pool reuses it.
 	var assigned_id := ""
+	var stage_token := 0
 
 	func trigger(new_type: TYPE, new_position: Vector3, new_velocity: Vector3,
 			new_damage_multiplier: float, new_owner_player: Player, new_owner_item: Node3D):
 		assigned_id = ""
+		stage_token = 0
 		if new_owner_player and new_owner_item is Weapon and new_owner_item.get_meta("gg_owner", -1) == new_owner_player.id:
 			assigned_id = new_owner_item.id
+			stage_token = new_owner_item.get_meta("gg_stage", 0)
 		super(new_type, new_position, new_velocity, new_damage_multiplier, new_owner_player, new_owner_item)
 
 	func RPC_hit_humanbone(remote_id: int, collider_path: String, new_velocity: Vector3,
@@ -59,8 +64,17 @@ class ScoringBullet extends Bullet:
 		if victim.death_contributors.size() == count + 1 and is_instance_valid(owner_player):
 			if not assigned_id.is_empty() and victim.death_contributors.back() == owner_player.id:
 				victim.set_meta("gg_hit", [count + 1, owner_player.id, assigned_id])
+				victim.set_meta("gg_stage", stage_token)
 
 func _ready() -> void:
+	var rules: Dictionary = get_node("/root/GameModes").match_rules(self)
+	GUNS = rules.roster.duplicate()
+	for key in GUNS:
+		TITLES.append(WEAPON_TITLES[key])
+	RESPAWN = rules.respawn
+	RESUPPLY = rules.resupply
+	kills_per_stage = rules.kills
+	demote_on_death = rules.demote
 	Sites.prepare(level)
 	# The converted Intruder maps otherwise have all their arena starts at
 	# two team bases. Add the tested floor pads between those bases as well.
@@ -81,10 +95,13 @@ func _ready() -> void:
 	add_child(hud)
 	hud.setup(self)
 	super()
+	gamemode_desc_label.text = "%d %s per stage. Finish with %s.\n%s\nTime limit  %d:%02d" % [
+		kills_per_stage, "kill" if kills_per_stage == 1 else "kills", TITLES.back(),
+		"Death costs one stage." if demote_on_death else "Death keeps your progress.", round_length / 60, round_length % 60]
 	police_join_button.hide()
 	zelenomash_progress_label.hide()
 	smog_progress_label.hide()
-	game_progress_label.text = "FREE FOR ALL  /  %d GUNS" % GUNS.size()
+	game_progress_label.text = "FREE FOR ALL  /  %d %s" % [GUNS.size(), "STAGE" if GUNS.size() == 1 else "STAGES"]
 	cash_label.get_parent().hide()
 	print("[Gun Game] Ready on ", level.level_reference.name, " / ", _spawn_pool().size(), " spawn points")
 
@@ -132,7 +149,7 @@ func _on_phase_started(prev_phase: GamemodeManager.PHASE) -> void:
 				respawn_all_players()
 		PHASE.SETUP:
 			for id in get_all_player_ids(TEAM.BANDIT):
-				scores[id] = 0
+				_begin_stage(id, 0)
 			_publish()
 			toggle_all_buy_menus(false)
 		PHASE.INGAME:
@@ -181,11 +198,20 @@ func respawn_player(player_id: int, override_spawnpoint_pool: Array = []) -> Ava
 		_equip(next)
 	return next
 
+# Two stages can use the same gun. An earlier stage's bullets and delayed
+# bleed-outs cannot earn credit on a new stage, even after a demotion.
+func _begin_stage(id: int, stage: int) -> void:
+	scores[id] = stage
+	stage_kills[id] = 0
+	_next_token += 1
+	_stage_tokens[id] = _next_token
+
 func _equip(human: Human) -> void:
 	var id: int = human.id
 	var gun: Weapon = Globals.spawn_object(GUNS[scores[id]], id, human.hips.global_position)
 	var gear := [gun]
 	gun.set_meta("gg_owner", id)
+	gun.set_meta("gg_stage", _stage_tokens[id])
 	# Leave any unrelated props on the ground. The player may have a
 	# disabled right arm, so use the left hand in that case.
 	var arm: Arm = human.armL_manager if human.hand_R.disabled else human.armR_manager
@@ -269,7 +295,12 @@ func human_killed(victim: Human):
 		return
 	respawning[victim.id] = true
 	_retire(victim.id)
-	_award(victim)
+	var demoted := not target and demote_on_death
+	if demoted:
+		_begin_stage(victim.id, maxi(0, scores[victim.id] - 1))
+	# Publish the killer's progress and the victim's penalty together.
+	if not _award(victim) and demoted:
+		_publish()
 	if game_ended:
 		return
 	var id: int = victim.id
@@ -284,50 +315,58 @@ func human_killed(victim: Human):
 	elif scores.has(id) and is_instance_valid(victim) and Globals.get_human_by_id(id) == victim:
 		respawn_player(id)
 
-func _award(victim: Human) -> void:
+func _award(victim: Human) -> bool:
 	var hit: Array = victim.get_meta("gg_hit", [])
-	if hit.is_empty() or hit[0] != victim.death_contributors.size():
-		return
+	if hit.size() != 3 or victim.death_contributors.is_empty() or hit[0] != victim.death_contributors.size():
+		return false
 	var id: int = hit[1]
 	if id == victim.id or not scores.has(id) or victim.death_contributors.back() != id:
-		return
-	if hit[2] != GUNS[scores[id]]:
-		return
-	scores[id] += 1
+		return false
+	if victim.get_meta("gg_stage", 0) != _stage_tokens[id] or hit[2] != GUNS[scores[id]]:
+		return false
 	Globals.log_action(id, Globals.ACTION_TYPE.KILL, 1)
+	stage_kills[id] += 1
+	if stage_kills[id] < kills_per_stage:
+		_publish()
+		return true
+	_begin_stage(id, scores[id] + 1)
 	_publish()
 	if scores[id] == GUNS.size():
 		_finish(id)
-		return
+		return true
 	var killer: Human = Globals.get_human_by_id(id)
 	if is_instance_valid(killer) and killer.alive:
 		_retire(id)
 		_equip(killer)
 	if scores[id] == GUNS.size() - 1:
 		Globals.send_system_message(0, "%s reached the final weapon!" % Globals.get_displayname_by_id(id))
+	return true
 
 func _publish() -> void:
-	Network.send(0, self, "RPC_gun_scores", [scores])
+	Network.send(0, self, "RPC_gun_scores", [scores, stage_kills])
 
-func RPC_gun_scores(remote_id: int, standings: Dictionary) -> void:
+func RPC_gun_scores(remote_id: int, standings: Dictionary, partial: Dictionary) -> void:
 	if Network.is_member_host(remote_id):
-		hud.set_scores(standings.duplicate())
+		hud.set_scores(standings.duplicate(), partial.duplicate())
 
 func remove_player_stats(player_id: int):
 	super(player_id)
 	if Network.is_host and scores.has(player_id):
 		_retire(player_id)
 		scores.erase(player_id)
+		stage_kills.erase(player_id)
+		_stage_tokens.erase(player_id)
 		_publish()
 
 func _leader() -> int:
 	var best := 0
 	var leader := -1
 	for id in scores:
-		if scores[id] > best:
-			best = scores[id]
+		var points: int = scores[id] * kills_per_stage + stage_kills.get(id, 0)
+		if points > best:
+			best = points
 			leader = id
-		elif scores[id] == best:
+		elif points == best:
 			leader = -1
 	return leader
 

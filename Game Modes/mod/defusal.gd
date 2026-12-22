@@ -3,14 +3,14 @@ extends "res://levels/gamemodes/tdm/gamemode_tdm.gd"
 const Sites = preload("sites.gd")
 const Display = preload("defusal_hud.gd")
 const INTERACT := &"sp_defusal_hold"
-const PLANT := 3.0
-const DISARM := 5.0
-const FUSE := 40.0
 const RADIUS := 1.5
-const PAYOUT := 2500
 const HEARTBEAT := 0.1
 const MAX_GAP := 0.45
 
+var plant_seconds := 3.0
+var disarm_seconds := 5.0
+var fuse_seconds := 40.0
+var payout := 2500
 var sites: Array[Vector3]
 var armed := -1
 var hud: CanvasLayer
@@ -29,6 +29,11 @@ var _had_defenders := false
 var _check_in := 0.0
 
 func _ready() -> void:
+	var rules: Dictionary = get_node("/root/GameModes").match_rules(self) if has_node("/root/GameModes") else {}
+	plant_seconds = rules.get("plant", plant_seconds)
+	disarm_seconds = rules.get("disarm", disarm_seconds)
+	fuse_seconds = rules.get("fuse", fuse_seconds)
+	payout = rules.get("payout", payout)
 	Sites.prepare(level)
 	sites = Sites.for_map(level.level_reference.name)
 	if sites.size() != 2 or sites[0].distance_to(sites[1]) <= 2.0 * RADIUS:
@@ -44,12 +49,12 @@ func _ready() -> void:
 		InputMap.action_add_event(INTERACT, key)
 	_scenario("df_plant", "PLANT THE BOMB", Display.GOLD, [
 		"Choose A or B. Any attacker can plant.",
-		"Hold Y for 3 seconds in the ring.",
-		"Guard the bomb for 40 seconds."
+		"Hold Y for %s in the ring." % _duration(plant_seconds),
+		"Guard the bomb for %s." % _duration(fuse_seconds)
 	])
 	_scenario("df_guard", "DEFEND BOTH SITES", Display.BLUE, [
 		"Prevent the plant at A and B.",
-		"Hold Y for 5 seconds to defuse.",
+		"Hold Y for %s to defuse." % _duration(disarm_seconds),
 		"Defuse even if all attackers die."
 	])
 	hud = Display.new()
@@ -64,6 +69,9 @@ func _ready() -> void:
 func _exit_tree() -> void:
 	if _owns_action:
 		InputMap.erase_action(INTERACT)
+
+func _duration(seconds: float) -> String:
+	return "1 second" if seconds == 1.0 else str(int(seconds)) + " seconds"
 
 func _scenario(key: String, caption: String, color: Color, lines: Array[String]) -> void:
 	var brief := Scenario.new()
@@ -243,7 +251,7 @@ func _tick_holds() -> void:
 		if not work.fresh:
 			continue
 		work.fresh = false
-		var fraction: float = (work.last - work.start) / (PLANT if armed < 0 else DISARM)
+		var fraction: float = (work.last - work.start) / (plant_seconds if armed < 0 else disarm_seconds)
 		if fraction < 1.0:
 			Network.send(id, self, "RPC_bomb_progress", [work.site, fraction])
 		elif armed < 0:
@@ -273,8 +281,8 @@ func _plant(index: int) -> void:
 	if not Network.is_host or armed >= 0 or game_ended or current_phase != PHASE.INGAME:
 		return
 	_holds.clear()
-	Network.send(0, self, "RPC_bomb_site", [index, FUSE])
-	Globals.send_system_message(0, "Bomb planted at " + letter(index) + ". SMOG has 40 seconds to defuse.")
+	Network.send(0, self, "RPC_bomb_site", [index, fuse_seconds])
+	Globals.send_system_message(0, "Bomb planted at %s. SMOG has %s to defuse." % [letter(index), _duration(fuse_seconds)])
 
 func RPC_bomb_progress(remote_id: int, index: int, fraction: float) -> void:
 	if Network.is_member_host(remote_id) and _sent == index:
@@ -304,7 +312,7 @@ func _finish(attackers: bool, reason: String, detonate := false) -> void:
 	round_timer.stop()
 	var winner := TEAM.BANDIT if attackers else TEAM.POLICE
 	profit_logger.earnings_enabled = true
-	profit_logger.add_profit(winner, PAYOUT, reason)
+	profit_logger.add_profit(winner, payout, reason)
 	profit_logger.earnings_enabled = false
 	if detonate:
 		Globals.spawn_effect("explosion", sites[armed] + Vector3.UP * 0.25)

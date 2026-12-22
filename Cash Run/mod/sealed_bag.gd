@@ -3,9 +3,10 @@ extends Item
 # Keep the stock mesh and hand physics, without the editable wallet, opening
 # animation, or deposit/withdraw RPCs of the ordinary DuffelBag script.
 const CASH := 2500
+var _sealed_amount := CASH
 var cash: int:
 	get:
-		return CASH
+		return _sealed_amount
 	set(_value):
 		pass
 
@@ -13,6 +14,10 @@ var cash: int:
 var swapping_to: Arm
 
 func _ready() -> void:
+	# Each peer has the same round rules. No writable wallet or transfer RPC.
+	var mode = Globals.gamemode
+	if is_instance_valid(mode) and mode.has_method("can_take") and "payout" in mode:
+		_sealed_amount = mode.payout
 	super()
 	add_to_group("cash_run_bag")
 	# The separate InteractionPoint is the only pickup path. Keep the item's

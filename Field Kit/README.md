@@ -1,4 +1,4 @@
-# Field Kit • Standard Procedures ModPack 1.8.0
+# Field Kit • Standard Procedures ModPack 1.9.0
 
 **Press B during round setup.** Choose **Kits** for a complete loadout or **Armory** in the upper right for individual weapons, parts and extra kits. If you rebound Buy Menu, use that key instead.
 

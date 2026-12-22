@@ -4,7 +4,37 @@ extends Node
 # the game protocol. Only move the presentation rows once the menu exists.
 const TeamSpawns := preload("team_spawns.gd")
 const ORDER := ["DEFUSAL", "GUN GAME", "CASH RUN", "BANK RAID"]
-const VERSION := "1.0.6-cr7maps180"
+const VERSION := "1.0.6-cr7maps190"
+
+const Rules = preload("match_rules.gd")
+const RuleSpawner = preload("rule_spawner.gd")
+var saved := {}
+const RulesMenu = preload("rules_menu.gd")
+var editor
+
+func set_rules(caption: String, values: Dictionary) -> void:
+	if not Network.is_host:
+		return
+	var draft := Rules.defaults(caption) if values.is_empty() else get_rules(caption)
+	draft.merge(values, true)
+	saved[caption] = Rules.normalize(caption, draft)
+
+func get_rules(caption: String) -> Dictionary:
+	return Rules.normalize(caption, saved.get(caption))
+
+func attach_rules(caption: String, settings: Dictionary) -> void:
+	settings.other_settings[Rules.KEY] = get_rules(caption)
+
+func match_rules(mode: GamemodeManager) -> Dictionary:
+	return Rules.resolve(mode)
+
+func _watch_level(node: Node) -> void:
+	if node is Level:
+		node.child_entered_tree.connect(_watch_mode)
+
+func _watch_mode(node: Node) -> void:
+	if node is GamemodeManager and node.gamemode_reference in Globals.gamemode_references:
+		Rules.resolve(node)
 
 func _ready() -> void:
 	if ProjectSettings.get_setting("application/config/version") != VERSION or not has_node("/root/MapPack"):
@@ -18,7 +48,7 @@ func _ready() -> void:
 	TeamSpawns.register(folder)
 	var bomb := GamemodeReference.new()
 	bomb.name = ORDER[0]
-	bomb.description = "Zelenomash plants at A or B. SMOG has 40 seconds to defuse. Hold Y inside the ring. One life each."
+	bomb.description = "Zelenomash plants at A or B. SMOG must defuse before detonation. Hold Y inside the ring. One life each."
 	bomb.gamemode_scene = load(folder.path_join("defusal.tscn"))
 	bomb.compatable_with_atkdef = true
 	bomb.compatable_with_arena = false
@@ -30,7 +60,7 @@ func _ready() -> void:
 
 	var guns := GamemodeReference.new()
 	guns.name = ORDER[1]
-	guns.description = "Free for all. Score a kill with each assigned weapon to advance. Finish the last weapon first to win."
+	guns.description = "Free for all. Score kills with your assigned weapon to advance. Finish the last weapon first to win."
 	guns.gamemode_scene = load(folder.path_join("gun_game.tscn"))
 	guns.compatable_with_atkdef = true
 	guns.compatable_with_arena = true
@@ -47,10 +77,18 @@ func _ready() -> void:
 
 	while not is_instance_valid(Globals.main) or not Globals.main.is_node_ready():
 		await get_tree().process_frame
-	Globals.main.world.level_spawner.child_entered_tree.connect(TeamSpawns.on_level)
+	var spawner = Globals.main.world.level_spawner
+	# At title startup the native level spawner is idle, before any menu
+	# selections, level load request, or spawned object exists.
+	spawner.set_script(RuleSpawner)
+	spawner.child_entered_tree.connect(_watch_level)
+	spawner.child_entered_tree.connect(TeamSpawns.on_level)
+	Signalbuffer.human_spawned.connect(Rules.on_spawn)
 	await get_tree().process_frame
 	# MapPack finishes configuring the seven level rows on the first frame.
 	var lobby = Globals.main.lobby_menu
+	editor = RulesMenu.new()
+	editor.setup(self, lobby)
 	var list: VBoxContainer = lobby.gamemode_picker_vbox
 	for caption in ORDER:
 		for row in list.get_children():

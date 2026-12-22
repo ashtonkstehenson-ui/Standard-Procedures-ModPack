@@ -11,7 +11,7 @@ func register(folder: String) -> void:
 		push_error("[Bank Raid] Mode scenes unavailable.")
 		return
 	mode.name = "BANK RAID"
-	mode.description = "Extract either briefcase or eliminate the guards. SMOG wins by stopping all raiders or holding until time expires. Other maps use test objectives."
+	mode.description = "Extract a marked briefcase or eliminate the guards. SMOG wins by stopping all raiders or holding until time expires. Other maps use test objectives."
 	mode.compatable_with_atkdef = true
 	mode.compatable_with_arena = false
 	mode.compatable_with_vip = false

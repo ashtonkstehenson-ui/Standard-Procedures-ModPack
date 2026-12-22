@@ -152,8 +152,8 @@ func _process(delta: float) -> void:
 		tint = RED
 	if mode.nearby >= 0:
 		var verb := "PLANT" if armed < 0 else "DEFUSE"
-		var duration: float = mode.PLANT if armed < 0 else mode.DISARM
-		action = "HOLD Y   /   %s %s   /   %ds" % [verb, mode.letter(mode.nearby), int(duration)]
+		var duration: float = mode.plant_seconds if armed < 0 else mode.disarm_seconds
+		action = "HOLD Y   /   %s %s   /   %ss" % [verb, mode.letter(mode.nearby), str(int(duration))]
 	# The stock clock slides off screen between the opening and final seconds.
 	if mode.context_menu.phase_info.position.y < -30:
 		var seconds := floori(remaining)

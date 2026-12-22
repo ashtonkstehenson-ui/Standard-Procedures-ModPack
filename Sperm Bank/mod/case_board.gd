@@ -3,6 +3,7 @@ extends CanvasLayer
 
 var _board := ColorRect.new()
 var _hint := Label.new()
+var _loaded := false
 var photos: Array[TextureRect] = []
 
 
@@ -13,10 +14,13 @@ func _ready() -> void:
 	add_child(_board)
 
 
-func setup(content: String) -> void:
+func setup(content: String, target := 0) -> void:
 	if content.is_empty():
 		return
-	for file in ["t286.png", "t259.png", "t322.png", "t190.png"]:
+	var files := ["t286.png", "t259.png", "t322.png", "t190.png"]
+	if target in [1, 2]:
+		files = files.slice(2 * (target - 1), 2 * target)
+	for file in files:
 		var path := content.path_join(file)
 		if not FileAccess.file_exists(path):
 			return
@@ -45,12 +49,15 @@ func setup(content: String) -> void:
 	_board.color = Color(0.018, 0.031, 0.04, 0.95)
 	_board.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_board.hide()
-	for i in 4:
+	for i in photos.size():
 		var x := 0.09 if i % 2 == 0 else 0.505
-		var y := 0.137 if i < 2 else 0.573
+		var y := 0.32 if target != 0 else (0.137 if i < 2 else 0.573)
 		_rect(photos[i], x, y, 0.405, 0.355)
-	_caption("SPECIMEN A    /    SECURITY ROOM", 0.077)
-	_caption("SPECIMEN B    /    VAULT", 0.513)
+	if target != 2:
+		_caption("SPECIMEN A    /    SECURITY ROOM", 0.26 if target == 1 else 0.077)
+	if target != 1:
+		_caption("SPECIMEN B    /    VAULT", 0.26 if target == 2 else 0.513)
+	_loaded = true
 
 
 func _rect(control: Control, x: float, y: float, w: float, h: float) -> void:
@@ -72,6 +79,6 @@ func _caption(title: String, y: float) -> void:
 
 
 func show_for(active: bool) -> void:
-	visible = active and photos.size() == 4
+	visible = active and _loaded
 	_board.visible = visible and Input.is_key_pressed(KEY_F8)
 	_hint.visible = visible and not _board.visible

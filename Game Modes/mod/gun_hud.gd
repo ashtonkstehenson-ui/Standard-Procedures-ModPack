@@ -10,6 +10,7 @@ var sub: Label
 var marker: Label
 var steps: Array[ColorRect] = []
 var ranks := {}
+var partial := {}
 var wait := 0.0
 var lead_text := ""
 var results := ""
@@ -21,6 +22,7 @@ func setup(manager) -> void:
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(panel)
 	panel.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	panel.offset_left = -225
 	panel.offset_right = 225
 	panel.offset_top = 18
@@ -33,6 +35,9 @@ func setup(manager) -> void:
 	title = _label(stack, 20, GOLD)
 	var row := HBoxContainer.new()
 	stack.add_child(row)
+	# Keep every stage visible, even when the host chooses a 100-stage loop.
+	if mode.GUNS.size() > 50:
+		row.add_theme_constant_override("separation", 1)
 	for i in mode.GUNS.size():
 		var step := ColorRect.new()
 		step.custom_minimum_size.y = 4
@@ -53,25 +58,32 @@ func _label(parent: Node, size: int, tint: Color) -> Label:
 	parent.add_child(label)
 	return label
 
-func set_scores(standings: Dictionary) -> void:
+func _points(id: int) -> int:
+	return ranks[id] * mode.kills_per_stage + partial.get(id, 0)
+
+func _score(id: int) -> String:
+	return "%d/%d" % [_points(id), steps.size() * mode.kills_per_stage]
+
+func set_scores(standings: Dictionary, progress: Dictionary) -> void:
 	if standings.get(Network.steam_id, 0) > ranks.get(Network.steam_id, 0):
 		title.modulate = Color(1.6, 1.6, 1.6)
 		create_tween().tween_property(title, "modulate", Color.WHITE, 0.7)
 	ranks = standings
+	partial = progress
 	var level: int = ranks.get(Network.steam_id, -1)
 	for i in steps.size():
 		steps[i].color = GOLD if i < level else (BLUE if i == level else Color("394551"))
 	var order := ranks.keys()
-	order.sort_custom(func(a, b): return ranks[a] > ranks[b])
+	order.sort_custom(func(a, b): return _points(a) > _points(b))
 	lead_text = "FREE FOR ALL"
 	results = ""
 	for i in order.size():
 		var id = order[i]
-		var score_line := "%s    %d/%d" % [Globals.get_displayname_by_id(id), ranks[id], steps.size()]
+		var score_line := "%s    %s" % [Globals.get_displayname_by_id(id), _score(id)]
 		if i == 0:
 			lead_text = "LEAD   " + score_line
-		elif i == 1 and ranks[id] == ranks[order[0]]:
-			lead_text = "TIED LEAD    %d/%d" % [ranks[id], steps.size()]
+		elif i == 1 and _points(id) == _points(order[0]):
+			lead_text = "TIED LEAD    " + _score(id)
 		results += ("\n" if i > 0 else "") + score_line
 
 func _process(delta: float) -> void:
@@ -92,7 +104,10 @@ func _process(delta: float) -> void:
 		title.text = "GUN GAME    /    SPECTATING"
 	elif mode.current_phase == mode.PHASE.SETUP:
 		title.text = "GUN GAME    /    FREE FOR ALL"
-		sub.text = "One kill per weapon. Finish with the PB."
+		var goal := "One kill" if mode.kills_per_stage == 1 else "%d kills" % mode.kills_per_stage
+		sub.text = "%s per stage. Finish with the %s." % [goal, mode.TITLES.back()]
+		if mode.demote_on_death:
+			sub.text += "\nDeath costs one stage and resets its progress."
 		return
 	elif not is_instance_valid(human) or not human.alive:
 		wait += delta
@@ -108,6 +123,8 @@ func _process(delta: float) -> void:
 			_target_marker(target)
 		else:
 			detail = "NEW TARGET INBOUND"
+	if stage >= 0 and mode.kills_per_stage > 1:
+		detail = "STAGE KILLS   %d/%d    /    %s" % [partial.get(Network.steam_id, 0), mode.kills_per_stage, detail]
 	# The native timer fades with the context menu, even while visible.
 	var seconds := floori(mode.round_timer.time_left)
 	sub.text = ("%d:%02d     /     %s" % [seconds / 60, seconds % 60, detail]) if mode.context_menu.phase_info.position.y < -30 else detail

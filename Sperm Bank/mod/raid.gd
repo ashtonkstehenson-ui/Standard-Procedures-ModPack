@@ -4,11 +4,15 @@ extends "res://levels/gamemodes/tdm/gamemode_tdm.gd"
 
 const RADIUS := 2.4
 const HEIGHT := 2.7
-const PAYOUT := 2500
-const RETURN_TIME := 25.0
 const EXIT_COLOR := Color("72efbe")
 const CASE_COLOR := Color("ffc766")
 
+var payout := 2500
+var case_return := 25.0
+var case_target := 0
+# Keep the original A/B indices even when only B is in play. The inactive
+# slot stays empty through setup, recovery and later rounds.
+var _targets: Array[int] = [0, 1]
 var homes: Array[Vector3] = []
 var extraction: Vector3
 var cases: Array[Item] = [null, null]
@@ -36,6 +40,12 @@ class BankKit extends Kit:
 
 
 func _ready() -> void:
+	var rules: Dictionary = get_node("/root/GameModes").match_rules(self) if has_node("/root/GameModes") else {}
+	payout = rules.get("payout", payout)
+	case_return = rules.get("case_return", case_return)
+	case_target = rules.get("case_target", case_target)
+	if case_target in [1, 2]:
+		_targets = [case_target - 1]
 	if not _locations():
 		push_error("[Bank Raid] Map needs two objective locations and an exit.")
 		if Network.is_host:
@@ -48,19 +58,21 @@ func _ready() -> void:
 		default_kit = BankKit.new()
 		var content = level.map.get("content")
 		if content is String:
-			_board.setup(content)
+			_board.setup(content, case_target)
 	_markers.hide()
 	add_child(_markers)
-	_marker("SPECIMEN A", homes[0], CASE_COLOR)
-	_marker("SPECIMEN B", homes[1], CASE_COLOR)
+	for i in _targets:
+		_marker("SPECIMEN A" if i == 0 else "SPECIMEN B", homes[i], CASE_COLOR)
 	_marker("EXTRACT", extraction, EXIT_COLOR)
 	_exit_ring()
-	_scenario("raid", "TAKE A BRIEFCASE", CASE_COLOR, [
-		"Take either case with a free hand.",
+	var objective := "SPECIMEN A" if case_target == 1 else "SPECIMEN B"
+	var either := _targets.size() == 2
+	_scenario("raid", "TAKE A BRIEFCASE" if either else "TAKE " + objective, CASE_COLOR, [
+		"Take either case with a free hand." if either else "Pick up the case with a free hand.",
 		"Carry it into the green extraction ring.",
 		"Or eliminate every guard before timeout."
 	])
-	_scenario("guard", "DEFEND BOTH CASES", EXIT_COLOR, [
+	_scenario("guard", "DEFEND BOTH CASES" if either else "DEFEND " + objective, EXIT_COLOR, [
 		"Stop the raiders reaching extraction.",
 		"Eliminate or arrest every raider,",
 		"or hold until the clock runs out."
@@ -156,7 +168,7 @@ func _on_phase_started(previous: GamemodeManager.PHASE) -> void:
 		PHASE.SETUP:
 			_had_raiders = not get_all_player_ids(TEAM.BANDIT).is_empty()
 			_had_guards = not get_all_player_ids(TEAM.POLICE).is_empty()
-			for i in 2:
+			for i in _targets:
 				_spawn_case(i)
 		PHASE.INGAME:
 			profit_logger.earnings_enabled = false
@@ -190,10 +202,10 @@ func _active(human: Human) -> bool:
 
 
 func can_take_case(item: Item, human: Human) -> bool:
-	if game_ended or current_phase != PHASE.INGAME or item not in cases or not _active(human):
+	if game_ended or current_phase != PHASE.INGAME or not is_instance_valid(item) or item not in cases or not _active(human):
 		return false
 	if human.team != TEAM.BANDIT:
-		Globals.send_system_message(human.id, "Defend the briefcases. Only the raiders can carry them.")
+		Globals.send_system_message(human.id, "Only raiders can carry a briefcase.")
 		return false
 	return human.hips.global_position.distance_to(item.global_position) < 2.75
 
@@ -250,7 +262,7 @@ func _physics_process(delta: float) -> void:
 		_check_teams()
 	if game_ended:
 		return
-	for i in 2:
+	for i in _targets:
 		var item := cases[i]
 		if not is_instance_valid(item):
 			_spawn_case(i)
@@ -271,7 +283,7 @@ func _physics_process(delta: float) -> void:
 			var orphan := is_instance_valid(item.pin) or Network.get_authority(item) not in Network.lobby_verified_members
 			_orphan_time[i] = _orphan_time[i] + delta if orphan else 0.0
 			_away[i] = _away[i] + delta if pos.distance_to(homes[i]) > 1.5 else 0.0
-			if _away[i] >= RETURN_TIME or _orphan_time[i] > 0.5 or pos.y < minf(homes[i].y, extraction.y) - 15.0:
+			if _away[i] >= case_return or _orphan_time[i] > 0.5 or pos.y < minf(homes[i].y, extraction.y) - 15.0:
 				Globals.remove_object(item)
 				_spawn_case(i)
 				Globals.send_system_message(0, "Unattended briefcase returned to " + ("A" if i == 0 else "B"))
@@ -283,7 +295,7 @@ func _finish(winner: TEAM, reason: String) -> void:
 	game_ended = true
 	round_timer.stop()
 	profit_logger.earnings_enabled = true
-	profit_logger.add_profit(winner, PAYOUT, reason)
+	profit_logger.add_profit(winner, payout, reason)
 	profit_logger.earnings_enabled = false
 	newspaper_manager.current_headline = "Raiders Overrun Bank" if winner == TEAM.BANDIT else "SMOG Stops Bank Raid"
 	newspaper_manager.current_photos_data = []
