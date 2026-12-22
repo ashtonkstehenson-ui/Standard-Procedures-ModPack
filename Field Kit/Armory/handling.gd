@@ -132,7 +132,8 @@ func _before_projectiles() -> void:
 
 func update_aim() -> void:
 	if last_frame < 0: return
-	if _age() >= profile.reset or not weapon.anchor_master is Arm or not Network.is_authority(weapon):
+	if (_age() >= profile.reset or not weapon.anchor_master is Arm
+			or weapon.anchor_master.get_instance_id() != previous_owner or not Network.is_authority(weapon)):
 		reset()
 		return
 	# The native reticle, dot and prism all use this ray for the next round.

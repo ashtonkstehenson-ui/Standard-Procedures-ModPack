@@ -7,6 +7,7 @@ Use the five local game files from a fresh prepared 1.8.0 copy outside Steam. Us
 | matrix.gd | Field Kit QA | none | Headless geometry, attachments, prices, previews and exclusions. Native skin bins are an optional local comparison. |
 | premium.gd | Field Kit QA | none | Render at 1280 × 720 for screenshots. Tests all three purchases, insufficient funds, a second purchase, optics and a starter kit in separate offline matches. |
 | actions.gd | Field Kit QA | one catalog key, e.g. `regent` | Purchase at the default balance, inventory icon, aim, fire, action cycle and spare reload. Start fresh for each key. |
+| timing.gd | SP Pack Lab | none | Check native reticle direction and partial recovery for every gun. Verify drop resets and hand switching with detachable magazines. |
 | spray.gd | SP Pack Lab | `center`, no arguments, then `center fitted` | Fire all 15 guns to empty. Measure initial projectile velocity relative to the moving weapon. Save shots.csv and check recovery and dry triggers. |
 | ../../Game Modes/tests/arsenal.gd | SP Pack Lab | none | Aim the muzzle by script and fire each issued weapon to a credited kill. Check the 25-stage win and automatic return. |
 
