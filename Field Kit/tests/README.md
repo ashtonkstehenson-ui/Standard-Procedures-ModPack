@@ -1,6 +1,6 @@
 # Field Kit offline checks
 
-Use the five local game files from a fresh prepared 1.11.1 copy outside Steam. Use another disposable copy for the checks. Keep its six game autoloads in launcher order. Append the selected probe as the last autoload. Set the application name in that copy only and point both FK_OUT and MP_RESULTS to an empty, writable output directory. Use dummy audio, 60 fixed frames per second and a limit of at least 15,000 frames. These probes are excluded from the installer.
+Use the five local game files from a fresh prepared 1.12.0 copy outside Steam. Use another disposable copy for the checks. Keep its six game autoloads in launcher order. Append the selected probe as the last autoload. Set the application name in that copy only and point both FK_OUT and MP_RESULTS to an empty, writable output directory. Use dummy audio, 60 fixed frames per second and a limit of at least 15,000 frames. These probes are excluded from the installer.
 
 | Probe | Application name | Arguments after `--` | Coverage |
 | --- | --- | --- | --- |

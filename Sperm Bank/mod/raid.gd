@@ -39,6 +39,12 @@ class BankKit extends Kit:
 		}
 
 
+func respawn_player(player_id: int, override_spawnpoint_pool: Array = []) -> Avatar:
+	var modes := get_node_or_null("/root/GameModes")
+	if modes and modes.has_method("spawn_pool"):
+		return super(player_id, modes.spawn_pool(self, player_id, override_spawnpoint_pool))
+	return super(player_id, override_spawnpoint_pool)
+
 func _ready() -> void:
 	var rules: Dictionary = get_node("/root/GameModes").match_rules(self) if has_node("/root/GameModes") else {}
 	payout = rules.get("payout", payout)

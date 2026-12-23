@@ -3,8 +3,7 @@ extends "res://levels/gamemodes/arena/gamemode_arena.gd"
 # All contestants join the native Arena side. The host owns the scores, the
 # issued weapon identities, the respawn queue and the terminal result.
 const HUD = preload("gun_hud.gd")
-const Sites = preload("sites.gd")
-const RANDOM_SPAWN = preload("res://levels/mechanics/random_spawnpoint.tscn")
+const Spacing = preload("spawn_spacing.gd")
 const WEAPON_TITLES := {
 	"pm": "PM", "fk_rook": "ROOK 9", "aps": "STECHKIN", "fk_hush": "HUSH 20", "fk_regent": "REGENT .50",
 	"kedr": "KEDR", "fk_lynx": "LYNX 9", "mp": "MP5", "fk_swift": "SWIFT SD", "fk_vector": "VORTEX 9",
@@ -77,18 +76,6 @@ func _ready() -> void:
 	RESUPPLY = rules.resupply
 	kills_per_stage = rules.kills
 	demote_on_death = rules.demote
-	Sites.prepare(level)
-	# The converted Intruder maps otherwise have all their arena starts at
-	# two team bases. Add the tested floor pads between those bases as well.
-	if level.level_reference.has_meta("map_pack_id"):
-		var sites := Sites.for_map(level.level_reference.name)
-		for i in sites.size():
-			var point := RANDOM_SPAWN.instantiate() as Spawnpoint
-			point.name = "gun_site_" + str(i)
-			var facing := sites[1 - i] - sites[i]
-			level.random_spawnpoints.add_child(point)
-			point.global_position = sites[i] + Vector3.UP * 0.05
-			point.global_rotation.y = atan2(facing.x, facing.z)
 	if Network.is_host:
 		Globals.disable_achievements()
 		Globals.main.world.bullet_spawner.child_entered_tree.connect(_watch_bullet)
@@ -173,30 +160,17 @@ func _spawn_pool() -> Array:
 func respawn_player(player_id: int, override_spawnpoint_pool: Array = []) -> Avatar:
 	if not Network.is_host:
 		return null
-	if not scores.has(player_id) or current_phase not in [PHASE.SETUP, PHASE.INGAME]:
-		return super(player_id, override_spawnpoint_pool)
 	var points := _spawn_pool() if override_spawnpoint_pool.is_empty() else override_spawnpoint_pool
-	points.shuffle()
-	var best: Spawnpoint
-	var clearance := -INF
-	var humans := Globals.get_all_humans()
-	for point: Spawnpoint in points:
-		var distance := 40.0
-		for other: Human in humans:
-			if other.alive and other.id != player_id:
-				distance = minf(distance, point.global_position.distance_to(other.hips.global_position))
-		if point.is_occupied():
-			distance -= 100.0
-		if distance > clearance:
-			clearance = distance
-			best = point
-	if not best:
+	var chosen := Spacing.pool(self, player_id, points)
+	if not scores.has(player_id) or current_phase not in [PHASE.SETUP, PHASE.INGAME]:
+		return super(player_id, chosen)
+	if chosen.is_empty():
 		push_error("[Gun Game] No spawn points on " + level.level_reference.name)
 		return_to_lobby.call_deferred()
 		return null
 	_retire(player_id)
 	_clear_bandages(player_id)
-	var next := super(player_id, [best]) as Human
+	var next := super(player_id, chosen) as Human
 	if next and current_phase == PHASE.INGAME and not game_ended:
 		_equip(next)
 		_give_bandage(next)
@@ -494,9 +468,11 @@ func _spawn_target() -> void:
 		return
 	for point: Spawnpoint in points:
 		var distance := point.global_position.distance_to(human.hips.global_position)
-		if distance < 1.8:
+		if distance < Spacing.CLEARANCE:
 			continue
-		var cost := absf(distance - 6.0) + randf_range(0.0, 1.5)
+		var cost := absf(distance - 10.0) + randf_range(0.0, 1.5)
+		if distance < Spacing.ENEMY_GAP:
+			cost += 200.0
 		var sight := PhysicsRayQueryParameters3D.create(human.head.global_position, point.global_position + Vector3.UP * 1.4, 1)
 		if not human.get_world_3d().direct_space_state.intersect_ray(sight).is_empty():
 			cost += 100.0

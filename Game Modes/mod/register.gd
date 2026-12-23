@@ -2,9 +2,10 @@ extends Node
 
 # Append after the seven-map pack. The order of these references is part of
 # the game protocol. Only move the presentation rows once the menu exists.
+const Spacing = preload("spawn_spacing.gd")
 const TeamSpawns := preload("team_spawns.gd")
 const ORDER := ["DEFUSAL", "GUN GAME", "CASH RUN", "BANK RAID"]
-const VERSION := "1.0.7-cr7maps1111"
+const VERSION := "1.0.7-cr7maps1120"
 
 const Rules = preload("match_rules.gd")
 const RuleSpawner = preload("rule_spawner.gd")
@@ -26,6 +27,10 @@ func get_rules(caption: String) -> Dictionary:
 
 func attach_rules(caption: String, settings: Dictionary) -> void:
 	settings.other_settings[Rules.KEY] = get_rules(caption)
+
+# Cash Run and Bank Raid can still run as standalone mods.
+func spawn_pool(mode: GamemodeManager, id: int, requested: Array) -> Array:
+	return Spacing.pool(mode, id, requested)
 
 func match_rules(mode: GamemodeManager) -> Dictionary:
 	return Rules.resolve(mode)
@@ -96,6 +101,8 @@ func _watch_mode(node: Node) -> void:
 			node.ready.connect(freeplay.add_actions.bind(node, box), CONNECT_ONE_SHOT)
 	if node.gamemode_reference in Globals.gamemode_references:
 		Rules.resolve(node)
+		if node.gamemode_reference.name in Spacing.SCATTERED:
+			Spacing.prepare_arena(node.level)
 
 func _ready() -> void:
 	if ProjectSettings.get_setting("application/config/version") != VERSION or not has_node("/root/MapPack"):

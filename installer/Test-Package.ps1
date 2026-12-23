@@ -13,7 +13,7 @@ $patchedPack = '052E9CD93DD0185BAF71A12F79CE639390555C587DD04A5E1C406D13E04CEE2B
 $sourcePck = Join-Path $GameDir 'Standard_Procedures.pck'
 if ((Get-FileHash -LiteralPath $sourcePck).Hash -ne $originalPack) { throw 'Wrong source game pack.' }
 $title = 'Cash Run Map Pack'
-$version = '1.11.1'
+$version = '1.12.0'
 $base = "Cash-Run-Map-Pack-$version"
 $hashes = Get-Content -LiteralPath (Join-Path $OutputDir 'SHA256SUMS.txt')
 foreach ($name in "$base-Setup.exe","$base.zip") {
@@ -50,6 +50,8 @@ foreach ($gear in $gearIcons) {
 }
 $fieldKitHashes = @{}
 $ruleFiles = @('Game Modes/mod/rules_menu.gd','Game Modes/mod/match_rules.gd',
+    'Game Modes/mod/spawn_spacing.gd','Game Modes/mod/spread_starts.gd',
+    'Game Modes/mod/arena_spawns.gd','Game Modes/mod/arena_spawns.tscn',
     'Game Modes/mod/rule_spawner.gd','Game Modes/mod/freeplay.gd','images/Match-Rules.png')
 $ruleHashes = @{}
 foreach ($pack in $installed,$portable) {
@@ -57,7 +59,10 @@ foreach ($pack in $installed,$portable) {
     if (![IO.File]::Exists($locations) -or [IO.File]::ReadAllText($locations) -notmatch 'Play\.exe"?\s+--files\b') {
         throw "Missing or incorrect File locations.cmd in $pack"
     }
-    foreach ($file in 'team_spawns.gd','intruder_starts.gd','vip_spawns.gd','vip_spawns.tscn') {
+    foreach ($file in 'team_spawns.gd','intruder_starts.gd','vip_spawns.gd',
+        'spawn_spacing.gd','spread_starts.gd','arena_spawns.gd','arena_spawns.tscn',
+        'undercover_spawns.gd','undercover_spawns.tscn','hostage_spawns.gd','hostage_spawns.tscn',
+        'tdm_spawns.gd','tdm_spawns.tscn','freeplay_spawns.gd','freeplay_spawns.tscn','vip_spawns.tscn') {
         if (!(Test-Path -LiteralPath (Join-Path $pack "Game Modes\mod\$file") -PathType Leaf)) {
             throw "Missing $file in $pack"
         }
@@ -98,7 +103,7 @@ foreach ($pack in $installed,$portable) {
         }
     }
     $manifest = Get-Content -LiteralPath (Join-Path $pack 'Intruder Maps\maps.json') -Raw | ConvertFrom-Json
-    if ($manifest.version -cne '1.0.7-cr7maps1111') { throw "Incorrect lobby version in $pack" }
+    if ($manifest.version -cne '1.0.7-cr7maps1120') { throw "Incorrect lobby version in $pack" }
     $maps = Join-Path $pack 'Intruder Maps\Maps'
     if (@(Get-ChildItem -File -Recurse -LiteralPath $maps).Count -ne 363) { throw "Incorrect map asset count in $pack" }
     $vents = @{mountainside=14; riverside=8; cliffside=4; headquarters=6; tutorial=1; cleanlevel3=0}

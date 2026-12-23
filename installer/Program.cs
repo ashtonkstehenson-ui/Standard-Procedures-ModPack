@@ -12,12 +12,12 @@ using Microsoft.Win32;
 
 [assembly: AssemblyTitle("Cash Run Map Pack")]
 [assembly: AssemblyProduct("Standard Procedures Mods")]
-[assembly: AssemblyVersion("1.11.1.0")]
+[assembly: AssemblyVersion("1.12.0.0")]
 
 internal static class Package {
     internal const string Title = "Cash Run Map Pack";
     internal const string GameExe = "Standard_Procedures.exe";
-    internal const string Version = "1.11.1";
+    internal const string Version = "1.12.0";
     const string PackName = "Standard_Procedures.pck";
     const string PatchedPack = "052E9CD93DD0185BAF71A12F79CE639390555C587DD04A5E1C406D13E04CEE2B";
     const string PatchDigest = "7F12128057466AAE9F69411A8B75832EE1A38A7416DECDEA39DEA0F6F4ED13A8";
@@ -138,6 +138,9 @@ internal static class Package {
             if (!files.ContainsKey("Field Kit/Armory/icons/" + gear + ".png"))
                 throw new InvalidDataException("Missing Field Kit equipment icon " + gear + ".png.");
         foreach (string file in new[] {"register.gd","team_spawns.gd","intruder_starts.gd","vip_spawns.gd",
+                                      "spawn_spacing.gd","spread_starts.gd","arena_spawns.gd","arena_spawns.tscn",
+                                      "undercover_spawns.gd","undercover_spawns.tscn","hostage_spawns.gd","hostage_spawns.tscn",
+                                      "tdm_spawns.gd","tdm_spawns.tscn","freeplay_spawns.gd","freeplay_spawns.tscn",
                                       "rules_menu.gd","match_rules.gd","rule_spawner.gd","freeplay.gd",
                                       "vip_spawns.tscn","sites.gd","defusal.gd","defusal_hud.gd","defusal.tscn",
                                       "gun_game.gd","gun_hud.gd","gun_game.tscn"})

@@ -15,7 +15,7 @@ $BankRepo = Join-Path $CashRepo 'Sperm Bank'
 $MapDir = Join-Path $BankRepo 'Local'
 $Intruder = Join-Path $CashRepo 'Intruder Maps'
 $OutputDir = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($OutputDir)
-$base = 'Cash-Run-Map-Pack-1.11.1'
+$base = 'Cash-Run-Map-Pack-1.12.0'
 $prefix = 'Cash Run Map Pack/'
 $utf8 = [Text.UTF8Encoding]::new($false)
 $tempRoot = (Get-Item -LiteralPath ([IO.Path]::GetTempPath())).FullName.TrimEnd('\')
@@ -191,6 +191,9 @@ try {
     }
 
     $modeFiles = @('register.gd','team_spawns.gd','intruder_starts.gd','vip_spawns.gd',
+        'spawn_spacing.gd','spread_starts.gd','arena_spawns.gd','arena_spawns.tscn',
+        'undercover_spawns.gd','undercover_spawns.tscn','hostage_spawns.gd','hostage_spawns.tscn',
+        'tdm_spawns.gd','tdm_spawns.tscn','freeplay_spawns.gd','freeplay_spawns.tscn',
         'rules_menu.gd','match_rules.gd','rule_spawner.gd','freeplay.gd',
         'vip_spawns.tscn','sites.gd','defusal.gd','defusal_hud.gd','defusal.tscn',
         'gun_game.gd','gun_hud.gd','gun_game.tscn')
@@ -220,7 +223,7 @@ try {
         Add-PayloadFile (Join-Path $Intruder "mod\$name") "Intruder Maps/mod/$name"
     }
     $manifest = Get-Content -Raw -LiteralPath "$payload\Intruder Maps\maps.json" | ConvertFrom-Json
-    if ($manifest.version -cne '1.0.7-cr7maps1111') { throw 'Check the lobby version in maps.json.' }
+    if ($manifest.version -cne '1.0.7-cr7maps1120') { throw 'Check the lobby version in maps.json.' }
     $maps = $manifest.maps
     if (($maps.id -join ',') -cne 'mountainside,riverside,cliffside,headquarters,tutorial,cleanlevel3') {throw "Invalid map order"}
     $count = 0

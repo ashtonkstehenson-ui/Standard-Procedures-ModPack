@@ -1,4 +1,4 @@
-extends "res://levels/gamemodes/tdm/gamemode_tdm.gd"
+extends "tdm_spawns.gd"
 
 const Sites = preload("sites.gd")
 const Display = preload("defusal_hud.gd")

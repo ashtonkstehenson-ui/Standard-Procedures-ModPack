@@ -187,7 +187,7 @@ func exercise():
 	if not check(mode.current_phase == mode.PHASE.INGAME and equipped(0), "fresh weapon after re-entry"):
 		return
 	if mode.level.level_reference.has_meta("map_pack_id"):
-		if not check(mode._spawn_pool().size() == 18, "16 base pads and two site pads"):
+		if not check(mode._spawn_pool().size() > 18, "base pads, site pads and spread starts"):
 			return
 		for i in 2:
 			var point: Spawnpoint = mode.level.random_spawnpoints.get_node("gun_site_" + str(i))

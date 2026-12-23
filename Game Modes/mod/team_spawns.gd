@@ -1,6 +1,14 @@
 extends RefCounted
-## Select sides once, before the mode's _ready. The host still chooses a free
-## pad, handles cameras and broadcasts the normal spawn and respawn messages.
+## Select sides before the mode's _ready. Inherit each native scene so the
+## packed properties, HUD, signal connections and match rules stay intact.
+const WRAPPERS := {
+	"ARENA": "arena_spawns.tscn",
+	"UNDERCOVER": "undercover_spawns.tscn",
+	"HOSTAGE": "hostage_spawns.tscn",
+	"TEAM DEATHMATCH": "tdm_spawns.tscn",
+	"FREEPLAY": "freeplay_spawns.tscn",
+	"VIP": "vip_spawns.tscn",
+}
 const IntruderStarts := preload("intruder_starts.gd")
 const Sites := preload("sites.gd")
 const TEAM_MODES := ["DEFUSAL", "CASH RUN", "BANK RAID", "HOSTAGE", "TEAM DEATHMATCH", "FREEPLAY", "VIP"]
@@ -11,8 +19,8 @@ static func register(folder: String) -> void:
 		if ref and ref.has_meta("map_pack_id") and IntruderStarts.PADS.has(ref.name):
 			ref.set_meta("team_starts", IntruderStarts.PADS[ref.name])
 	for ref in Globals.gamemode_references:
-		if ref and ref.name == "VIP":
-			ref.gamemode_scene = load(folder.path_join("vip_spawns.tscn"))
+		if ref and WRAPPERS.has(ref.name):
+			ref.gamemode_scene = load(folder.path_join(WRAPPERS[ref.name]))
 
 static func on_level(node: Node) -> void:
 	if node is Level and node.level_reference in Globals.level_references:

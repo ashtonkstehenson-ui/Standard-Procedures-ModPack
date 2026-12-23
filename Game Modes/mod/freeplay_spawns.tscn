@@ -1,0 +1,7 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://levels/gamemodes/freeplay/gamemode_freeplay.tscn" id="1"]
+[ext_resource type="Script" path="freeplay_spawns.gd" id="2"]
+
+[node name="gamemode_freeplay" instance=ExtResource("1")]
+script = ExtResource("2")

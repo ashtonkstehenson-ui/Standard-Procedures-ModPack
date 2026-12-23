@@ -41,7 +41,7 @@ func run_matches():
 				if key == "random":
 					var size: int = mode.level.random_spawnpoints.get_child_count()
 					if map_name in SIDES and map_name != "Sperm Bank":
-						check(size == (18 if caption == "GUN GAME" else 16), "separate pool on converted map")
+						check(size > 18, "expanded pool on converted map")
 					check(mode.use_random_spawns and size >= 2, "scattered starts " + str(size))
 				else:
 					await exercise(map_name, rescue, caption)
