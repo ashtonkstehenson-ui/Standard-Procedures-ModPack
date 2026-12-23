@@ -15,6 +15,8 @@ var case_target := 0
 var _targets: Array[int] = [0, 1]
 var homes: Array[Vector3] = []
 var extraction: Vector3
+var depot_station: Node3D
+const FREIGHT := Vector3(-10,0.25,-69.55)
 var cases: Array[Item] = [null, null]
 var test_layout := false
 var _away := [0.0, 0.0]
@@ -71,6 +73,14 @@ func _ready() -> void:
 		_marker("SPECIMEN A" if i == 0 else "SPECIMEN B", homes[i], CASE_COLOR)
 	_marker("EXTRACT", extraction, EXIT_COLOR)
 	_exit_ring()
+	if level.level_reference.get_meta("map_pack_id","") == "saloon":
+		depot_station = Node3D.new()
+		_markers.add_child(depot_station)
+		_marker("FREIGHT  /  EXTRACT",FREIGHT,EXIT_COLOR)
+		_markers.get_child(-1).reparent(depot_station)
+		_exit_ring(FREIGHT)
+		_markers.get_child(-1).reparent(depot_station)
+		depot_station.visible = false
 	var objective := "SPECIMEN A" if case_target == 1 else "SPECIMEN B"
 	var either := _targets.size() == 2
 	_scenario("raid", "TAKE A BRIEFCASE" if either else "TAKE " + objective, CASE_COLOR, [
@@ -143,7 +153,7 @@ func _marker(title: String, point: Vector3, tint: Color) -> void:
 	_markers.add_child(label)
 
 
-func _exit_ring() -> void:
+func _exit_ring(at: Vector3 = extraction) -> void:
 	var mesh := TorusMesh.new()
 	mesh.inner_radius = RADIUS - 0.055
 	mesh.outer_radius = RADIUS + 0.055
@@ -153,13 +163,14 @@ func _exit_ring() -> void:
 	mesh.material = mat
 	var ring := MeshInstance3D.new()
 	ring.mesh = mesh
-	ring.position = extraction + Vector3.UP * 0.035
+	ring.position = at + Vector3.UP * 0.035
 	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_markers.add_child(ring)
 
 
 func _process(delta: float) -> void:
 	super(delta)
+	if depot_station: depot_station.visible = _freight_ready()
 	_markers.visible = current_phase == PHASE.INGAME and not Globals.hud_hidden
 	_board.show_for(current_phase in [PHASE.SETUP, PHASE.INGAME] and not Globals.hud_hidden)
 
@@ -216,7 +227,16 @@ func can_take_case(item: Item, human: Human) -> bool:
 	return human.hips.global_position.distance_to(item.global_position) < 2.75
 
 
+func _freight_ready() -> bool:
+	if not depot_station or current_phase != PHASE.INGAME: return false
+	var station := level.map.get_node_or_null("Mechanisms")
+	return station != null and station.train_stopped
+
 func in_exit(point: Vector3) -> bool:
+	if _freight_ready():
+		var site := point - FREIGHT
+		if site.y >= -0.05 and site.y <= HEIGHT and site.x*site.x+site.z*site.z<=RADIUS*RADIUS:
+			return true
 	var v := point - extraction
 	return v.y >= -0.05 and v.y <= HEIGHT and v.x * v.x + v.z * v.z <= RADIUS * RADIUS
 

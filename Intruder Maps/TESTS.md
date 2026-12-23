@@ -1,5 +1,14 @@
 # Offline test results
 
+## 1.13.0 Workshop edition
+
+The six user-supplied additions were exercised in an isolated Windows 1.0.7 copy with dummy audio. All 96 team positions were grounded and walked forward. The standing cover survey tested 384 opposing pairs with 20 offsets per pair. None of the 7,680 direct segments was clear with setup barriers omitted.
+
+The six levels passed 76 directed crouch crossings, 124 directed climbs and 4 cable trips, including both powered returns. The five Gas covers were checked closed and open at both ends. The Train Heist roof test included climbing, crossing all three gaps both ways, standing knockdown, recovery and crouching under the sign. House and Gas use local switches and limited overrides. The Professional office test crossed four windows and six doors in both directions.
+
+The mode tests exercised the offline host, player physics and simulated same-frame arrivals. Live network sessions, every visual event and exact replication of Intruder objectives remain unverified. A covered marker can run out in a sufficiently crowded or watched space. Scripted tests let the engine settle between loads and check the application log as well as exit status.
+
+
 ## 1.4.0 movement checks
 
 An offline player on Steam build 27543873 crossed each of the following 33 route segments in both directions. All 66 trials passed. Each run put the player at the entrance or landing first. From there the test used crouch, steering and walking inputs to follow the bends and reach the exit. The test allowed extra round time to cover every segment in one visit.
@@ -34,6 +43,6 @@ Tested in a separate copy of Windows Steam build 27543873, using the game's offl
 
 The ladder tests positioned a player at each entrance and used the actual climb controller. All 18 ladder paths completed in both directions. Cable tests used the ride controls to check all five Mountainside lines and the training cable, including all six return winches. These checks verify individual paths and landings. They do not establish that all approaches are reachable in a live match.
 
-At 1280 × 720 the offline lobby showed all six entries with their own screenshots. The F8 guide displayed ladder and cable labels in the live player view.
+At 1280 Ã— 720 the offline lobby showed all six entries with their own screenshots. The F8 guide displayed ladder and cable labels in the live player view.
 
 Limitations include unverified multiplayer and faults on shutdown after automated tests. The two PCs and network conditions of a real match have not been tested.

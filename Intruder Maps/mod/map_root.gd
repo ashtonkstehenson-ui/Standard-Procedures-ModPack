@@ -7,6 +7,7 @@ const CAMERA := preload("res://levels/mechanics/security_camera.tscn")
 const RESCUE := preload("res://levels/mechanics/hostage_depot.tscn")
 const CASH := preload("res://levels/mechanics/duffel_depot.tscn")
 const BARRIER := preload("res://levels/mechanics/setup_barrier.tscn")
+const CAPTURE := preload("res://levels/mechanics/capture_point.tscn")
 
 func _vec(v: Array) -> Vector3:
 	return Vector3(v[0], v[1], v[2])
@@ -22,8 +23,17 @@ func build_mission(layout: Dictionary) -> void:
 	var overview := _vec(layout.camera)
 	var target := _vec(layout.look_at)
 	var approach := _vec(layout.approach) if layout.has("approach") else guard
-	_team($police_spawnpoints, pads.get("defend", layout.police), guard, pads.get("guard_view", drop))
+	_team($police_spawnpoints, pads.get("defend", layout.police), guard, pads.get("guard_view", _vec(layout.guard_view) if layout.has("guard_view") else drop))
 	_team($bandit_spawnpoints, pads.get("attack", layout.bandits), insertion, pads.get("approach", approach))
+	# Use surveyed floors. VIP still deploys the two teams on their own
+	# protected pads through vip_spawns.gd, including the SMOG waves.
+	for floor_point in layout.get("captures", []):
+		var cp := CAPTURE.instantiate() as CapturePoint
+		cp.name = "Phone_%02d" % vip_capture_points.size()
+		cp.position = _vec(floor_point)
+		cp.use_as_spawn = true
+		$mission.add_child(cp)
+		vip_capture_points.append(cp)
 	for point in layout.police:
 		_spawn($random_spawnpoints, RANDOM_SPAWN, _vec(point), _vec(layout.exit))
 	for point in layout.bandits:

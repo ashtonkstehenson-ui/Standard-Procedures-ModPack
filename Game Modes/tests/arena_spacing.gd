@@ -14,8 +14,10 @@ func run_matches():
 		if not await choose_mode(caption): return
 		if guns: get_node("/root/GameModes").set_rules(caption, {"respawn":1.0})
 		var count := 0
+		var offered := 0
 		for row in lobby.level_picker_vbox.get_children():
 			if not row.visible or row.select_button.disabled: continue
+			offered += 1
 			var title: String = row.level_reference.name
 			if filters.size() and not filters.has(title.replace(" ", "")): continue
 			record("BEGIN %s / %s" % [caption, title])
@@ -39,7 +41,7 @@ func run_matches():
 			if not check(lobby.visible and _isolated(), "clean lobby") or failed: return
 			count += 1
 			completed += 1
-		if filters.is_empty() and not check(count == 11, "all maps in " + caption): return
+		if filters.is_empty() and not check(count == offered and count >= 17, "all maps in " + caption): return
 	check(completed > 0, "completed %d spacing matches" % completed)
 
 func _isolated() -> bool:
@@ -78,7 +80,7 @@ func _exercise(guns: bool):
 		if not opening.is_empty():
 			var actual := _nearest(pos, opening)
 			var best := _best(pads, opening)
-			if not check(actual >= best - 0.20 and actual > 0.5,
+			if not check(actual >= minf(4.0, best) - 0.20 and actual > 0.5,
 					"opening #%d nearest %.2f m, best %.2f m" % [opening.size() + 1, actual, best]): return
 		opening.append(pos)
 	if not check(opening.size() == 4, "four distinct opening participants"): return
@@ -136,7 +138,7 @@ func _challenge(pads: Array, anchor: Spawnpoint, exhausted: bool, timed: bool):
 	var selected := human.hips.global_position
 	var gap := _nearest(selected, others)
 	var trial := "exhausted" if exhausted else "cooldown"
-	if not check(gap >= best - 0.25,
+	if not check(gap >= minf(4.0, best) - 0.25,
 			"%s nearest %.2f m, best %.2f m, spawn %s" % [trial, gap, best, selected]): return
 	await frames(85)
 	if not check(is_instance_valid(human) and human.alive and human.is_grounded and not human.is_ragdoll

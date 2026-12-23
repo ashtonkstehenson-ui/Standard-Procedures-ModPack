@@ -12,7 +12,7 @@ $env:MP_ROUTES = 'D:\Test Pack\Cash Run\tests\vents'
 $env:APPDATA = Join-Path $env:MP_RESULTS 'Roaming'
 $env:LOCALAPPDATA = Join-Path $env:MP_RESULTS 'Local'
 New-Item -ItemType Directory -Path $env:MP_RESULTS,$env:APPDATA,$env:LOCALAPPDATA | Out-Null
-& .\Standard_Procedures.exe --headless --fixed-fps 60 --quit-after 85000 --log-file "$env:MP_RESULTS\game.log" | Out-Null
+& .\Standard_Procedures.exe --headless --fixed-fps 60 --quit-after 220000 --log-file "$env:MP_RESULTS\game.log" | Out-Null
 Get-ChildItem -LiteralPath $env:MP_RESULTS -Filter '*.txt' | Get-Content
 ```
 
@@ -27,4 +27,6 @@ Look for `RESULT complete`, no `FAIL` records and the expected scenario count. C
 
 To limit the movement checks, append map IDs after `--`, for example `-- riverside mountainside`. The optional `VENT_PATH` environment variable selects comma-separated route names or ladder IDs. Leave it unset for a full pass. Use `WIPE_MAP` to change the default CleanLevel3 round fixture. See [results](../../Intruder%20Maps/TESTS.md) and [Cash Run QA](../QA.md).
 
-For a static check, run `python check_assets.py` from this directory with Python 3.9 or later. Optionally pass the root of an extracted pack. The check reads all six scene files, validates texture paths, triangle counts, mesh indices, finite collision coordinates, ladder IDs and F8 marker counts. It also compares segment counts with the walking fixtures.
+On Mountainside, the `west1` reverse walk starts 20 cm inside the lip of the ladder shaft. Starting on the edge at x = 4.88 let the avatar slip while turning. The ladder probe checks the actual ascent and descent on route 6803.
+
+For a static check, run `python check_assets.py` from this directory with Python 3.9 or later. Optionally pass the root of an extracted pack. The check reads all twelve scene files, validates texture paths, triangle counts, mesh indices, finite collision coordinates, ladder IDs and F8 marker counts. It also compares segment counts with the walking fixtures.

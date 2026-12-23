@@ -25,6 +25,13 @@ func _ready() -> void:
 	if not _geometry():
 		return
 	level.build_mission(mission)
+	if map_id == "trainheist":
+		load(get_script().resource_path.get_base_dir().path_join("rail_cover.gd")).fit(self)
+	if FileAccess.file_exists(content.path_join("actions.json")):
+		var unit = load(get_script().resource_path.get_base_dir().path_join("workshop.gd")).new()
+		unit.name = "Mechanisms"
+		add_child(unit)
+		unit.setup()
 	_traversal()
 	for route in data.get("vent_ducts", []):
 		for j in range(1,route.size()):
@@ -321,6 +328,9 @@ func _environment() -> void:
 		var sky := ProceduralSkyMaterial.new()
 		sky.sky_top_color = Color("5084b7")
 		sky.sky_horizon_color = Color("c4d5e2")
+		if map_id in ["tower","trainheist","professional"]:
+			sky.sky_top_color = Color("07102a")
+			sky.sky_horizon_color = Color("3d516f")
 		sky.ground_horizon_color = sky.sky_horizon_color
 		sky.ground_bottom_color = Color("485664")
 		env.sky.sky_material = sky
@@ -336,6 +346,14 @@ func _environment() -> void:
 	env.fog_density = 0.00095
 	env.fog_light_color = Color("b8cbd8")
 	env.fog_sky_affect = 0.04
+	if map_id in ["tower","trainheist","professional"]:
+		env.ambient_light_color = Color("9dadc8")
+		env.ambient_light_energy = 0.39
+		env.fog_light_color = Color("293850")
+		env.fog_density = 0.002
+	elif map_id=="house":
+		env.fog_light_color = Color("88979c")
+		env.fog_density = 0.0035
 	world.environment = env
 	add_child(world)
 	var has_sun := false

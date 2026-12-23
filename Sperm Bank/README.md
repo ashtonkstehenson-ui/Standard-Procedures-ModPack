@@ -1,6 +1,6 @@
 # Sperm Bank
 
-Use [Play Cash Run.cmd in the main folder](../README.md) to load all seven maps. See [installation instructions](../AI-INSTALL.md) and [credits](../CREDITS.md).
+Use [Play Cash Run.cmd in the main folder](../README.md) to load all 13 maps. See [installation instructions](../AI-INSTALL.md) and [credits](../CREDITS.md).
 
 ## Cash Run on Sperm Bank
 

@@ -21,7 +21,13 @@ func run_matches():
 		await frames(162)
 		if not check(mode.current_phase == mode.PHASE.INGAME, "live"): return
 		var pads: Array = []
-		if args.has("bases"):
+		if args.has("bearings"):
+			var starts := []
+			for v in preload("../mod/opening.gd").ANGLES.get(title,[]):
+				starts.append(Vector4(v.x,v.y-.10,v.z,rad_to_deg(v.w)))
+			Spacing.add_starts(mode.level.random_spawnpoints,starts)
+			pads = mode.level.random_spawnpoints.get_children()
+		elif args.has("bases"):
 			for group in [mode.level.bandit_spawnpoints,mode.level.police_spawnpoints]:
 				var extra := Spacing.reserves(mode.level, group)
 				if not check(extra.size() > 0,"reserves for " + str(group.name)): return

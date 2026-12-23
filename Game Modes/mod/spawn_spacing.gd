@@ -7,6 +7,68 @@ const SCATTERED := ["ARENA", "UNDERCOVER", "GUN GAME"]
 const CLEARANCE := 4.0
 const ENEMY_GAP := 8.0
 
+# Build once per host decision. The projection uses a generous 150-degree
+# cone, including room for sprint FOV, wide screens and remote pose lag.
+# Temporary setup barriers disappear when the round opens. Window panes
+# can stop movement, but a camper can still see the player through them.
+class Sightlines:
+	var views: Array[Transform3D] = []
+	var arrivals: Array[Vector3] = []
+	var physics: PhysicsDirectSpaceState3D
+	var ray := PhysicsRayQueryParameters3D.new()
+
+	func _init(level: Level):
+		physics = level.get_world_3d().direct_space_state
+		ray.collision_mask = 1
+		var excluded: Array[RID] = []
+		for barrier in level.get_tree().get_nodes_in_group("setupbarrier"):
+			if barrier is SetupBarrier:
+				excluded.append(barrier.get_rid())
+		for pane in level.get_tree().get_nodes_in_group("workshop_window"):
+			if pane is CollisionObject3D:
+				excluded.append(pane.get_rid())
+		ray.exclude = excluded
+
+	func track(actor: Human) -> void:
+		# Human forward is +Z. Remote players replicate the head, not the
+		# local camera. During teleport every bone briefly shares one point;
+		# use the host-set spawn yaw and projected standing eyes until then.
+		var hips := actor.hips.global_position
+		if actor.head.global_position.distance_squared_to(hips) < 0.04:
+			views.append(Transform3D(actor.pivot.global_basis, hips + Vector3.UP * 0.95))
+			arrivals.append(hips - Vector3.UP * 0.5)
+		elif actor.id == Network.steam_id:
+			views.append(actor.camera_target.global_transform)
+		else:
+			# The unowned eye marker retains the authored 180-degree
+			# turn. Only its position and the replicated head basis agree
+			# with the other player's actual viewpoint.
+			views.append(Transform3D(actor.head.global_basis, actor.eyespoint.global_position))
+
+	func _sees(view: Transform3D, feet: Vector3) -> bool:
+		ray.from = view.origin
+		for height in [1.45, 0.95, 0.5]:
+			# Include a peek over low cover as well as a gap underneath.
+			ray.to = feet + Vector3.UP * height
+			if view.basis.z.dot(ray.from.direction_to(ray.to)) < 0.25: continue
+			if physics.intersect_ray(ray).is_empty(): return true
+		return false
+
+	func watchers(feet: Vector3) -> int:
+		var exposed := 0
+		for view in views:
+			if _sees(view, feet): exposed += 1
+		return exposed
+
+	# The first arrival couldn't see future participants when its marker
+	# was chosen. Check the reciprocal angle when the next player arrives.
+	func visible_arrivals(point: Spawnpoint) -> int:
+		var exposed := 0
+		var view := Transform3D(point.global_basis, point.global_position + Vector3.UP * 1.45)
+		for feet in arrivals:
+			if _sees(view, feet): exposed += 1
+		return exposed
+
 static func add_starts(parent: Node3D, starts: Array) -> void:
 	for i in starts.size():
 		var entry: Vector4 = starts[i]
@@ -29,6 +91,7 @@ static func prepare_arena(level: Level) -> void:
 		if level.level_reference.name == "Sperm Bank" and i == 1:
 			point.global_rotation.y = PI # Face down the concourse away from the divider.
 	add_starts(level.random_spawnpoints, Spread.PADS.get(level.level_reference.name, []))
+	preload("opening.gd").aim(level)
 
 # Called only at the native respawn boundary. The host hands the original
 # manager a single legal marker. It still owns removal, cameras, spawn gear,
@@ -52,6 +115,7 @@ static func pool(mode: GamemodeManager, id: int, override_pool: Array = []) -> A
 	# in the same frame. Area overlaps alone aren't current until physics runs.
 	var players: Array[Vector3] = []
 	var enemies: Array[Vector3] = []
+	var sight := Sightlines.new(level)
 	for other: Human in Globals.get_all_humans():
 		if other.id == id or not other.alive or other.is_queued_for_deletion():
 			continue
@@ -59,15 +123,18 @@ static func pool(mode: GamemodeManager, id: int, override_pool: Array = []) -> A
 		players.append(pos)
 		if other.team in [mode.TEAM.BANDIT, mode.TEAM.POLICE] and (ffa or other.team != team):
 			enemies.append(pos)
-	var selected := choose(points, players, enemies, ffa)
+			sight.track(other)
+	if ffa and players.is_empty() and override_pool.is_empty():
+		points = preload("opening.gd").first(level,points)
+	var selected := choose(points, players, enemies, ffa, sight)
 	# Don't bypass buy barriers or scripted spawn pools. Once play has begun,
 	# look just outside a camped base if every normal pad is under pressure.
 	if not ffa and override_pool.is_empty() and mode.current_phase == mode.PHASE.INGAME and not players.is_empty():
 		var landing := selected.global_position + Vector3.UP * 0.5
-		if nearest(landing, enemies) < ENEMY_GAP or nearest(landing, players) < CLEARANCE:
+		if nearest(landing, enemies) < ENEMY_GAP or nearest(landing, players) < CLEARANCE or sight.watchers(selected.global_position) > 0:
 			var nearby := reserves(level, group)
 			if not nearby.is_empty():
-				selected = choose(points + nearby, players, enemies, false)
+				selected = choose(points + nearby, players, enemies, false, sight)
 	return [selected]
 
 static func nearest(pos: Vector3, others: Array[Vector3]) -> float:
@@ -76,9 +143,9 @@ static func nearest(pos: Vector3, others: Array[Vector3]) -> float:
 		gap = minf(gap, pos.distance_squared_to(other))
 	return sqrt(gap)
 
-static func choose(points: Array, players: Array[Vector3], enemies: Array[Vector3], ffa: bool) -> Spawnpoint:
+static func choose(points: Array, players: Array[Vector3], enemies: Array[Vector3], ffa: bool, sight: Sightlines) -> Spawnpoint:
 	var best: Spawnpoint
-	var best_tier := -1
+	var best_rank := Vector4i(-1, 0, 0, 0)
 	var best_score := -INF
 	points.shuffle()
 	for point: Spawnpoint in points:
@@ -100,13 +167,21 @@ static func choose(points: Array, players: Array[Vector3], enemies: Array[Vector
 			tier = 2
 		elif gap >= 1.0:
 			tier = 1
+		# Lexicographic order: avoid contact first, then minimize exposed
+		# angles, then favor the widest safe spacing. A crowded fallback
+		# never beats a position clear of both friends and opponents.
+		var clearance := 3 if tier >= 3 else (2 if gap >= 1.5 and threat >= 2.0 else mini(1, tier))
+		if clearance < best_rank.x: continue
+		var watched := sight.watchers(point.global_position)
+		if clearance == best_rank.x and -watched < best_rank.y: continue
+		var rank := Vector4i(clearance, -watched, -sight.visible_arrivals(point), tier)
 		var score := gap if not players.is_empty() else 0.0
 		if not ffa and not enemies.is_empty() and tier > 0:
 			score += threat * 2.0
 		if point.is_occupied():
 			score -= 0.05
-		if tier > best_tier or (tier == best_tier and score > best_score):
-			best_tier = tier
+		if rank > best_rank or (rank == best_rank and score > best_score):
+			best_rank = rank
 			best_score = score
 			best = point
 	return best

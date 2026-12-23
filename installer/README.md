@@ -1,14 +1,16 @@
-# Build Cash Run Map Pack 1.12.0
+# Build Cash Run Map Pack 1.13.0
 
-The repository includes four modes, seven maps, Field Kit, Double Stitch and the combined launcher. Players can [start here](../README.md).
+The repository includes four modes, thirteen maps, Field Kit, Double Stitch and the combined launcher. Players can [start here](../README.md).
 
-Run from a clean checkout on Windows x64 with the existing .NET Framework compiler and PowerShell. Allow 5 GB for staging, packages and verification.
+Run from a clean checkout on Windows x64 with the existing .NET Framework compiler and PowerShell. Allow 14 GB for staging, packages and verification.
 
 ```powershell
 .\installer\Build.ps1 -OutputDir .\Output
 ```
 
-The builder validates the Cash Run scripts and scenes, the bank manifest, the six Intruder maps and the lobby version. It uses an explicit list of runtime files for Defusal, Gun Game, team spawn routing, match rules and the Freeplay item menu. Both packages include `rules_menu.gd`, `match_rules.gd`, `rule_spawner.gd` and `freeplay.gd` under `Game Modes/mod`, plus `images/Match-Rules.png`. Keep test scripts in `Game Modes/tests`.
+The builder validates the Cash Run scripts and scenes, the bank manifest, the twelve Intruder and Workshop maps and the lobby version. It uses an explicit list of runtime files for Defusal, Gun Game, team spawn routing, match rules and the Freeplay item menu. Both packages include `rules_menu.gd`, `match_rules.gd`, `rule_spawner.gd` and `freeplay.gd` under `Game Modes/mod`, plus `images/Match-Rules.png`. Keep test scripts in `Game Modes/tests`.
+
+Four scenes exceed the GitHub file limit. The build runs `.\installer\Restore-Scenes.ps1` to expand the four files from `installer/scenes` and check their SHA-256 hashes. You can also run it once to use a clean source checkout with the bundled launcher. Both release packages already include the complete scenes. No extra download or Git LFS is required.
 
 Each run builds `Play.exe` in the repository root with a manifest of all player files, verifies the portable ZIP and embeds the same archive in the installer. Steam game files, developer tools and test scripts stay outside the package. Rebuild after editing any shipped file. The root launcher and both packages must come from the same build.
 
@@ -27,7 +29,7 @@ When changing the roster or adding scripts, update the file lists in `Build.ps1`
 
 ## Double Stitch preparation
 
-The payload contains the runtime tree under `Double Stitch/mod`, its README and `Double Stitch/tools/prepare.gd`. The build checks the wardrobe scripts and maps each swatch in `mod/fabric/colors.json` to a PNG. Keep test scripts, standalone launchers and local output outside the runtime tree. The lobby version for this pack is `1.0.7-cr7maps1120`.
+The payload contains the runtime tree under `Double Stitch/mod`, its README and `Double Stitch/tools/prepare.gd`. The build checks the wardrobe scripts and maps each swatch in `mod/fabric/colors.json` to a PNG. Keep test scripts, standalone launchers and local output outside the runtime tree. The lobby version for this pack is `1.0.7-cr13maps1130`.
 
 Both Setup and Play verify the original five Steam files and the package manifest. On first preparation, including `--prepare-only`, the launcher copies those files into a fresh `SPDoubleStitch\Stage-…` folder under the pack. It runs that verified copy once in headless mode with only the wardrobe builder as an extra autoload. This takes no player input and opens no lobby.
 
@@ -43,9 +45,9 @@ Point the test at a copy of the five original game files from Steam build 276078
 .\installer\Test-Package.ps1 -OutputDir .\Output -GameDir 'D:\Test\Standard Procedures'
 ```
 
-The test uses a fresh temporary folder with its own Desktop. It checks the release hashes, installer, versioned shortcut, portable ZIP, both command launchers and the isolated game copies. It compares the hashes of all 63 Field Kit files, the three match rules scripts, the Freeplay script and the match rules screenshot across both packages. It also verifies the four spawn routing files, 363 Intruder map assets and 33 vent routes. The builder verifies the six Cash Run files against the matching bank manifest.
+The test uses a fresh temporary folder with its own Desktop. It checks the release hashes, installer, versioned shortcut, portable ZIP, both command launchers and the isolated game copies. It compares the hashes of all 63 Field Kit files, the three match rules scripts, the Freeplay script and the match rules screenshot across both packages. It also verifies the spawn routing files, 1,499 Intruder and Workshop map assets and 68 vent segments. The builder verifies the six Cash Run files against the matching bank manifest.
 
-Both configurations must retain one mouse setting under `[input_devices]` and the autoloads BankRaid, CashRun, MapPack, GameModes, DoubleStitch and FieldKit in that order. Versions 1.7 through 1.12 share **Standard Procedures - Cash Run Map Pack 1.7** for outfits and settings. Keep the profile intact. The game files, launcher and shortcut remain separate for each version.
+Both configurations must retain one mouse setting under `[input_devices]` and the autoloads BankRaid, CashRun, MapPack, GameModes, DoubleStitch and FieldKit in that order. This version uses **Standard Procedures - Cash Run Map Pack 1.13 Workshop** for outfits and settings. Keep the profile intact. The game files, launcher and shortcut remain separate for each version.
 
 The test checks the prepared PCK hash and confirms that its timestamp stays unchanged on repeat preparation. In the disposable portable copy it changes the match rules scripts, Freeplay script, screenshot, site list, selected wardrobe and Field Kit files, all 13 equipment icons and the prepared PCK one at a time. Each change must be rejected. The test restores each file, verifies the original PCK again and leaves the temporary folders for inspection. Check actual gameplay and mouse turning separately, including a second lobby after switching windows.
 

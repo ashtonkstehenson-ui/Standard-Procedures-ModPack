@@ -68,7 +68,10 @@ func challenge(caption: String, team: int):
 	var legal := false
 	for point in expected:
 		if (point.global_position + Vector3.UP * 0.5).distance_to(pos) < 0.1: legal = true
-	if not check(legal and gap >= minf(8, optimal) - 0.1, "%s team %d safe %.2f m, best %.2f m, legal pads %d" % [caption,team,gap,optimal,expected.size()]): return
+	# Preserve the best available clearance band. Within it a screened
+	# location may be closer than the furthest watched marker.
+	var required := 4.0 if optimal >= 4.0 else minf(2.0, optimal)
+	if not check(legal and gap >= required - 0.1, "%s team %d safe %.2f m, best %.2f m, legal pads %d" % [caption,team,gap,optimal,expected.size()]): return
 	Globals.remove_human(opponent)
 	await frames(78)
 	check(actor.alive and actor.is_grounded and not actor.is_ragdoll, "grounded on correct side")

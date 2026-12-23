@@ -22,6 +22,18 @@ static func for_map(level_name: String) -> Array[Vector3]:
 			return [Vector3(-9, 0, 7.1), Vector3(3, 0, -2.5)]
 		"Sperm Bank": # Inside the garage shutter / far end of the lower concourse
 			return [Vector3(-8.6, -3.3, -17.6), Vector3(-25.8, -3.3, 16.4)]
+		"Phil's Tower":
+			return [Vector3(-5.2, 27.0042, -10.7), Vector3(-9.0, 19.0, -5.4)]
+		"Phil's Saloon":
+			return [Vector3(25.9, 0.5, -19.2), Vector3(28.6, 3.5, -12.7)]
+		"Phil's House":
+			return [Vector3(6.9, 60.3152, -44.1), Vector3(-10.2, 57.0642, -43.5)]
+		"Professional":
+			return [Vector3(210.9, 53.4475, -46.4), Vector3(219.0, 53.4475, -2.2)]
+		"Train Heist":
+			return [Vector3(-51.1, 0.5, 9.0), Vector3(-20.05, 0.5, 9.0)]
+		"Phil's Gas":
+			return [Vector3(-5.0, 39.3675, 1.8), Vector3(-11.0, 39.3675, 15.0)]
 	return []
 
 # The Tutorial gallery has a high window over the only ladder to the yard.

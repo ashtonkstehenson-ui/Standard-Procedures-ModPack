@@ -2,6 +2,13 @@ extends "modes.gd"
 ## Offline lab only. Load with -- all, a category, or a map (omit spaces).
 ## Physical side centers are independent of the runtime's spawn table.
 const SIDES := {
+	"Phil's Tower": [Vector3(3.5,10.6865,17.1), Vector3(-6.0,27.0042,-3.3)],
+	"Phil's Saloon": [Vector3(6.45,0.1165,27.9), Vector3(17.2,0.5,-24.8)],
+	"Phil's House": [Vector3(-7.4,63.1467,60.55), Vector3(-1.6,60.3115,-39.35)],
+	"Professional": [Vector3(213.7,53.4475,-33.7), Vector3(220.8,53.4375,-46.8)],
+	"Train Heist": [Vector3(0.0,0.5,9.0), Vector3(-66.9,0.5,9.0)],
+	"Phil's Gas": [Vector3(36.4,39.1495,-60.8), Vector3(-25.6,39.369,2.15)],
+
 	"Mountainside": [Vector3(201.91,49.41,-22.64), Vector3(5.8,6.19,37.1)],
 	"Riverside": [Vector3(8.4,4.12,-9.6), Vector3(-54,3.5,-26.2)],
 	"Cliffside": [Vector3(22.3,10,3.2), Vector3(-27.6,10,6.5)],
@@ -51,12 +58,13 @@ func run_matches():
 				completed += 1
 				count += 1
 			if not filters.size():
-				if not check(count == (11 if key in ["teams","random"] else 9), "all maps in " + scenario): return
+				if not check(count == (17 if key in ["teams","random"] else 15), "all maps in " + scenario): return
 	check(completed > 0, "completed " + str(completed) + " matches")
 
 func exercise(map_name: String, rescue: bool, caption: String):
 	var level: Level = mode.level
 	var centers: Array = SIDES.get(map_name, [level.get_node("bandit_spawnpoints").global_position, level.get_node("police_spawnpoints").global_position])
+	var reach := 6.0 if map_name in MAPS.slice(9) else 3.5
 	var groups := [level.bandit_spawnpoints, level.police_spawnpoints]
 	if rescue:
 		groups.reverse()
@@ -65,7 +73,7 @@ func exercise(map_name: String, rescue: bool, caption: String):
 	for side in 2:
 		var valid: bool = groups[side].get_child_count() == 8
 		for pad in groups[side].get_children():
-			valid = valid and pad.global_position.distance_to(centers[side]) < 3.5
+			valid = valid and pad.global_position.distance_to(centers[side]) < reach
 		if not check(valid, "eight pads around " + str(centers[side])): return
 	if caption == "BANK RAID":
 		for point in mode.homes:
@@ -95,4 +103,4 @@ func exercise(map_name: String, rescue: bool, caption: String):
 			var nearest := INF
 			for pad in groups[side].get_children():
 				nearest = minf(nearest, pos.distance_to(pad.global_position))
-			if not check(actor.team == team and nearest < 1.7 and pos.distance_to(centers[side]) < 4.0, wave + (" attacker " if side == 0 else " defender ") + str(pos)): return
+			if not check(actor.team == team and nearest < 1.7 and pos.distance_to(centers[side]) < reach + .5, wave + (" attacker " if side == 0 else " defender ") + str(pos)): return

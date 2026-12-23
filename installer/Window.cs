@@ -64,7 +64,7 @@ internal sealed class Window : Form {
         Font=new Font("Segoe UI",10);
         TextAt("STANDARD PROCEDURES     /     MODS  " + Package.Version,9,true,amber,28,22,540,22);
         TextAt(Package.Title,23,true,Color.White,25,46,560,49);
-        caption=TextAt("Field Kit, Double Stitch, seven maps and four modes. First setup runs a hidden wardrobe builder in a separate copy. Steam files stay unchanged.",10,false,muted,29,98,548,43);
+        caption=TextAt("Field Kit, Double Stitch, 13 maps and four modes. First setup runs a hidden wardrobe builder in a separate copy. Steam files stay unchanged.",10,false,muted,29,98,548,43);
         TextAt("STANDARD PROCEDURES FOLDER",9,true,muted,29,146,520,23);
         path.Bounds=new Rectangle(30,174,439,29);
         path.BackColor=Color.FromArgb(42,48,60);
@@ -88,7 +88,7 @@ internal sealed class Window : Form {
         shortcut.Checked=addShortcut;
         shortcut.FlatStyle=FlatStyle.Standard;
         Controls.Add(shortcut);
-        TextAt("FILE LOCATIONS    /    ABOUT 1.04 GiB INSTALLED",9,true,amber,29,253,380,20);
+        TextAt("FILE LOCATIONS    /    ALLOW 3 GiB + TEMP SPACE",9,true,amber,29,253,380,20);
         AddButton(details,"Details && removal",Color.FromArgb(50,58,71),Color.White,410,241,166,31);
         details.Click+=delegate { using (var window = new FileLocations(shortcut.Checked)) window.ShowDialog(this); };
         files.ReadOnly=true;
@@ -178,9 +178,9 @@ internal sealed class FileLocations : Form {
     internal static void Fill(RichTextBox box, bool shortcut, bool full) {
         Line(box,"Pack and launcher",true);
         Line(box,Package.Root,false);
-        Line(box,"Private game copy   /   408 MiB included",true);
+        Line(box,"Private game copy   /   copied from Steam",true);
         Line(box,Package.GamePath,false);
-        Line(box,"Outfits, settings, logs and shader cache for 1.7 through 1.11",true);
+        Line(box,"Outfits, settings, logs and shader cache for 1.13 Workshop",true);
         Line(box,Package.DataPath(Package.ProfileName),false);
         Line(box,"Setup helper settings",true);
         Line(box,Package.DataPath(Package.BuilderName),false);
@@ -199,9 +199,9 @@ internal sealed class FileLocations : Form {
             Line(box,Application.ExecutablePath,false);
 #endif
             Line(box,"Keeping or removing the pack",true);
-            Line(box,"The pack stays on disk after you quit. It uses about 1.04 GiB plus settings and cache. Allow extra room during setup. Nothing needs to run in the background.",false);
+            Line(box,"The pack stays on disk after you quit. Allow 3 GiB plus room for the download and temporary files. Nothing needs to run in the background.",false);
             Line(box,"You can remove the downloaded installer or ZIP once setup succeeds. To uninstall, close the game and remove the pack folder and its shortcut. This also removes the private game copy. Steam files stay unchanged.",false);
-            Line(box,"Keep both settings folders to preserve your data. Versions 1.7 through 1.11 share outfits and settings. Double Stitch also uses the setup helper folder.",false);
+            Line(box,"Keep both settings folders to preserve your data. This edition uses a separate 1.13 Workshop profile. Double Stitch also uses the setup helper folder.",false);
             Line(box,"Open File locations.cmd inside the pack to see this list again. Select any path and press Ctrl+C to copy it.",false);
         }
         box.Select(0,0);

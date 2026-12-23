@@ -58,7 +58,8 @@ func _ready():
 	await frames(5)
 	var keys := OS.get_cmdline_user_args()
 	if keys.is_empty():
-		keys = PackedStringArray(["riverside","mountainside","cliffside","tutorial","cleanlevel3","headquarters"])
+		keys = PackedStringArray(["riverside","mountainside","cliffside","tutorial","cleanlevel3","headquarters",
+			"tower","saloon","house","professional","trainheist","gas"])
 	for key in keys:
 		var selected = null
 		for row in lobby.level_picker_vbox.get_children():
@@ -114,6 +115,14 @@ func test(row,key: String) -> bool:
 
 	mode.round_timer.start(2600.0) # lab only, long two-way traversal session
 	var data=JSON.parse_string(FileAccess.get_file_as_string(routes.path_join(key+".json")))
+	# Train car doors start closed. Open only those explicitly listed for this walk.
+	if data.has("open_first"):
+		var mechanisms = mode.level.map.get_node_or_null("Mechanisms")
+		if not check(is_instance_valid(mechanisms),"mechanisms "+key): return false
+		for id in data.open_first:
+			if not check(mechanisms.tracks.has(str(int(id))),"door "+str(int(id))): return false
+			mechanisms.pose(int(id),1.0,0.0)
+		await ticks(4)
 	var ok:=true
 	var filter:=OS.get_environment("VENT_PATH")
 	for name in data.tests:

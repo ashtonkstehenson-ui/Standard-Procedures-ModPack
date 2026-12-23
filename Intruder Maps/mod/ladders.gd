@@ -41,9 +41,14 @@ func setup() -> void:
 			"lip": lip, "rise": float(desc.rise), "tight": bool(desc.tight),
 			"a": approach, "b": approach + duration, "c": approach + duration + transfer,
 			"duration": approach + duration + transfer + maxf(0.3, float(desc.rise) / 1.85)}
+		if desc.has("lid"):
+			r["lid"] = int(desc.lid)
 		routes.append(r)
+		if desc.has("base_grate"):
+			_landing(b, Vector3(desc.base_grate[0], 0.09, desc.base_grate[1]))
 		if not desc.grate.is_empty():
-			_landing(t, Vector3(desc.grate[0], 0.09, desc.grate[1]))
+			var deck := _vec(desc.grate_center) if desc.has("grate_center") else t
+			_landing(deck, Vector3(desc.grate[0], 0.09, desc.grate[1]))
 		# Some sources use an unmarked trigger in place of physical rungs.
 		if r.id >= 6800 or r.id in [4231, 4503, 2502, 3876, 57, 116]:
 			_rails(r)
@@ -87,7 +92,10 @@ func _nearest(h: Human) -> Array:
 		return []
 	var best: Array = []
 	var limit := 1.30 * 1.30
+	var mechanisms := get_parent().get_node_or_null("Mechanisms")
 	for r in routes:
+		if r.has("lid") and mechanisms and not mechanisms.lid_open(int(r.lid)):
+			continue
 		for up in [true, false]:
 			var floor_pos: Vector3 = r.bottom if up else r.top
 			var d := h.hips.global_position - floor_pos

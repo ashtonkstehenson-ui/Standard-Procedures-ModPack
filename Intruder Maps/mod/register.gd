@@ -13,7 +13,7 @@ func _ready() -> void:
 		_fail("Load BankRaid, CashRun and MapPack in order.")
 		return
 	var manifest = JSON.parse_string(FileAccess.get_file_as_string(root.path_join("maps.json")))
-	if not manifest is Dictionary or not manifest.get("maps") is Array or manifest.maps.size() != 6:
+	if not manifest is Dictionary or not manifest.get("maps") is Array or manifest.maps.size() != 12:
 		_fail("Missing map list in maps.json.")
 		return
 	var version := str(manifest.get("version", "")).strip_edges()
@@ -47,7 +47,7 @@ func _ready() -> void:
 		ref.level_path = scene
 		ref.is_atkdef = true
 		ref.is_arena = false
-		ref.is_vip = false
+		ref.is_vip = id in ["tower","saloon","gas","house","professional","trainheist"]
 		ref.set_meta("map_pack_id", id)
 		ref.set_meta("map_pack_path", path)
 		ref.thumbnail = _thumbnail(path.path_join("thumbnail.png"))
@@ -101,7 +101,7 @@ func _setup_menu() -> void:
 		title.set_anchors_preset(Control.PRESET_CENTER)
 		title.offset_top = -129
 		title.offset_bottom = -101
-	title.text = "CASH RUN  +  7 MAPS"
+	title.text = "CASH RUN  +  13 MAPS"
 	title.offset_left = -163
 	title.offset_right = 163
 	var lobby = Globals.main.lobby_menu
@@ -110,7 +110,7 @@ func _setup_menu() -> void:
 		var index := entries.find(row.level_reference)
 		if row.level_reference.name == "Sperm Bank": index = entries.size()
 		if index != -1:
-			# Show all seven map choices together at 720p.
+			# Keep the larger list compact in the scroll panel.
 			row.custom_minimum_size.y = 36.0
 			row.thumbnail.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 			row.thumbnail.custom_minimum_size = Vector2(40,40)

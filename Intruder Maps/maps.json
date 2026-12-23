@@ -1,5 +1,5 @@
 {
-  "version": "1.0.7-cr7maps1120",
+  "version": "1.0.7-cr13maps1130",
   "maps": [
     {
       "id": "mountainside",
@@ -30,6 +30,36 @@
       "id": "cleanlevel3",
       "name": "CleanLevel3",
       "description": "Train in a compact test arena."
+    },
+    {
+      "id": "tower",
+      "name": "Phil's Tower",
+      "description": "Climb the tower and capture the security floors."
+    },
+    {
+      "id": "saloon",
+      "name": "Phil's Saloon",
+      "description": "Raid a frontier town before the freight train departs."
+    },
+    {
+      "id": "house",
+      "name": "Phil's House",
+      "description": "Breach a forest hideout protected by blast doors."
+    },
+    {
+      "id": "professional",
+      "name": "Professional",
+      "description": "Fight through the offices or risk the outside of the high-rise."
+    },
+    {
+      "id": "trainheist",
+      "name": "Train Heist",
+      "description": "Move through the carriages and watch for overhead hazards."
+    },
+    {
+      "id": "gas",
+      "name": "Phil's Gas",
+      "description": "Use the garage and underground passages to flank the station."
     }
   ]
 }

@@ -9,10 +9,10 @@ func run_matches():
 	for row in lobby.level_picker_vbox.get_children():
 		if row.visible and not row.select_button.disabled:
 			choices[row.level_reference.name] = row
-	if not check(choices.size() == 3 and choices.has_all(["Street", "District", "Firm"]), "VIP maps " + str(choices.keys())):
+	if not check(choices.size() == 9 and choices.has_all(["Street", "District", "Firm"]), "VIP maps " + str(choices.keys())):
 		return
 	for map_name in choices:
-		if args.size() and not args.has(map_name) and not args.has("all"):
+		if args.size() and not args.has(map_name.replace(" ", "")) and not args.has("all"):
 			continue
 		for police in [false, true]:
 			record("BEGIN VIP / " + map_name + (" / SMOG" if police else " / Zelenomash"))

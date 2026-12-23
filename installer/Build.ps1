@@ -11,11 +11,12 @@ Add-Type -AssemblyName System.IO.Compression.FileSystem
 $framework = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319'
 $compiler = Join-Path $framework 'csc.exe'
 $CashRepo = (Get-Item -LiteralPath (Join-Path $PSScriptRoot '..')).FullName
+& (Join-Path $PSScriptRoot 'Restore-Scenes.ps1')
 $BankRepo = Join-Path $CashRepo 'Sperm Bank'
 $MapDir = Join-Path $BankRepo 'Local'
 $Intruder = Join-Path $CashRepo 'Intruder Maps'
 $OutputDir = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($OutputDir)
-$base = 'Cash-Run-Map-Pack-1.12.0'
+$base = 'Cash-Run-Map-Pack-1.13.0'
 $prefix = 'Cash Run Map Pack/'
 $utf8 = [Text.UTF8Encoding]::new($false)
 $tempRoot = (Get-Item -LiteralPath ([IO.Path]::GetTempPath())).FullName.TrimEnd('\')
@@ -191,7 +192,7 @@ try {
     }
 
     $modeFiles = @('register.gd','team_spawns.gd','intruder_starts.gd','vip_spawns.gd',
-        'spawn_spacing.gd','spread_starts.gd','arena_spawns.gd','arena_spawns.tscn',
+        'spawn_spacing.gd','opening.gd','spread_starts.gd','arena_spawns.gd','arena_spawns.tscn',
         'undercover_spawns.gd','undercover_spawns.tscn','hostage_spawns.gd','hostage_spawns.tscn',
         'tdm_spawns.gd','tdm_spawns.tscn','freeplay_spawns.gd','freeplay_spawns.tscn',
         'rules_menu.gd','match_rules.gd','rule_spawner.gd','freeplay.gd',
@@ -219,26 +220,31 @@ try {
         Add-PayloadFile $thumb 'Sperm Bank/Local/thumbnail.png'
     }
 
-    foreach ($name in 'guide.gd','ladders.gd','level.gd','map.tscn','map_root.gd','register.gd','zipline.gd') {
+    foreach ($name in 'guide.gd','workshop.gd','rail_cover.gd','monitor.gd','ladders.gd','level.gd','map.tscn','map_root.gd','register.gd','zipline.gd') {
         Add-PayloadFile (Join-Path $Intruder "mod\$name") "Intruder Maps/mod/$name"
     }
     $manifest = Get-Content -Raw -LiteralPath "$payload\Intruder Maps\maps.json" | ConvertFrom-Json
-    if ($manifest.version -cne '1.0.7-cr7maps1120') { throw 'Check the lobby version in maps.json.' }
+    if ($manifest.version -cne '1.0.7-cr13maps1130') { throw 'Check the lobby version in maps.json.' }
     $maps = $manifest.maps
-    if (($maps.id -join ',') -cne 'mountainside,riverside,cliffside,headquarters,tutorial,cleanlevel3') {throw "Invalid map order"}
+    if (($maps.id -join ',') -cne 'mountainside,riverside,cliffside,headquarters,tutorial,cleanlevel3,tower,saloon,house,professional,trainheist,gas') {throw "Invalid map order"}
     $count = 0
     foreach ($map in $maps) {
         $dir = Join-Path $Intruder "Maps\$($map.id)"
         foreach ($name in 'scene.json','scene.bin','mission.json','ladders.json','zips.json','thumbnail.png') {
             if (!(Test-Path -LiteralPath (Join-Path $dir $name) -PathType Leaf)) {throw "Missing $name in $dir"}
         }
+        if ($map.id -in 'tower','saloon','house','professional','trainheist','gas') {
+            foreach ($needed in 'actions.json','interactive.json','interactive.bin') {
+                if (!(Test-Path -LiteralPath (Join-Path $dir $needed) -PathType Leaf)) {throw "Missing $needed for $($map.id)"}
+            }
+        }
         foreach ($file in (Get-ChildItem -File -LiteralPath $dir)) {
-            if ($file.Name -cnotmatch '^(scene\.bin|thumbnail\.png|t[0-9]+\.png|(mission|scene|ladders|zips)\.json)$') { throw "Unexpected map asset $file" }
+            if ($file.Name -cnotmatch '^((scene|interactive)\.bin|[A-Za-z]+\.wav|thumbnail\.png|t[0-9]+\.png|(actions|interactive|mission|scene|ladders|zips)\.json)$') { throw "Unexpected map asset $file" }
             Add-PayloadFile $file.FullName "Intruder Maps/Maps/$($map.id)/$($file.Name)"
             $count++
         }
     }
-    if ($count -ne 363) { throw "Expected 363 Intruder map assets, found $count. Check for mixed map versions." }
+    if ($count -ne 1499) { throw "Expected 1499 Intruder map assets, found $count. Check for mixed map versions." }
     Push-Location -LiteralPath $stage
     try {
         Build-Program 'Play.exe'

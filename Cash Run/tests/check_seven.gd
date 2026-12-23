@@ -1,8 +1,8 @@
 extends Node
 ## Lab-only offline probe. With no filters this starts eight matches.
 ## Pass -- spermbank for both bank modes or -- bankraid for just the raid.
-const BANNER := "CASH RUN   /   4 MODES   /   7 MAPS   /   DOUBLE STITCH   /   FIELD KIT"
-const MARKERS := {"mountainside":57,"riverside":30,"cliffside":10,"headquarters":9,"tutorial":8,"cleanlevel3":2}
+const BANNER := "CASH RUN   /   4 MODES   /   13 MAPS   /   DOUBLE STITCH   /   FIELD KIT"
+const MARKERS := {"mountainside":57,"riverside":30,"cliffside":10,"headquarters":9,"tutorial":8,"cleanlevel3":2,"tower":90,"house":8,"professional":22,"trainheist":6,"gas":34,"saloon":24}
 var report: FileAccess
 var root := ""
 var visual := false
@@ -104,7 +104,7 @@ func run_matches():
 			return
 		offers[key]=row
 	record("OFFERS "+str(offers.size()))
-	if not check(offers.size()==7 and offers.has("spermbank"),"seven Cash Run maps"):return
+	if not check(offers.size()==13 and offers.has("spermbank"),"13 Cash Run maps"):return
 	var filt:=OS.get_cmdline_user_args()
 	if filt.has("bank") or filt.has("sperm_bank"): filt.append("spermbank")
 	for key in offers:
@@ -115,7 +115,7 @@ func run_matches():
 		if not await choose_mode("BANK RAID"):return
 		await shot("raid-picker")
 		await test(offers["spermbank"],"bankraid")
-	check(completed==8 if filt.is_empty() else completed>0,"completed matches "+str(completed))
+	check(completed==14 if filt.is_empty() else completed>0,"completed matches "+str(completed))
 
 func valid_cases()->bool:
 	if mode.cases.size()!=2 or get_tree().get_nodes_in_group("bank_case").size()!=2:return false

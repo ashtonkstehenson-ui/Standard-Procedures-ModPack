@@ -13,7 +13,7 @@ $patchedPack = '052E9CD93DD0185BAF71A12F79CE639390555C587DD04A5E1C406D13E04CEE2B
 $sourcePck = Join-Path $GameDir 'Standard_Procedures.pck'
 if ((Get-FileHash -LiteralPath $sourcePck).Hash -ne $originalPack) { throw 'Wrong source game pack.' }
 $title = 'Cash Run Map Pack'
-$version = '1.12.0'
+$version = '1.13.0'
 $base = "Cash-Run-Map-Pack-$version"
 $hashes = Get-Content -LiteralPath (Join-Path $OutputDir 'SHA256SUMS.txt')
 foreach ($name in "$base-Setup.exe","$base.zip") {
@@ -103,10 +103,10 @@ foreach ($pack in $installed,$portable) {
         }
     }
     $manifest = Get-Content -LiteralPath (Join-Path $pack 'Intruder Maps\maps.json') -Raw | ConvertFrom-Json
-    if ($manifest.version -cne '1.0.7-cr7maps1120') { throw "Incorrect lobby version in $pack" }
+    if ($manifest.version -cne '1.0.7-cr13maps1130') { throw "Incorrect lobby version in $pack" }
     $maps = Join-Path $pack 'Intruder Maps\Maps'
-    if (@(Get-ChildItem -File -Recurse -LiteralPath $maps).Count -ne 363) { throw "Incorrect map asset count in $pack" }
-    $vents = @{mountainside=14; riverside=8; cliffside=4; headquarters=6; tutorial=1; cleanlevel3=0}
+    if (@(Get-ChildItem -File -Recurse -LiteralPath $maps).Count -ne 1499) { throw "Incorrect map asset count in $pack" }
+    $vents = @{mountainside=14; riverside=8; cliffside=4; headquarters=6; tutorial=1; cleanlevel3=0; tower=10; house=3; gas=12; professional=6; trainheist=0; saloon=4}
     foreach ($id in $vents.Keys) {
         $scene = Get-Content -LiteralPath (Join-Path $maps "$id\scene.json") -Raw -Encoding UTF8 | ConvertFrom-Json
         if ($scene.vent_ducts.Count -ne $vents[$id]) { throw "Incorrect vent routes for $id in $pack" }
@@ -117,7 +117,7 @@ foreach ($pack in $installed,$portable) {
         "; $title $version",
         '[application]',
         'run/flush_stdout_on_print=true',
-        'config/name="Standard Procedures - Cash Run Map Pack 1.7"',
+        'config/name="Standard Procedures - Cash Run Map Pack 1.13 Workshop"',
         '[input_devices]',
         'compatibility/windows/disable_raw_event_bulk_processing=true',
         '[autoload]',

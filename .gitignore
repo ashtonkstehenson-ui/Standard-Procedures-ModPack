@@ -13,3 +13,9 @@
 Thumbs.db
 Desktop.ini
 /Output151/
+
+# Reconstructed locally from installer/scenes before packaging.
+/Intruder Maps/Maps/gas/scene.bin
+/Intruder Maps/Maps/house/scene.bin
+/Intruder Maps/Maps/saloon/scene.bin
+/Intruder Maps/Maps/tower/scene.bin

@@ -6,3 +6,4 @@
 *.exe binary
 *.wav binary
 .gitattributes text eol=lf
+*.bin.gz binary

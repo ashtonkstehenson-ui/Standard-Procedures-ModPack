@@ -31,3 +31,14 @@ Clothing cuts come from the player's local Standard Procedures installation. The
 Field Kit, Double Stitch, Defusal, Gun Game, Cash Run, the Bank Raid adaptation, the maps' integration with Standard Procedures, Godot scenes, launcher, Windows installer, tests and documentation were developed with **OpenAI Codex (GPT-6)**. The Field Kit models and icons were generated from original procedural geometry. Its weapon actions, effects and ammo use resources from each player’s copy of the game. The screenshots come from scripted offline play.
 
 Conversion used Python, UnityPy, NumPy, SciPy and Pillow on the build machine. Players can use the bundled launcher without installing those tools or downloading an extra runtime.
+
+## Workshop additions
+
+These six conversions use files supplied for this project. No additional redistribution permission is assumed. Original scenes, models, textures and audio remain the work of their creators.
+
+- [Phil’s Tower](https://steamcommunity.com/sharedfiles/filedetails/?id=2300805347)
+- [Phil’s Saloon](https://steamcommunity.com/sharedfiles/filedetails/?id=2211420007)
+- [Phil’s House](https://steamcommunity.com/sharedfiles/filedetails/?id=2255239334)
+- [Professional](https://steamcommunity.com/sharedfiles/filedetails/?id=2380533889)
+- [Train Heist](https://steamcommunity.com/sharedfiles/filedetails/?id=1859845597)
+- [Phil’s Gas](https://steamcommunity.com/sharedfiles/filedetails/?id=2487216496)

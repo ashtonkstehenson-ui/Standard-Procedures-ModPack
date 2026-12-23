@@ -32,6 +32,12 @@ func run_matches():
 			var guests: Array[Human] = []
 			var gap := INF
 			var worst := 0.0
+			var watched := 0
+			var transparent: Array[RID] = []
+			for group in ["setupbarrier", "workshop_window"]:
+				for pane in get_tree().get_nodes_in_group(group):
+					if pane is CollisionObject3D: transparent.append(pane.get_rid())
+			var arrivals: Array[Transform3D] = []
 			for index in 16:
 				var avatar: Human
 				if index < 15:
@@ -52,9 +58,24 @@ func run_matches():
 						possible = maxf(possible,Spacing.nearest(p.global_position + Vector3.UP*0.5, occupied))
 					var distance := Spacing.nearest(here, occupied)
 					gap = minf(distance, gap)
-					worst = maxf(worst, possible-distance)
+					# Unseen markers can outrank a more distant exposed one.
+					# Require separation from a body before accepting cover.
+					var required := 4.0 if possible >= 4.0 else minf(2.0, possible)
+					worst = maxf(worst, required-distance)
+					if possible >= 2:
+						var danger := _seen(here, arrivals, transparent)
+						if danger > 0:
+							watched += 1
+							for p in pads:
+								var other: Vector3 = p.global_position + Vector3.UP * 0.5
+								if Spacing.nearest(other, occupied) < required: continue
+								if _seen(other, arrivals, transparent) < danger:
+									check(false,"avoidable sightline in %s %s #%d" % [caption,title,index+1])
+									return
 				occupied.append(here)
-			if not check(gap >= 1.8 and worst < 0.06, "16 players %s %s min %.2f m loss %.2f m" % [caption,title,gap,worst]): return
+				arrivals.append(Transform3D(avatar.pivot.global_basis, here + Vector3.UP * 0.95))
+			record("%s %s unavoidable watched starts %d/16" % [caption,title,watched])
+			if not check(gap >= 1.8 and worst < 0.06, "16 players %s %s min %.2f m clearance shortfall %.2f m" % [caption,title,gap,worst]): return
 			for actor in guests: Globals.remove_human(actor)
 			await frames(85)
 			human = Globals.get_human_by_id(uid)
@@ -62,4 +83,20 @@ func run_matches():
 			mode.return_to_lobby()
 			await frames(68)
 			completed += 1
-	check(completed > 0, "completed %d crowded lobbies" % completed)
+	check(completed >= (34 if args.has("all") else 1), "completed %d crowded lobbies" % completed)
+
+# Rebuild the first-frame sightlines from the physical teleports, without
+# calling the selector. Count a watcher only once if several rays connect.
+func _seen(hips: Vector3, arrivals: Array[Transform3D], transparent: Array[RID]) -> int:
+	var world: PhysicsDirectSpaceState3D = mode.level.get_world_3d().direct_space_state
+	var count := 0
+	for view in arrivals:
+		for height in [0.0, 0.45, 0.95]:
+			var target := hips + Vector3.UP * float(height)
+			if view.basis.z.dot(view.origin.direction_to(target)) < 0.25: continue
+			var ray := PhysicsRayQueryParameters3D.create(view.origin, target, 1)
+			ray.exclude = transparent
+			if world.intersect_ray(ray).is_empty():
+				count += 1
+				break
+	return count

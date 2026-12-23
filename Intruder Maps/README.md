@@ -1,6 +1,24 @@
+# Workshop map guide
+
+**Workshop edition** brings Philâ€™s Tower, Philâ€™s Saloon, Philâ€™s House, Professional, Train Heist and Philâ€™s Gas to the top of the map list. Use **Host â†’ Offline** to try them. The six maps have sites for Defusal, phone locations for VIP and team and scattered starts. New players prefer cover from live enemy sightlines. A full lobby can still exhaust the available cover.
+
+- **Hold F8** to see nearby routes. Crouch to walk into a duct. **J** climbs or descends a ladder and rides a cable. **K** operates the return winch.
+- Aim at a handle, terminal or switch and use your **Grab** binding. Hold it for locked controls. Watch for a nearby prompt on each side of a door. Shoot glass to break it.
+- **Tower** has shaft landings on each floor, security terminals and camera views. Upper shaft keypads are restricted to SMOG in team matches. Try the terminals to unlock another route.
+- **Saloon** has destructible shutters, a working bell and piano, and a freight stop. In Bank Raid a second extraction opens at the station in the final 35 seconds. Cash Run still requires delivery at your spawn.
+- **House** has five blast-door groups. SMOG works the controls inside. The attackers can override one group per round from the van.
+- **Professional** has keypad notes, sliding panels, an exterior climb, two cable crossings with winch returns and a vertical climb.
+- **Train Heist** has sliding doors, carriage crossings and a roof route. Crouch before the overhead sign passes.
+- **Gas** has culverts and ducts, four manholes, a roof hatch, a vehicle lift and tablet controls. In team modes SMOG can secure one entrance, and attackers can open manholes and bypass the selected lock.
+
+Use the Standard Procedures objectives, equipment and round rules. Intruder-specific objectives, scripted secrets, original weapon pickups and all cosmetic events are outside the tested interactions.
+
+
+## Earlier conversions
+
 # Intruder maps
 
-Use [Play Cash Run.cmd in the main folder](../README.md) to load all seven maps. See [installation instructions](../AI-INSTALL.md) and [credits](../CREDITS.md).
+Use [Play Cash Run.cmd in the main folder](../README.md) to load all 13 maps. See [installation instructions](../AI-INSTALL.md) and [credits](../CREDITS.md).
 
 ## Movement and objectives
 

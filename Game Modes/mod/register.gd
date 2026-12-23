@@ -5,7 +5,7 @@ extends Node
 const Spacing = preload("spawn_spacing.gd")
 const TeamSpawns := preload("team_spawns.gd")
 const ORDER := ["DEFUSAL", "GUN GAME", "CASH RUN", "BANK RAID"]
-const VERSION := "1.0.7-cr7maps1120"
+const VERSION := "1.0.7-cr13maps1130"
 
 const Rules = preload("match_rules.gd")
 const RuleSpawner = preload("rule_spawner.gd")
@@ -166,15 +166,20 @@ func _ready() -> void:
 			if row.select_button.text == caption:
 				list.move_child(row, ORDER.find(caption))
 				break
-	# Moving the six Intruder rows pushes Sperm Bank below the stock maps.
-	# Pin it last so all seven community maps fit at 1280 x 720.
+	# Put Workshop rows first in the scroll list, preserving network IDs.
+
 	var levels: VBoxContainer = lobby.level_picker_vbox
-	for row in levels.get_children():
-		if row.level_reference.name == "Sperm Bank":
-			levels.move_child(row, 6)
-			break
+	var order := ["tower","saloon","house","professional","trainheist","gas",
+		"mountainside","riverside","cliffside","headquarters","tutorial","cleanlevel3","spermbank"]
+	for slot in order.size():
+		for row in levels.get_children():
+			var ref: LevelReference = row.level_reference
+			var key := "spermbank" if ref.name=="Sperm Bank" else str(ref.get_meta("map_pack_id",""))
+			if key==order[slot]:
+				levels.move_child(row,slot)
+				break
 	var tab = Globals.main.main_menu.MenuTabContainer.get_tab_control(MainMenu.MENUTAB.MAIN)
 	var title: Label = tab.get_node("CashRunTitle")
-	title.text = "CASH RUN   /   4 MODES   /   7 MAPS   /   DOUBLE STITCH   /   FIELD KIT"
-	title.offset_left = -378
-	title.offset_right = 378
+	title.text = "CASH RUN   /   4 MODES   /   13 MAPS   /   DOUBLE STITCH   /   FIELD KIT"
+	title.offset_left = -394
+	title.offset_right = 394

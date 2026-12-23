@@ -12,12 +12,12 @@ using Microsoft.Win32;
 
 [assembly: AssemblyTitle("Cash Run Map Pack")]
 [assembly: AssemblyProduct("Standard Procedures Mods")]
-[assembly: AssemblyVersion("1.12.0.0")]
+[assembly: AssemblyVersion("1.13.0.0")]
 
 internal static class Package {
     internal const string Title = "Cash Run Map Pack";
     internal const string GameExe = "Standard_Procedures.exe";
-    internal const string Version = "1.12.0";
+    internal const string Version = "1.13.0";
     const string PackName = "Standard_Procedures.pck";
     const string PatchedPack = "052E9CD93DD0185BAF71A12F79CE639390555C587DD04A5E1C406D13E04CEE2B";
     const string PatchDigest = "7F12128057466AAE9F69411A8B75832EE1A38A7416DECDEA39DEA0F6F4ED13A8";
@@ -114,7 +114,7 @@ internal static class Package {
         // Minimum excludes the optional bank thumbnail and the setup-only Play.exe entry.
         if (files.Count < 700 || !files.ContainsKey("Sperm Bank/Local/scene.bin") || !files.ContainsKey("Sperm Bank/mod/register.gd") ||
             !files.ContainsKey("Cash Run/mod/register.gd") || !files.ContainsKey("Play Cash Run.cmd") ||
-            !files.ContainsKey("Intruder Maps/mod/register.gd") || !files.ContainsKey("Intruder Maps/maps.json"))
+            !files.ContainsKey("Intruder Maps/mod/workshop.gd") || !files.ContainsKey("Intruder Maps/mod/register.gd") || !files.ContainsKey("Intruder Maps/maps.json"))
             throw new InvalidDataException("Incomplete release.");
         foreach (string required in new[] {Builder, Wardrobe, "Double Stitch/README.md", "Double Stitch/mod/fabric/colors.json",
                                            FieldKit, "Field Kit/README.md", "images/Match-Rules.png","images/Night-Armory.png","images/Night-Flashlight.png","images/Night-Vision.png"})
@@ -146,7 +146,7 @@ internal static class Package {
                                       "gun_game.gd","gun_hud.gd","gun_game.tscn"})
             if (!files.ContainsKey("Game Modes/mod/" + file))
                 throw new InvalidDataException("Missing mode file " + file + ".");
-        foreach (string id in new[] {"mountainside","riverside","cliffside","headquarters","tutorial","cleanlevel3"})
+        foreach (string id in new[] {"mountainside","riverside","cliffside","headquarters","tutorial","cleanlevel3","tower","saloon","house","professional","trainheist","gas"})
             foreach (string file in new[] {"scene.bin","scene.json","mission.json","ladders.json","zips.json","thumbnail.png"})
                 if (!files.ContainsKey("Intruder Maps/Maps/" + id + "/" + file))
                     throw new InvalidDataException("Incomplete map " + id + ".");
@@ -208,13 +208,13 @@ internal static class Package {
         link.TargetPath = target;
         link.Arguments = "";
         link.WorkingDirectory = Root;
-        link.Description = "Open Standard Procedures with Field Kit, Double Stitch, four modes and seven maps.";
+        link.Description = "Open Standard Procedures with Field Kit, Double Stitch, four modes and 13 maps.";
         link.Save();
     }
 #endif
 
     // Keep the new accessory IDs out of older releases that cannot load them.
-    internal const string ProfileName = "Standard Procedures - Cash Run Map Pack 1.7";
+    internal const string ProfileName = "Standard Procedures - Cash Run Map Pack 1.13 Workshop";
     internal const string BuilderName = "SP Double Stitch Builder";
     internal static string ShortcutPath { get { return Path.Combine(Desktop, Title + " " + Version + ".lnk"); } }
     internal static string DataPath(string profile) {
@@ -379,7 +379,7 @@ internal static class Package {
         foreach (var pair in GameFiles)
             if (!Valid(Path.Combine(Source,pair.Key),pair.Value))
                 throw new IOException("Check " + pair.Key + ". This release needs the original Windows Steam build 27607833 (1.0.7).");
-        status("Checking Field Kit, Double Stitch, four modes and seven maps...");
+        status("Checking Field Kit, Double Stitch, four modes and 13 maps...");
         var files = Manifest();
 #if SETUP
         if (!Directory.Exists(Root)) Unpack(files);

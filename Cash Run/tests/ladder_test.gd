@@ -118,6 +118,8 @@ func test(row,key:String):
 		var c=get_viewport().get_camera_3d()
 		if c:record("CAMERA "+str(c.get_path())+" "+str(c.global_position))
 	await shot(key+"-live")
+	# Repeating a long tower shaft in both directions can outlast the normal round.
+	mode.round_timer.start(2600.0)
 	await traversal(human,level,key)
 	mode.return_to_lobby()
 	await frames(42)
@@ -128,6 +130,11 @@ func mark_landing(_h,ok:bool):
 	landed=ok
 func climbed(_id,ok:bool):
 	landed=ok
+func check_avatar(h, key, id) -> bool:
+	if is_instance_valid(h) and h.alive and mode.current_phase == mode.PHASE.INGAME:
+		return true
+	return check(false, "live avatar " + str(key) + " ladder " + str(id))
+
 func traversal(h,level,key):
 	var climbs=level.map.get_node_or_null("Ladders")
 	if climbs==null or climbs.routes.is_empty():return
@@ -137,7 +144,7 @@ func traversal(h,level,key):
 		if filter!="" and not str(fn.id) in filter.split(","):continue
 		var vent:bool=fn.id>=6800 or fn.id in [758,3876]
 		for up in [true,false]:
-			if not is_instance_valid(h) or not h.alive:return
+			if not check_avatar(h, key, fn.id):return
 			var way:="up" if up else "down"
 			var source:Vector3=fn.bottom if up else fn.top
 			var target:Vector3=fn.top if up else fn.bottom
@@ -158,12 +165,23 @@ func traversal(h,level,key):
 					"ready to climb "+str(fn.id)+" "+way):return
 			landed=false
 			var before:Vector3=h.hips.global_position
+			if fn.has("lid"):
+				var mechanisms=level.map.get_node_or_null("Mechanisms")
+				if not check(is_instance_valid(mechanisms),"lid controller "+str(fn.id)):return
+				var lid:=int(fn.lid)
+				mechanisms.pose(lid,0.0,0.0)
+				await frames(4)
+				if not check(not climbs.try_climb(h),"locked mount "+str(fn.id)+" "+way):return
+				mechanisms.pose(lid,1.0,0.0)
+				await frames(4)
+				if not check(mechanisms.lid_open(lid),"open lid "+str(lid)+" "+way):return
 			var grabbed:bool=climbs.try_climb(h)
 			var actual:int=climbs.current_id
 			for n in 1800:
 				if not is_instance_valid(climbs.climber):break
 				await frames(1)
 			await frames(52)
+			if not check_avatar(h, key, fn.id):return
 			var ok:bool=grabbed and actual==fn.id and landed and h.alive and not h.is_ragdoll and h.is_grounded and h.hips.global_position.distance_to(target+Vector3.UP*.80)<.88
 			check(ok,"%s %d %s got=%d from=%s end=%s want=%s grounded=%s state=%d" % [key,fn.id,way,actual,before,h.hips.global_position,target,h.is_grounded,h.current_state])
 	Input.action_release("crouch")

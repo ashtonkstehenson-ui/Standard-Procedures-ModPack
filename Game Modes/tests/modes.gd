@@ -1,7 +1,7 @@
 extends "../../Cash Run/tests/check_seven.gd"
 ## Last lab autoload. Requires the isolated SP Pack Lab profile and MP_RESULTS.
 ## Optional filters after -- are map names, guns, bomb, reverse or edge.
-const MAPS := ["Street", "Firm", "Mountainside", "Riverside", "Cliffside", "Headquarters", "Tutorial", "CleanLevel3", "Sperm Bank"]
+const MAPS := ["Street", "Firm", "Mountainside", "Riverside", "Cliffside", "Headquarters", "Tutorial", "CleanLevel3", "Sperm Bank", "Phil's Tower", "Phil's Gas", "Phil's House", "Phil's Saloon", "Train Heist", "Professional"]
 var args := OS.get_cmdline_user_args()
 var human: Human
 
@@ -10,7 +10,7 @@ func run_matches():
 		var row = lobby.gamemode_picker_vbox.get_child(i)
 		if not check(row.select_button.text == ["DEFUSAL", "GUN GAME", "CASH RUN", "BANK RAID"][i], "mode row " + str(i + 1)):
 			return
-	if not check(ProjectSettings.get_setting("application/config/version") == "1.0.7-cr7maps1120", "combined version"):
+	if not check(ProjectSettings.get_setting("application/config/version") == "1.0.7-cr13maps1130", "combined version"):
 		return
 	if not check(ProjectSettings.get_setting("input_devices/compatibility/windows/disable_raw_event_bulk_processing", false) == true, "Windows mouse fix active at startup"):
 		return
@@ -22,7 +22,7 @@ func run_matches():
 			return
 		await shot(caption + "-picker")
 		var list: VBoxContainer = lobby.level_picker_vbox
-		for i in 7:
+		for i in 13:
 			var option = list.get_child(i)
 			if not check(option.level_reference.name in MAPS.slice(2) and option.visible and not option.select_button.disabled, "community map row " + str(i + 1)):
 				return
