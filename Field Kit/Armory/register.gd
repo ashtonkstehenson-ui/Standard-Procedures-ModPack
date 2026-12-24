@@ -78,7 +78,7 @@ func _ready() -> void:
 	# MapPack negotiates a single protocol for all six autoloads. GameModes
 	# owns the final title and MapPack has already locked the host settings.
 	var version = ProjectSettings.get_setting("application/config/version")
-	if not has_node("/root/GameModes") or version!="1.0.7-cr13maps1140":
+	if not has_node("/root/GameModes") or version!="1.0.7-cr13maps1141":
 		push_error("[Field Kit] Start the matching ModPack with Play Cash Run.cmd.")
 		get_tree().quit(1)
 		return
@@ -346,15 +346,20 @@ func _target(uid:int,path:String) -> Weapon:
 		if str(item.get_path())==path:return item
 	return null
 
-func reason(id:String,path:String) -> String:
+func reason(id:String,path:String,removing:bool=false) -> String:
 	if not available():return "Shop closed"
 	if pending or equipment_pending:return "Ordering…"
-	return _reason(Network.steam_id,id,path)
+	return _reason(Network.steam_id,id,path,removing)
 
-func _reason(uid:int,id:String,path:String) -> String:
+func _reason(uid:int,id:String,path:String,removing:bool=false) -> String:
 	if not _eligible(uid):return "Shop closed"
 	var data := _offer(uid,id)
 	if data.is_empty():return "No matching weapon" if id.begins_with("magazine_") else "Unknown item"
+	if removing:
+		# A stale removal must never turn into a purchase or remove a replacement.
+		var gun=_target(uid,path)
+		if not gun or not Catalog.compatible(id,gun.get_meta("fk_model",gun.id)):return "No matching weapon"
+		return "" if gun.get_meta("fk_slots",{}).get(data.slot,"")==id else "Part no longer fitted"
 	if id=="nvg":
 		if night.owners.has(uid):return "Already equipped"
 	elif data.page=="Ammo":
@@ -378,17 +383,17 @@ func _reason(uid:int,id:String,path:String) -> String:
 	if int(mode.get_player_stat(uid,"cash")) < data.price:return "Insufficient funds"
 	return ""
 
-func order(id:String,path:String) -> void:
-	var blocked=reason(id,path)
+func order(id:String,path:String,removing:bool=false) -> void:
+	var blocked=reason(id,path,removing)
 	if blocked!="":
 		receipt.emit(blocked,false)
 		return
 	pending=true
 	order_serial+=1
 	pending_at=Time.get_ticks_msec()
-	Network.send(1,self,"RPC_fk_order",[id,path,mode.current_round,order_serial])
+	Network.send(1,self,"RPC_fk_order",[id,path,mode.current_round,order_serial,removing])
 
-func RPC_fk_order(uid:int,id:String,path:String,round_no:int,serial:int) -> void:
+func RPC_fk_order(uid:int,id:String,path:String,round_no:int,serial:int,removing:bool=false) -> void:
 	if not Network.is_host or not Network.has_member(uid) or not is_instance_valid(mode):return
 	if id.length()>24 or path.length()>300 or serial<=0:return
 	# Repeat purchases are intentional only when sent as a fresh order.
@@ -397,11 +402,21 @@ func RPC_fk_order(uid:int,id:String,path:String,round_no:int,serial:int) -> void
 			Network.send(uid,self,"RPC_fk_result",[round_no,serial,id,"Order already processed",false])
 			return
 		last_order[uid]=serial
-	var problem=_reason(uid,id,path) if round_no==mode.current_round else "Round changed"
+	var problem=_reason(uid,id,path,removing) if round_no==mode.current_round else "Round changed"
 	if problem!="":
 		Network.send(uid,self,"RPC_fk_result",[round_no,serial,id,problem,false])
 		return
 	var row=_offer(uid,id)
+	if removing:
+		# Discard only. Neither purchased nor bundled kit items are refundable.
+		var gun=_target(uid,path)
+		var success:=_unmount(gun,id)
+		if success:
+			for peer in Network.lobby_members:
+				if peer!=Network.steam_id:_sync_parts(peer,gun)
+		var message:String=row.title+" removed" if success else "Could not remove part"
+		Network.send(uid,self,"RPC_fk_result",[round_no,serial,id,message,success])
+		return
 	var price:int=row.price
 	var cash:int=mode.get_player_stat(uid,"cash")
 	var issued:bool=row.has("weapon") or id in Catalog.WEAPONS or id in Catalog.MELEE
@@ -494,7 +509,7 @@ func RPC_fk_load(sender:int,key:String,mag_key:String) -> void:
 		if w.get_meta("fk_base","")=="bubenka":w.set("is_locked_in",true)
 
 func RPC_fk_mount(sender:int,key:String,id:String) -> void:
-	if not Network.is_member_host(sender) or not id in listings:return
+	if sender!=Network.get_host_member_id() or not id in listings:return
 	var w=_spawned(key)
 	if w is Weapon:_mount(w,id)
 
@@ -508,6 +523,41 @@ func _mount(w:Weapon,id:String):
 	_controller(w).install(id,model)
 	slots[slot]=id
 	w.set_meta("fk_slots",slots)
+	w.set_meta("fk_revision",int(w.get_meta("fk_revision",0))+1)
+
+func _unmount(w:Weapon,id:String) -> bool:
+	if not is_instance_valid(w) or not listings.has(id):return false
+	var slots:Dictionary=w.get_meta("fk_slots",{})
+	var slot:String=listings[id].slot
+	if slots.get(slot,"")!=id:return false
+	var model=w.get_node_or_null("FK_"+id)
+	var fittings=w.get_node_or_null("Fittings")
+	if not model or not fittings:return false
+	slots.erase(slot)
+	fittings.uninstall(id,model,slots.values())
+	w.set_meta("fk_slots",slots)
+	w.set_meta("fk_revision",int(w.get_meta("fk_revision",0))+1)
+	return true
+
+# Send the entire rack, even if it is empty. A late joiner's starter
+# weapon can have a default grip that its owner has already discarded.
+func _sync_parts(uid:int,w:Weapon):
+	Network.send(uid,self,"RPC_fk_parts",[str(w.name),w.get_meta("fk_slots",{}).values(),mode.current_round,w.get_meta("fk_revision",0)])
+
+func RPC_fk_parts(sender:int,key:String,ids:Array,round_no:int,revision:int):
+	if sender!=Network.get_host_member_id() or not is_instance_valid(mode) or round_no!=mode.current_round:return
+	var w=_spawned(key)
+	if not w is Weapon or revision<int(w.get_meta("fk_revision",0)):return
+	var wanted:Dictionary={}
+	for id in ids:
+		if not id is String or not listings.has(id) or not Catalog.compatible(id,w.get_meta("fk_model",w.id)):return
+		var slot:String=listings[id].slot
+		if wanted.has(slot):return
+		wanted[slot]=id
+	for old in w.get_meta("fk_slots",{}).values():
+		if old not in ids:_unmount(w,old)
+	for id in ids:_mount(w,id)
+	w.set_meta("fk_revision",revision)
 
 func RPC_fk_result(sender:int,round_no:int,serial:int,id:String,message:String,ok:bool,count:int=0) -> void:
 	if not Network.is_member_host(sender) or not pending or serial!=order_serial:return
@@ -534,8 +584,7 @@ func RPC_fk_sync(uid:int) -> void:
 	Network.send(uid,self,"RPC_fk_ledger",[mode.current_round,issued,kit_counts.get(uid,0),free_kits.has(uid),last_order.get(uid,0)])
 	for w in Globals.main.world.object_spawner.get_children():
 		if w is Weapon and w.has_meta("fk_slots"):
-			for id in w.get_meta("fk_slots").values():
-				Network.send(uid,self,"RPC_fk_mount",[str(w.name),id])
+			_sync_parts(uid,w)
 	night.sync(uid)
 
 func RPC_fk_ledger(sender:int,round_no:int,issued:Array,count:int,took_free:bool,serial:int) -> void:

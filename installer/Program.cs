@@ -14,12 +14,12 @@ using Microsoft.Win32;
 [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.7.2")]
 [assembly: AssemblyTitle("Cash Run Map Pack")]
 [assembly: AssemblyProduct("Standard Procedures Mods")]
-[assembly: AssemblyVersion("1.14.0.0")]
+[assembly: AssemblyVersion("1.14.1.0")]
 
 internal static class Package {
     internal const string Title = "Cash Run Map Pack";
     internal const string GameExe = "Standard_Procedures.exe";
-    internal const string Version = "1.14.0";
+    internal const string Version = "1.14.1";
     const string PackName = "Standard_Procedures.pck";
     const string PatchedPack = "052E9CD93DD0185BAF71A12F79CE639390555C587DD04A5E1C406D13E04CEE2B";
     const string PatchDigest = "7F12128057466AAE9F69411A8B75832EE1A38A7416DECDEA39DEA0F6F4ED13A8";
@@ -116,7 +116,7 @@ internal static class Package {
         // Minimum excludes the optional bank thumbnail and the setup-only Play.exe entry.
         if (files.Count < 700 || !files.ContainsKey("Sperm Bank/Local/scene.bin") || !files.ContainsKey("Sperm Bank/mod/register.gd") ||
             !files.ContainsKey("Cash Run/mod/register.gd") || !files.ContainsKey("Play Cash Run.cmd") ||
-            !files.ContainsKey("Intruder Maps/mod/workshop.gd") || !files.ContainsKey("Intruder Maps/mod/register.gd") || !files.ContainsKey("Intruder Maps/maps.json"))
+            !files.ContainsKey("Intruder Maps/mod/recovery.gd") || !files.ContainsKey("Intruder Maps/mod/workshop.gd") || !files.ContainsKey("Intruder Maps/mod/register.gd") || !files.ContainsKey("Intruder Maps/maps.json"))
             throw new InvalidDataException("Incomplete release.");
         foreach (string required in new[] {Builder, Wardrobe, "Double Stitch/README.md", "Double Stitch/mod/fabric/colors.json",
                                            FieldKit, "Field Kit/README.md", "images/Field-Kit-Ammo.png", "images/Match-Rules.png","images/Night-Armory.png","images/Night-Flashlight.png","images/Night-Vision.png"})
@@ -145,7 +145,7 @@ internal static class Package {
         foreach (string gear in new[] {"dot","prism","laser","vertical","angled","wrap","pad","cheek","well","brake","can","nvg","light"})
             if (!files.ContainsKey("Field Kit/Armory/icons/" + gear + ".png"))
                 throw new InvalidDataException("Missing Field Kit equipment icon " + gear + ".png.");
-        foreach (string file in new[] {"register.gd","round_gear.gd","team_spawns.gd","intruder_starts.gd","vip_spawns.gd",
+        foreach (string file in new[] {"register.gd","round_gear.gd","setup_weapons.gd","team_spawns.gd","intruder_starts.gd","vip_spawns.gd",
                                       "spawn_spacing.gd","spread_starts.gd","arena_spawns.gd","arena_spawns.tscn",
                                       "undercover_spawns.gd","undercover_spawns.tscn","hostage_spawns.gd","hostage_spawns.tscn",
                                       "tdm_spawns.gd","tdm_spawns.tscn","freeplay_spawns.gd","freeplay_spawns.tscn",

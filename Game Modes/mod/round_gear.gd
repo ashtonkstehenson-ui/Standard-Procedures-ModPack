@@ -182,7 +182,12 @@ func _restore() -> void:
 			var item := _spawn(h, data)
 			if not item:
 				continue
-			Network.send(uid, h, "RPC_equip_item", [0, item.get_path()])
+			# An owner-side RPC_equip_item can send an outfit holster path
+			# before that cosmetic exists on the host. Losing that anchor
+			# causes a quick detach that leaves the tile but transfers ownership.
+			# The native hip marker exists on every avatar from spawn. Broadcast
+			# one ordinary attach so only the owner creates an inventory tile.
+			Network.send(0, item, "RPC_attach", [h.stow_point_L.get_path(), h.get_path()])
 			# Skip only the automatic starter. The new round's kit choices
 			# and cash remain available to the survivor.
 			if item is Weapon and not mode.distributed_kit_player_ids.has(uid):

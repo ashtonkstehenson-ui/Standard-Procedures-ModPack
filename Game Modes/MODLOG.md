@@ -1,5 +1,13 @@
 # Defusal and Gun Game development log
 
+## 1.14.1
+
+RoundGear sends one host-initiated native attachment to the avatar’s permanent stow marker for each restored item. Cosmetic holsters can be missing while peers build a new character. Native lost-anchor cleanup can transfer the item to the host without removing its inventory tile. The Phil’s Gas test creates and removes a temporary holster with a distinct simulated host. It checks the hand attachment, magazine owner, firing, stowing and drawing again. This is an offline regression, not a separate-account Steam test.
+
+F7 requests a short, collision-checked recovery step during a live round. Run the offline recovery probe on all 13 community maps with `Game Modes/tests/recovery.gd` and `-- all`.
+
+While a gun is in hand, its collision body and inserted magazine ignore the temporary SetupBarrier. The change ends on release. All normal map scenery and player boundaries remain in place. When a barrel extends through a setup barrier the host starts the shot just inside the barrier so the game can stop it. On Phil's Gas a gun could straddle a barrier and the hand joint would fight it every frame.
+
 ## 1.14.0
 
 The host tracks entrants when play starts and captures survivor inventories at the first WIN transition. Only players still on the same side in the next normal buying period receive their gear. Separate weapon and magazine counts prevent an extra chambered round. A second WIN notification follows the base salary calculation. A 1v1 winner receives the difference up to 200 P without changing team profits. The round_gear.gd probe covers all six normal shop modes with a local stand-in. Remote Steam peers remain unverified.

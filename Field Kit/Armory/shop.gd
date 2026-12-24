@@ -26,6 +26,7 @@ var manager
 var buy: Control
 var open_button: Button
 var order_button: Button
+var remove_button: Button
 var target_next: Button
 var previous_page: Button
 var next_page: Button
@@ -328,6 +329,10 @@ func _build_details() -> void:
 	_notice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	order_button = _button(_sheet, "Order", "Buy", Rect2(825, 562, 311, 52), _order, 22)
 	checkout(order_button)
+	# Keep discard away from checkout so a second click cannot undo a purchase.
+	remove_button = _button(_sheet, "Remove", "Remove part", Rect2(390, 562, 177, 52), _remove, 20)
+	_style(remove_button, PANEL, HOVER, RED, RULE)
+	remove_button.hide()
 
 # The original panel has fixed margins. On narrow or ultrawide displays
 # center both views in the viewport while leaving room for the native HUD.
@@ -553,6 +558,9 @@ func _render() -> void:
 	_empty.visible = _items.is_empty()
 	_product.visible = not _empty.visible
 	order_button.visible = not _empty.visible
+	remove_button.hide()
+	_notice.position.x = 384
+	_notice.size.x = 421
 	_target_control.visible = _needs_gun(selected_id)
 	_night_guide.visible = _page == "Night"
 	_pager.visible = _starts.size() > 1
@@ -616,7 +624,14 @@ func _render() -> void:
 			if _page == "Kits": action = "Add kit"
 			if _page == "Ammo": action = "Buy spare"
 			order_button.text = "Ordering…" if _waiting else action + "     ·     " + _money(item.price)
-			if reason.is_empty():
+			if reason == "Already fitted":
+				remove_button.show()
+				remove_button.disabled = _waiting
+				_notice.position.x = 580
+				_notice.size.x = 225
+				order_button.text = "Fitted     ·     No refund"
+				feedback(_notice, "Already fitted", true)
+			elif reason.is_empty():
 				_notice.add_theme_color_override("font_color", LIGHT)
 				_notice.text = _money(balance - item.price) + " left after purchase"
 			else:
@@ -656,6 +671,16 @@ func _order() -> void:
 	order_button.disabled = true
 	order_button.text = "Ordering…"
 	manager.order(selected_id, _path())
+
+func _remove() -> void:
+	if _waiting or remove_button.disabled or not remove_button.is_visible_in_tree() or not manager.available():
+		return
+	if not manager.reason(selected_id, _path(), true).is_empty():
+		refresh()
+		return
+	_waiting = true
+	remove_button.disabled = true
+	manager.order(selected_id, _path(), true)
 
 func _receipt(message: String, ok: bool) -> void:
 	_waiting = false

@@ -5,13 +5,14 @@ extends Node
 const Spacing = preload("spawn_spacing.gd")
 const TeamSpawns := preload("team_spawns.gd")
 const ORDER := ["DEFUSAL", "GUN GAME", "CASH RUN", "BANK RAID"]
-const VERSION := "1.0.7-cr13maps1140"
+const VERSION := "1.0.7-cr13maps1141"
 
 const Rules = preload("match_rules.gd")
 const RuleSpawner = preload("rule_spawner.gd")
 var saved := {}
 const RulesMenu = preload("rules_menu.gd")
 const RoundGear := preload("round_gear.gd")
+const SetupWeapons := preload("setup_weapons.gd")
 const FreeplayItems = preload("freeplay.gd")
 var freeplay := FreeplayItems.new()
 var editor
@@ -93,6 +94,7 @@ func _prepare_listing(button: Node) -> void:
 func _watch_mode(node: Node) -> void:
 	if not node is GamemodeManager:
 		return
+	node.phase_started.connect(SetupWeapons.phase_changed)
 	# Called before the mode's children enter the tree. Only observe this
 	# menu's list so the hook also goes away when the match ends.
 	for box in node.find_children("spawnable_item_box", "HFlowContainer", true, false):
@@ -155,6 +157,12 @@ func _ready() -> void:
 	# selections, level load request, or spawned object exists.
 	spawner.set_script(RuleSpawner)
 	spawner.child_entered_tree.connect(_watch_level)
+	Globals.main.world.object_spawner.child_entered_tree.connect(SetupWeapons.observe)
+	# Extend the idle native bullet spawner before any pooled shots exist.
+	var bullets := Globals.main.world.bullet_spawner
+	var bullet_channel := bullets.channel
+	bullets.set_script(SetupWeapons)
+	bullets.channel = bullet_channel
 	get_tree().node_added.connect(_watch_player)
 	spawner.child_entered_tree.connect(TeamSpawns.on_level)
 	Signalbuffer.human_spawned.connect(Rules.on_spawn)

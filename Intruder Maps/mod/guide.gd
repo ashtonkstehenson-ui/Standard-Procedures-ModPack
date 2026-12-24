@@ -22,6 +22,7 @@ func _ready() -> void:
 	legend.text = "ROUTES    /    J   Ride or climb    /    K   Winch up    /    Crouch   Vents"
 	if pins.is_empty():
 		legend.text = "No travel markers on this map"
+	legend.text += "    /    Hold F7   Unstuck"
 	_style(legend, Color.WHITE)
 	add_child(legend)
 	legend.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)

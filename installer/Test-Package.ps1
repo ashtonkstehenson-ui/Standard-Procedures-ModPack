@@ -14,7 +14,7 @@ $patchedPack = '052E9CD93DD0185BAF71A12F79CE639390555C587DD04A5E1C406D13E04CEE2B
 $sourcePck = Join-Path $GameDir 'Standard_Procedures.pck'
 if ((Get-FileHash -LiteralPath $sourcePck).Hash -ne $originalPack) { throw 'Wrong source game pack.' }
 $title = 'Cash Run Map Pack'
-$version = '1.14.0'
+$version = '1.14.1'
 $base = "Cash-Run-Map-Pack-$version"
 $hashes = Get-Content -LiteralPath (Join-Path $OutputDir 'SHA256SUMS.txt')
 foreach ($name in "$base-Setup.exe","$base.zip") {
@@ -56,7 +56,7 @@ foreach ($gear in $gearIcons) {
     $fieldKitFiles += "Armory/icons/$gear.png"
 }
 $fieldKitHashes = @{}
-$ruleFiles = @('Game Modes/mod/round_gear.gd','images/Field-Kit-Ammo.png','Game Modes/mod/rules_menu.gd','Game Modes/mod/match_rules.gd',
+$ruleFiles = @('Intruder Maps/mod/recovery.gd','Game Modes/mod/round_gear.gd','Game Modes/mod/setup_weapons.gd','images/Field-Kit-Ammo.png','Game Modes/mod/rules_menu.gd','Game Modes/mod/match_rules.gd',
     'Game Modes/mod/spawn_spacing.gd','Game Modes/mod/spread_starts.gd',
     'Game Modes/mod/arena_spawns.gd','Game Modes/mod/arena_spawns.tscn',
     'Game Modes/mod/rule_spawner.gd','Game Modes/mod/freeplay.gd','images/Match-Rules.png')
@@ -110,7 +110,7 @@ foreach ($pack in $installed,$portable) {
         }
     }
     $manifest = Get-Content -LiteralPath (Join-Path $pack 'Intruder Maps\maps.json') -Raw | ConvertFrom-Json
-    if ($manifest.version -cne '1.0.7-cr13maps1140') { throw "Incorrect lobby version in $pack" }
+    if ($manifest.version -cne '1.0.7-cr13maps1141') { throw "Incorrect lobby version in $pack" }
     $maps = Join-Path $pack 'Intruder Maps\Maps'
     if (@(Get-ChildItem -File -Recurse -LiteralPath $maps).Count -ne 1499) { throw "Incorrect map asset count in $pack" }
     $vents = @{mountainside=14; riverside=8; cliffside=4; headquarters=6; tutorial=1; cleanlevel3=0; tower=10; house=3; gas=12; professional=6; trainheist=0; saloon=4}

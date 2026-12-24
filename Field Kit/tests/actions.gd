@@ -46,6 +46,14 @@ func _ready():
 		await frames(1)
 	mode=Globals.gamemode
 	await frames(75)
+	# Texture loading can hold team events past the startup delay.
+	for i in 600:
+		if not Network.paused: break
+		await frames(1)
+	if Network.paused:
+		logit("FAIL team events still paused")
+		get_tree().quit(2)
+		return
 	if "police" in OS.get_cmdline_user_args():mode._on_police_join_button_pressed()
 	else:mode._on_bandit_join_button_pressed()
 	await frames(3)

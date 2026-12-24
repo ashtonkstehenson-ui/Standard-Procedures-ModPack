@@ -54,6 +54,9 @@ func _ready() -> void:
 		entries.append(ref)
 		ids[id.to_lower()] = true
 		names[title.to_lower()] = true
+	var recovery := preload("recovery.gd").new()
+	recovery.name = "Recovery"
+	add_child(recovery)
 	for ref in entries:
 		print("[Map Pack] Map ", Globals.level_references.size(), " / ", ref.name)
 		Globals.level_references.append(ref)

@@ -1,6 +1,6 @@
 # Field Kit offline checks
 
-Use the five local game files from a fresh prepared 1.14.0 copy outside Steam. Use another disposable copy for the checks. Keep its six game autoloads in launcher order. Append the selected probe as the last autoload. Set the application name in that copy only and point both FK_OUT and MP_RESULTS to an empty, writable output directory. Use dummy audio, 60 fixed frames per second and a limit of at least 25,000 frames. These probes are excluded from the installer.
+Use the five local game files from a fresh prepared 1.14.1 copy outside Steam. Use another disposable copy for the checks. Keep its six game autoloads in launcher order. Append the selected probe as the last autoload. Set the application name in that copy only and point both FK_OUT and MP_RESULTS to an empty, writable output directory. Use dummy audio, 60 fixed frames per second and a limit of at least 25,000 frames. These probes are excluded from the installer.
 
 | Probe | Application name | Arguments after `--` | Coverage |
 | --- | --- | --- | --- |
@@ -18,6 +18,9 @@ Use the five local game files from a fresh prepared 1.14.0 copy outside Steam. U
 | ../../Game Modes/tests/regent.gd | SP Pack Lab | none | Check deliberate and rapid fire, recovery in Defusal and replacement in Gun Game. |
 | ../../Game Modes/tests/freeplay.gd | SP Pack Lab | none | Check filtered items, click actions, shop exclusions and buy time in Defusal. |
 | actions.gd | Field Kit QA | one catalog key, e.g. `regent` | Purchase at the default balance, inventory icon, aim, fire, action cycle and spare reload. Start fresh for each key. |
+| removal.gd | Field Kit QA | regent | Verify removal, purchases, gear stats, a stripped gun and replicated slot changes. |
+| capture.gd | Field Kit QA | weapon key, optional dot, grip or bare | Log 360 frames of hip fire stance, sight alignment, strafing, one shot and aim exit. A rendered test also records the viewport to view.mjpg. Use 60 fixed FPS and a dedicated test desktop. |
+| stability.gd | Field Kit QA | `pike`, `pike fit`, `argus`, `argus dot`, `falcon`, `falcon dot` | Compare the projected sight to the uncorrected pose at rest, strafing and firing. Check Pike magnification, next-shot direction and fitted grip. Check both rims of the prism and reflex, image size, hand swap and magazine reload. Verify third person, aim exit and drop cleanup. Use a fresh run per option. A rendered run saves sight pictures for visual review. |
 | timing.gd | SP Pack Lab | none | Check native reticle direction and partial recovery for every gun. Verify drop resets and hand switching with detachable magazines. |
 | spray.gd | SP Pack Lab | `center`, no arguments, then `center fitted` | Fire all 15 guns to empty. Measure initial projectile velocity relative to the moving weapon. Save shots.csv and check recovery and dry triggers. |
 | ../../Game Modes/tests/arsenal.gd | SP Pack Lab | none | Aim the muzzle by script and fire each issued weapon to a credited kill. Check the 25-stage win and automatic return. |

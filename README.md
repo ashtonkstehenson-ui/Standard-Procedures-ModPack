@@ -1,10 +1,10 @@
-# Standard Procedures ModPack 1.14.0
+# Standard Procedures ModPack 1.14.1
 
-Press **B → Ammo** for matching spares. Survive a round to keep your gear. Everyone in a lobby needs 1.14.0.
+**Already installed?** Open the launcher and choose **Update**. Everyone in a lobby needs **1.14.1**, including the host.
 
 ## Install with the launcher (recommended)
 
-**[Download Cash-Run-Launcher.exe](https://github.com/hoecakes/Standard-Procedures-ModPack/releases/download/v1.14.0/Cash-Run-Launcher.exe)** · [Checksums](https://github.com/hoecakes/Standard-Procedures-ModPack/releases/download/v1.14.0/SHA256SUMS.txt)
+**[Download Cash-Run-Launcher.exe](https://github.com/hoecakes/Standard-Procedures-ModPack/releases/download/v1.14.1/Cash-Run-Launcher.exe)** · [Checksums](https://github.com/hoecakes/Standard-Procedures-ModPack/releases/download/v1.14.1/SHA256SUMS.txt)
 
 1. Sign in to Steam and close the game. You need Standard Procedures **1.0.7** on Windows x64, Steam build **27607833**.
 2. Open **Cash-Run-Launcher.exe**. Stay on **Play**. If the game isn't found, select **Locate Game** and choose `Standard_Procedures.exe` in Steam.
@@ -14,13 +14,13 @@ Press **B → Ammo** for matching spares. Survive a round to keep your gear. Eve
 
 ## Manual install
 
-1. [Download the portable ZIP](https://github.com/hoecakes/Standard-Procedures-ModPack/releases/download/v1.14.0/Cash-Run-Map-Pack-1.14.0.zip). Use **Extract All** into a new writable folder outside Steam. Keep every subfolder.
+1. [Download the portable ZIP](https://github.com/hoecakes/Standard-Procedures-ModPack/releases/download/v1.14.1/Cash-Run-Map-Pack-1.14.1.zip). Use **Extract All** into a new writable folder outside Steam. Keep every subfolder.
 2. Start Steam, close the game and open **Play Cash Run.cmd** or **Play.exe** inside the extracted **Cash Run Map Pack** folder.
 3. Choose **Play**. First launch prepares a private game copy. Look for **13 MAPS** above **HOST** in the game.
 
-For an offline install, [download the full setup EXE](https://github.com/hoecakes/Standard-Procedures-ModPack/releases/download/v1.14.0/Cash-Run-Map-Pack-1.14.0-Setup.exe) and choose **Install**, then **Play**. GitHub’s **Code → Download ZIP** also works after complete extraction. Keep `installer/scenes` so four large maps can be restored locally. No extra loader or Workshop subscription is required.
+For an offline install, [download the full setup EXE](https://github.com/hoecakes/Standard-Procedures-ModPack/releases/download/v1.14.1/Cash-Run-Map-Pack-1.14.1-Setup.exe) and choose **Install**, then **Play**. GitHub’s **Code → Download ZIP** also works after complete extraction. Keep `installer/scenes` so four large maps can be restored locally. No extra loader or Workshop subscription is required.
 
-![Dark launcher with the Play tab and duck-uniform officer](https://raw.githubusercontent.com/hoecakes/Standard-Procedures-ModPack/v1.14.0/images/Launcher.png)
+![Dark launcher with the Play tab and duck-uniform officer](https://raw.githubusercontent.com/hoecakes/Standard-Procedures-ModPack/v1.14.1/images/Launcher.png)
 
 ## Updates
 
@@ -29,6 +29,14 @@ The launcher checks GitHub on startup. By default it asks before downloading gam
 An update verifies a signed file list, copies matching files locally and fetches changed or missing parts of the ZIP. If partial downloads fail, the launcher stops and keeps the previous installation. A new release takes its own folder and uses the same Workshop profile. Older update-aware shortcuts follow the last verified update. To open a specific older copy without forwarding or automatic installation, run `Play Cash Run.cmd --current` inside its folder.
 
 Setup leaves the Steam game files alone. The first launch briefly runs a private copy without a window to prepare outfits. No service runs after you quit. See the [installation checklist](AI-INSTALL.md).
+
+## Changes in 1.14.1
+
+* **Survivor weapons** now use a permanent slot on the new character when the round resets. This keeps the weapon attached while other players’ outfits load. Use the hotbar or drag the item to either hand.
+* **Gun shake** at the edge of a spawn area is fixed. The temporary setup barrier still stops players. Held weapons no longer bounce against it.
+* **Sights** on Field Kit weapons line up with the aim marker. The Pike LR keeps a steadier magnified view when moving and firing. Normal recoil, spread and damage still apply.
+* **Remove attachments** during setup with **B → Armory**. Choose your weapon with **Fit to**, select a fitted part and press **Remove part**. You can then buy a different part for that slot. There are no refunds.
+* **Stuck against scenery?** During an active round, stop moving and hold **F7 for 1.25 seconds**. Release grabbed objects and objectives first. Close menus and stay crouched in low spaces. The host checks for a nearby obstruction and clear floor, then moves you a short step if safe. Successful uses have a 15-second cooldown. This cannot rescue every terrain snag.
 
 ## What's included
 
@@ -51,7 +59,7 @@ Press **B → Ammo** to buy spares for guns you carry. Choose one free kit per r
 
 Use the Standard Procedures objectives, equipment and round rules. Intruder-specific objectives, scripted secrets, original weapon pickups and all cosmetic events are outside the tested interactions.
 
-**Steam 1.0.7 compatibility** • Use this release with Windows build **27607833**. Install 1.14.0 in its own folder or extract the ZIP to a fresh folder. Start **Play Cash Run.cmd** from that folder. Shortcuts created before the online launcher still open the previous version. Everyone joining a lobby needs **1.0.7-cr13maps1140**.
+**Steam 1.0.7 compatibility** • Use this release with Windows build **27607833**. Install 1.14.1 in its own folder or extract the ZIP to a fresh folder. Start **Play Cash Run.cmd** from that folder. Shortcuts created before the online launcher still open the previous version. Everyone joining a lobby needs **1.0.7-cr13maps1141**.
 
 In Freeplay, search **RPK** or **Saiga** and right-click the gun to spawn its magazine. These use the game's native loadouts. The 25-stage Gun Game rotation and Field Kit attachment list are unchanged.
 
@@ -77,7 +85,7 @@ The same launcher includes Double Stitch’s 127 extra wearable choices, Defusal
 
 Select **Settings → File Locations** to view or copy them. Later, open **File locations.cmd** from the pack folder, even with Steam closed.
 
-* The default install is `%LOCALAPPDATA%\Standard Procedures Mods\Cash Run Map Pack\1.14.0`. A portable copy lives where you extract it and keeps updates in its own `Updates` subfolder. Allow 3 GiB per playable copy and extra space for the archive and temporary files.
+* The default install is `%LOCALAPPDATA%\Standard Procedures Mods\Cash Run Map Pack\1.14.1`. A portable copy lives where you extract it and keeps updates in its own `Updates` subfolder. Allow 3 GiB per playable copy and extra space for the archive and temporary files.
 * The game keeps outfit choices, settings, logs and cached shaders in `%APPDATA%\Godot\app_userdata\Standard Procedures - Cash Run Map Pack 1.13 Workshop`. The first-run helper may also leave settings in `%APPDATA%\Godot\app_userdata\SP Double Stitch Builder`.
 * The installer can create a versioned desktop shortcut. You can remove the download after installation. The pack stays on disk when closed and needs no background service. Keep the settings folders to preserve your outfits and preferences.
 
@@ -111,7 +119,7 @@ Open **B → Armory → Weapons → page 4**. The **Regent .50** heavy pistol co
 
 Each Field Kit gun has its own shot path and recovery time. Short pauses let the next shot settle partway. After a full reset, the pattern starts again. The reticle follows the center of the next shot. The usual spread, stance, attachments and the movement of your hands still matter. [Compare all 15 patterns](images/Field-Kit-Patterns.svg).
 
-Try Trooper and add the compact suppressor for a combined 250 P. Scroll up to aim and keep the support hand free for the vertical grip. See the [Field Kit guide](Field%20Kit/README.md) for the full list and weapon controls. Everyone in the lobby needs the same game protocol, shown in-game as `1.0.7-cr13maps1140`.
+Try Trooper and add the compact suppressor for a combined 250 P. Scroll up to aim and keep the support hand free for the vertical grip. See the [Field Kit guide](Field%20Kit/README.md) for the full list and weapon controls. Everyone in the lobby needs the same game protocol, shown in-game as `1.0.7-cr13maps1141`.
 
 ## Choose a look
 
@@ -138,7 +146,7 @@ The setting applies only to the modded copy. The intermittent turning issue stil
 
 ## Start a match
 
-Choose **Host → Offline** for solo practice. For a private match, everyone must use the same protocol before joining through Steam. Everyone must update to 1.14.0 for the new round and shop rules. The host picks the mode and map, then holds **Start**. Choose a team and hold **Start Round**. The lobby stays friends-only and modded. Separate-account multiplayer has yet to be tested.
+Choose **Host → Offline** for solo practice. For a private match, everyone must use the same protocol before joining through Steam. Update the host and every player to 1.14.1 before joining. The host picks the mode and map, then holds **Start**. Choose a team and hold **Start Round**. The lobby stays friends-only and modded. Separate-account multiplayer has yet to be tested.
 
 ### Match Rules (host)
 
@@ -248,8 +256,8 @@ See the [Intruder map controls and limits](Intruder%20Maps/README.md), [Sperm Ba
 
 ## Troubleshooting and removal
 
-- **Missing or changed scene.bin?** Version 1.14.0 restores Phil’s Gas, House, Saloon and Tower using verified local copies. An existing damaged scene is saved beside the repaired file with a `.bak` extension. If the recovery copy is also missing or changed, run the setup EXE in a clean location or extract the complete ZIP again. No separate Workshop download is needed.
-- **Missing the banner?** Close the game and open **Play Cash Run.cmd** from this pack. The installer places it in `%LOCALAPPDATA%\Standard Procedures Mods\Cash Run Map Pack\1.14.0`. Earlier shortcuts can still open older versions. To confirm this build, open `Game\override.cfg` in the prepared pack. The first line should read `; Cash Run Map Pack 1.14.0`.
+- **Missing or changed scene.bin?** Version 1.14.1 restores Phil’s Gas, House, Saloon and Tower using verified local copies. An existing damaged scene is saved beside the repaired file with a `.bak` extension. If the recovery copy is also missing or changed, run the setup EXE in a clean location or extract the complete ZIP again. No separate Workshop download is needed.
+- **Missing the banner?** Close the game and open **Play Cash Run.cmd** from this pack. The installer places it in `%LOCALAPPDATA%\Standard Procedures Mods\Cash Run Map Pack\1.14.1`. Earlier shortcuts can still open older versions. To confirm this build, open `Game\override.cfg` in the prepared pack. The first line should read `; Cash Run Map Pack 1.14.1`.
 - **Checking without starting a match?** Open Command Prompt in the launcher folder and run `".\Play Cash Run.cmd" --prepare-only`. A successful check returns exit code 0 and prepares the separate game copy without starting a playable session.
 - **Game folder missing?** Use the command below with your actual Steam game path. The launcher reads the original files and prepares an isolated copy in `Game` beside the command file. Your Steam game files stay unchanged.
 
@@ -257,7 +265,7 @@ See the [Intruder map controls and limits](Intruder%20Maps/README.md), [Sperm Ba
 ".\Play Cash Run.cmd" --game-dir "D:\SteamLibrary\steamapps\common\Standard Procedures"
 ```
 
-To uninstall, close the game and remove only the installed `1.14.0` folder or the extracted portable folder, plus the shortcut if present. The `Game` copy is inside that folder. Keep settings and logs in `%APPDATA%\Godot\app_userdata\Standard Procedures - Cash Run Map Pack 1.13 Workshop`.
+To uninstall, close the game and remove only the installed `1.14.1` folder or the extracted portable folder, plus the shortcut if present. The `Game` copy is inside that folder. Keep settings and logs in `%APPDATA%\Godot\app_userdata\Standard Procedures - Cash Run Map Pack 1.13 Workshop`.
 
 ## Compatibility and credits
 

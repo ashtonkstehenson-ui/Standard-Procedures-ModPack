@@ -1,4 +1,4 @@
-# Field Kit • Standard Procedures ModPack 1.14.0
+# Field Kit • Standard Procedures ModPack 1.14.1
 
 **Press B during round setup.** Choose **Kits** for a complete loadout, **Ammo** for a matching spare or **Armory** in the upper right for individual weapons, parts and extra kits. If you rebound Buy Menu, use that key instead.
 
@@ -8,7 +8,7 @@ Shop rounds give you 60 seconds by default. The host can open **F6 → Player Ru
 
 ## Buy menu
 
-The briefing, loadout cards, stock equipment and Armory share one layout. Equipment counts show the team's purchases. Armory has four weapon pages plus Ammo, Sights, Handling, Barrel, Night and six extra kits. Drag the preview to rotate it. Select a gun with the **Fit to** arrows. Each part describes the exact benefit, price and restrictions. Choose carefully as one attachment occupies each slot for the life of that gun. The light and laser share a rail.
+The briefing, loadout cards, stock equipment and Armory share one layout. Equipment counts show the team's purchases. Armory has four weapon pages plus Ammo, Sights, Handling, Barrel, Night and six extra kits. Drag the preview to rotate it. Select a gun with the **Fit to** arrows. Each part describes the exact benefit, price and restrictions. To free a slot, select the fitted part and press **Remove part** during setup. Removal gives no refund. A replacement costs the listed price. The light and laser share a rail.
 
 Choose **one free kit** each round. You can also buy multiple paid kits, including repeats, while you have cash and inventory space. The separate firearm and melee purchases each have their own one-per-round allowance. Every gun starts loaded with a spare. Buying closes when setup ends.
 

@@ -17,7 +17,7 @@ $BankRepo = Join-Path $CashRepo 'Sperm Bank'
 $MapDir = Join-Path $BankRepo 'Local'
 $Intruder = Join-Path $CashRepo 'Intruder Maps'
 $OutputDir = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($OutputDir)
-$base = 'Cash-Run-Map-Pack-1.14.0'
+$base = 'Cash-Run-Map-Pack-1.14.1'
 $prefix = 'Cash Run Map Pack/'
 $utf8 = [Text.UTF8Encoding]::new($false)
 $tempRoot = (Get-Item -LiteralPath ([IO.Path]::GetTempPath())).FullName.TrimEnd('\')
@@ -196,7 +196,7 @@ try {
         Add-PayloadFile (Join-Path $CashRepo "Cash Run\mod\$name") "Cash Run/mod/$name" $cash.$name
     }
 
-    $modeFiles = @('register.gd','round_gear.gd','team_spawns.gd','intruder_starts.gd','vip_spawns.gd',
+    $modeFiles = @('register.gd','round_gear.gd','setup_weapons.gd','team_spawns.gd','intruder_starts.gd','vip_spawns.gd',
         'spawn_spacing.gd','opening.gd','spread_starts.gd','arena_spawns.gd','arena_spawns.tscn',
         'undercover_spawns.gd','undercover_spawns.tscn','hostage_spawns.gd','hostage_spawns.tscn',
         'tdm_spawns.gd','tdm_spawns.tscn','freeplay_spawns.gd','freeplay_spawns.tscn',
@@ -225,11 +225,11 @@ try {
         Add-PayloadFile $thumb 'Sperm Bank/Local/thumbnail.png'
     }
 
-    foreach ($name in 'guide.gd','workshop.gd','rail_cover.gd','monitor.gd','ladders.gd','level.gd','map.tscn','map_root.gd','register.gd','zipline.gd') {
+    foreach ($name in 'guide.gd','recovery.gd','workshop.gd','rail_cover.gd','monitor.gd','ladders.gd','level.gd','map.tscn','map_root.gd','register.gd','zipline.gd') {
         Add-PayloadFile (Join-Path $Intruder "mod\$name") "Intruder Maps/mod/$name"
     }
     $manifest = Get-Content -Raw -LiteralPath "$payload\Intruder Maps\maps.json" | ConvertFrom-Json
-    if ($manifest.version -cne '1.0.7-cr13maps1140') { throw 'Check the lobby version in maps.json.' }
+    if ($manifest.version -cne '1.0.7-cr13maps1141') { throw 'Check the lobby version in maps.json.' }
     $maps = $manifest.maps
     if (($maps.id -join ',') -cne 'mountainside,riverside,cliffside,headquarters,tutorial,cleanlevel3,tower,saloon,house,professional,trainheist,gas') {throw "Invalid map order"}
     $count = 0
