@@ -1,4 +1,4 @@
-# Build Cash Run Map Pack 1.13.0
+# Build Cash Run Map Pack 1.13.1
 
 The repository includes four modes, thirteen maps, Field Kit, Double Stitch and the combined launcher. Players can [start here](../README.md).
 
@@ -10,7 +10,7 @@ Run from a clean checkout on Windows x64 with the existing .NET Framework compil
 
 The builder validates the Cash Run scripts and scenes, the bank manifest, the twelve Intruder and Workshop maps and the lobby version. It uses an explicit list of runtime files for Defusal, Gun Game, team spawn routing, match rules and the Freeplay item menu. Both packages include `rules_menu.gd`, `match_rules.gd`, `rule_spawner.gd` and `freeplay.gd` under `Game Modes/mod`, plus `images/Match-Rules.png`. Keep test scripts in `Game Modes/tests`.
 
-Four scenes exceed the GitHub file limit. The build runs `.\installer\Restore-Scenes.ps1` to expand the four files from `installer/scenes` and check their SHA-256 hashes. You can also run it once to use a clean source checkout with the bundled launcher. Both release packages already include the complete scenes. No extra download or Git LFS is required.
+Four scenes exceed the GitHub file limit. The build runs `.\installer\Restore-Scenes.ps1` to expand the four files from `installer/scenes` and check their SHA-256 hashes. The 1.13.1 launcher restores a clean source checkout automatically. Both release packages include the complete scenes and local recovery copies. Build verifies the expanded gzip contents against the packaged scene hashes. During first launch or repair, the launcher verifies the gzip against the embedded manifest, stages the expanded scene in the target directory and verifies the raw bytes before moving it into place. A replaced file is preserved as a unique .bak. No extra download or Git LFS is required.
 
 Each run builds `Play.exe` in the repository root with a manifest of all player files, verifies the portable ZIP and embeds the same archive in the installer. Steam game files, developer tools and test scripts stay outside the package. Rebuild after editing any shipped file. The root launcher and both packages must come from the same build.
 
@@ -58,3 +58,10 @@ Copy-Item -LiteralPath .\Output\SHA256SUMS.txt -Destination .\SHA256SUMS
 ```
 
 Use the combined launcher at the root. The installer and ZIP include `File locations.cmd` beside it. This command opens `Play.exe --files` to show the pack’s file locations. Subfolder scripts are for developing individual mods. The older bank installer project remains under Sperm Bank for historical builds.
+To check Steam discovery, add `-AutoDetect` to Test-Package.ps1. For a trusted source ZIP of the same revision, test Play.exe directly without pre-running the build or Restore-Scenes.ps1.
+
+```powershell
+.\installer\Test-SourceArchive.ps1 -Archive .\source.zip -DamageTests
+```
+
+This test extracts an isolated copy, expects four missing scenes, runs Play.exe twice, damages the gas map and its local recovery file, and confirms that the launcher preserves existing data until a verified replacement is ready.

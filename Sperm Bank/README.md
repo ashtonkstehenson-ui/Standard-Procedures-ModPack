@@ -29,4 +29,4 @@ Aim with binoculars in your right hand. Use primary action to fit a vest, place 
 
 ## Developer notes
 
-The [original map conversion and testing workflow](https://github.com/ashtonkstehenson-ui/Standard-Procedures-ModPack/blob/main/Sperm%20Bank/DEVELOPMENT.md) is optional. Players can use the included map files.
+The [original map conversion and testing workflow](https://github.com/hoecakes/Standard-Procedures-ModPack/blob/main/Sperm%20Bank/DEVELOPMENT.md) is optional. Players can use the included map files.

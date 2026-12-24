@@ -16,7 +16,7 @@ $BankRepo = Join-Path $CashRepo 'Sperm Bank'
 $MapDir = Join-Path $BankRepo 'Local'
 $Intruder = Join-Path $CashRepo 'Intruder Maps'
 $OutputDir = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($OutputDir)
-$base = 'Cash-Run-Map-Pack-1.13.0'
+$base = 'Cash-Run-Map-Pack-1.13.1'
 $prefix = 'Cash Run Map Pack/'
 $utf8 = [Text.UTF8Encoding]::new($false)
 $tempRoot = (Get-Item -LiteralPath ([IO.Path]::GetTempPath())).FullName.TrimEnd('\')
@@ -96,7 +96,7 @@ function New-PortableBundle {
         foreach ($name in ($hashes.Keys | Sort-Object)) {
             [void][IO.Compression.ZipFileExtensions]::CreateEntryFromFile(
                 $zip, (Join-Path $payload $name), ($prefix + $name),
-                $(if ($name.EndsWith('.png')) {[IO.Compression.CompressionLevel]::NoCompression} else {[IO.Compression.CompressionLevel]::Fastest}))
+                $(if ($name.EndsWith('.png') -or $name.EndsWith('.gz')) {[IO.Compression.CompressionLevel]::NoCompression} else {[IO.Compression.CompressionLevel]::Optimal}))
         }
     } finally { $zip.Dispose() }
 
@@ -239,12 +239,29 @@ try {
             }
         }
         foreach ($file in (Get-ChildItem -File -LiteralPath $dir)) {
+            # Never ship the launcher backup of a damaged local map.
+            if ($file.Name -cmatch '^scene\.bin\.[a-f0-9]{32}\.bak$') { continue }
             if ($file.Name -cnotmatch '^((scene|interactive)\.bin|[A-Za-z]+\.wav|thumbnail\.png|t[0-9]+\.png|(actions|interactive|mission|scene|ladders|zips)\.json)$') { throw "Unexpected map asset $file" }
             Add-PayloadFile $file.FullName "Intruder Maps/Maps/$($map.id)/$($file.Name)"
             $count++
         }
     }
     if ($count -ne 1499) { throw "Expected 1499 Intruder map assets, found $count. Check for mixed map versions." }
+    # Keep the complete .bin files and verified local recovery data in both formats.
+    foreach ($id in 'gas','house','saloon','tower') {
+        $archive = "installer/scenes/$id.bin.gz"
+        $path = Join-Path $CashRepo $archive
+        Add-PayloadFile $path $archive
+        $inputFile = [IO.File]::OpenRead((Join-Path $payload $archive))
+        try {
+            $stream = [IO.Compression.GZipStream]::new($inputFile,[IO.Compression.CompressionMode]::Decompress)
+            try { $actual = (Get-FileHash -InputStream $stream -Algorithm SHA256).Hash }
+            finally { $stream.Dispose() }
+        } finally { $inputFile.Dispose() }
+        if ($actual -ne $hashes["Intruder Maps/Maps/$id/scene.bin"]) {
+            throw "Invalid offline repair data for $id."
+        }
+    }
     Push-Location -LiteralPath $stage
     try {
         Build-Program 'Play.exe'

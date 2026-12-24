@@ -10,14 +10,16 @@ using System.Text.RegularExpressions;
 using System.Windows.Forms;
 using Microsoft.Win32;
 
+// Use the modern .NET Framework path handling for deep extraction folders.
+[assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.7.2")]
 [assembly: AssemblyTitle("Cash Run Map Pack")]
 [assembly: AssemblyProduct("Standard Procedures Mods")]
-[assembly: AssemblyVersion("1.13.0.0")]
+[assembly: AssemblyVersion("1.13.1.0")]
 
 internal static class Package {
     internal const string Title = "Cash Run Map Pack";
     internal const string GameExe = "Standard_Procedures.exe";
-    internal const string Version = "1.13.0";
+    internal const string Version = "1.13.1";
     const string PackName = "Standard_Procedures.pck";
     const string PatchedPack = "052E9CD93DD0185BAF71A12F79CE639390555C587DD04A5E1C406D13E04CEE2B";
     const string PatchDigest = "7F12128057466AAE9F69411A8B75832EE1A38A7416DECDEA39DEA0F6F4ED13A8";
@@ -152,18 +154,75 @@ internal static class Package {
                     throw new InvalidDataException("Incomplete map " + id + ".");
         return files;
     }
-    static void CheckFiles(string dir, Dictionary<string,string> files) {
+    // GitHub's source archives ship these four oversized scenes as gzip files.
+    // The player packages also keep the compressed copies for offline repairs.
+    static string SceneArchive(string name) {
+        foreach (string id in new[] {"gas","house","saloon","tower"})
+            if (name == "Intruder Maps/Maps/" + id + "/scene.bin")
+                return "installer/scenes/" + id + ".bin.gz";
+        return null;
+    }
+
+    static string PayloadPath(string dir, string name) {
+        string path = Path.Combine(dir,name);
+        for (var part = new DirectoryInfo(Path.GetDirectoryName(path)); part != null &&
+             !String.Equals(part.FullName,dir,StringComparison.OrdinalIgnoreCase); part = part.Parent)
+            if (part.Exists) Regular(part.FullName);
+        return path;
+    }
+
+    static void RestoreScene(string dir, string name, string target, string archive,
+                             Dictionary<string,string> files, Action<string> status) {
+        string source = PayloadPath(dir,archive);
+        string compressedHash;
+        if (!files.TryGetValue(archive,out compressedHash) || !Valid(source,compressedHash))
+            throw new IOException("Cannot restore " + name + ". Missing or changed " + archive +
+                ". Extract the full " + Version + " ZIP in a new folder or run the setup EXE.");
+        bool keepOriginal = File.Exists(target);
+        string parent = Path.GetDirectoryName(target);
+        string temp = Path.Combine(parent,".restore-" + Guid.NewGuid().ToString("N") + ".tmp");
+        status("Restoring " + name + "...");
+        using (var input = File.OpenRead(source))
+        using (var gzip = new GZipStream(input,CompressionMode.Decompress)) {
+            bool owned = false;
+            try {
+                using (var output = new FileStream(temp,FileMode.CreateNew,FileAccess.Write,FileShare.None)) {
+                    owned = true;
+                    gzip.CopyTo(output);
+                }
+                if (!Valid(temp,files[name]))
+                    throw new InvalidDataException("Restored map failed verification for " + name + ".");
+                if (keepOriginal) {
+                    Regular(target);
+                    string backup = target + "." + Guid.NewGuid().ToString("N") + ".bak";
+                    File.Replace(temp,target,backup);
+                    status("Saved the previous file as " + Path.GetFileName(backup));
+                } else {
+                    File.Move(temp,target);
+                }
+                owned = false;
+            } finally {
+                if (owned) File.Delete(temp);
+            }
+        }
+    }
+
+    static void CheckFiles(string dir, Dictionary<string,string> files, Action<string> status) {
         Regular(dir);
         foreach (var pair in files) {
-            string path = Path.Combine(dir,pair.Key);
-            for (var part = new DirectoryInfo(Path.GetDirectoryName(path)); part != null && !String.Equals(part.FullName, dir, StringComparison.OrdinalIgnoreCase); part = part.Parent)
-                if (part.Exists) Regular(part.FullName);
-            if (!Valid(path,pair.Value))
-                throw new IOException("Missing or changed " + pair.Key + ". Extract the complete release or move the old folder aside and reinstall.");
+            string path = PayloadPath(dir,pair.Key);
+            if (Valid(path,pair.Value)) continue;
+            string archive = SceneArchive(pair.Key);
+            if (archive != null && Directory.Exists(Path.GetDirectoryName(path))) {
+                RestoreScene(dir,pair.Key,path,archive,files,status);
+                if (Valid(path,pair.Value)) continue;
+            }
+            throw new IOException("Missing or changed " + pair.Key + ". Extract the complete " +
+                Version + " ZIP into a fresh folder or run the matching setup EXE.");
         }
     }
 #if SETUP
-    static void Unpack(Dictionary<string,string> files) {
+    static void Unpack(Dictionary<string,string> files, Action<string> status) {
         string parent = Path.GetDirectoryName(Root);
         Directory.CreateDirectory(parent);
         Regular(parent);
@@ -186,7 +245,7 @@ internal static class Package {
                     item.ExtractToFile(path);
                 }
             }
-            CheckFiles(temp,files);
+            CheckFiles(temp,files,status);
             Directory.Move(temp,Root);
         } finally {
             if (Directory.Exists(temp)) Directory.Delete(temp,true);
@@ -382,10 +441,10 @@ internal static class Package {
         status("Checking Field Kit, Double Stitch, four modes and 13 maps...");
         var files = Manifest();
 #if SETUP
-        if (!Directory.Exists(Root)) Unpack(files);
-        else CheckFiles(Root,files);
+        if (!Directory.Exists(Root)) Unpack(files,status);
+        else CheckFiles(Root,files,status);
 #else
-        CheckFiles(Root,files);
+        CheckFiles(Root,files,status);
 #endif
         PrepareGame(status);
 #if SETUP
@@ -437,6 +496,19 @@ internal static class Package {
             Root = Path.Combine(local, "Standard Procedures Mods", Title, Version);
 #else
             Root = Home.TrimEnd('\\');
+#endif
+#if !SETUP
+            if (!filesOnly && !File.Exists(Path.Combine(Root,"Play Cash Run.cmd")) &&
+                    !File.Exists(Path.Combine(Root,"Intruder Maps/maps.json"))) {
+                const string release = "https://github.com/hoecakes/Standard-Procedures-ModPack/releases/tag/v" + Version;
+                const string help = "Play.exe needs the entire mod folder. Extract the full ZIP first or use Cash-Run-Map-Pack-" +
+                                    Version + "-Setup.exe from GitHub.";
+                if (check) throw new IOException(help + " " + release);
+                if (MessageBox.Show(help + "\n\nOpen the GitHub release page?", Title, MessageBoxButtons.YesNo,
+                                    MessageBoxIcon.Information) == DialogResult.Yes)
+                    Process.Start(new ProcessStartInfo(release) { UseShellExecute=true });
+                return 1;
+            }
 #endif
             if (filesOnly) {
                 Application.Run(new FileLocations(File.Exists(ShortcutPath)));

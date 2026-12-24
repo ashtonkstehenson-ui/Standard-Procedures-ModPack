@@ -2,7 +2,8 @@
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)][string]$OutputDir,
-    [Parameter(Mandatory)][string]$GameDir
+    [Parameter(Mandatory)][string]$GameDir,
+    [switch]$AutoDetect
 )
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.IO.Compression.FileSystem
@@ -13,7 +14,7 @@ $patchedPack = '052E9CD93DD0185BAF71A12F79CE639390555C587DD04A5E1C406D13E04CEE2B
 $sourcePck = Join-Path $GameDir 'Standard_Procedures.pck'
 if ((Get-FileHash -LiteralPath $sourcePck).Hash -ne $originalPack) { throw 'Wrong source game pack.' }
 $title = 'Cash Run Map Pack'
-$version = '1.13.0'
+$version = '1.13.1'
 $base = "Cash-Run-Map-Pack-$version"
 $hashes = Get-Content -LiteralPath (Join-Path $OutputDir 'SHA256SUMS.txt')
 foreach ($name in "$base-Setup.exe","$base.zip") {
@@ -24,7 +25,9 @@ $test = Join-Path ([IO.Path]::GetTempPath()) ('SP Verify ' + [guid]::NewGuid().T
 [void](New-Item -ItemType Directory -Path $test)
 Write-Host "Test copies and shortcut in $test"
 $setup = Join-Path $OutputDir "$base-Setup.exe"
-& $setup --test-root $test --game-dir $GameDir --prepare-only | Out-Host
+$gameOptions = @()
+if (!$AutoDetect) { $gameOptions = @('--game-dir',$GameDir) }
+& $setup --test-root $test @gameOptions --prepare-only | Out-Host
 if ($LASTEXITCODE) { throw 'Setup failed' }
 $installed = Join-Path $test "Local\Standard Procedures Mods\$title\$version"
 $link = Join-Path $test "Desktop\$title $version.lnk"
@@ -131,7 +134,7 @@ foreach ($pack in $installed,$portable) {
     foreach ($pass in 1,2) {
         # Setup already prepared its copy once. Check it before running Play.exe.
         if ($pack -eq $portable -or $pass -eq 2) {
-            & (Join-Path $pack 'Play Cash Run.cmd') --prepare-only --game-dir $GameDir
+            & (Join-Path $pack 'Play Cash Run.cmd') --prepare-only @gameOptions
             if ($LASTEXITCODE) { throw "Preparation $pass failed in $pack" }
         }
         if ([IO.File]::ReadAllText($config) -cne ($expected + [Environment]::NewLine)) {

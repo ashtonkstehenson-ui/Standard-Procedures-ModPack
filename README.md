@@ -1,4 +1,8 @@
-# Standard Procedures ModPack 1.13.0
+# Standard Procedures ModPack 1.13.1
+
+**[Download the Windows installer](https://github.com/hoecakes/Standard-Procedures-ModPack/releases/download/v1.13.1/Cash-Run-Map-Pack-1.13.1-Setup.exe) · [Portable ZIP](https://github.com/hoecakes/Standard-Procedures-ModPack/releases/download/v1.13.1/Cash-Run-Map-Pack-1.13.1.zip) · [Checksums](https://github.com/hoecakes/Standard-Procedures-ModPack/releases/download/v1.13.1/SHA256SUMS.txt)**
+
+**Fix for the 1.13.0 scene.bin error** — Close the game, leave Steam open and run the setup EXE above. Choose **Install**, then **Play**. Use the new 1.13.1 shortcut next time. The old folder can stay in place. Version 1.13.1 uses the same maps, profile and lobby protocol as 1.13.0.
 
 **Workshop edition** brings Phil’s Tower, Phil’s Saloon, Phil’s House, Professional, Train Heist and Phil’s Gas to the top of the map list. Use **Host → Offline** to try them. The six maps have sites for Defusal, phone locations for VIP and team and scattered starts. New players prefer cover from live enemy sightlines. A full lobby can still exhaust the available cover.
 
@@ -13,7 +17,7 @@
 
 Use the Standard Procedures objectives, equipment and round rules. Intruder-specific objectives, scripted secrets, original weapon pickups and all cosmetic events are outside the tested interactions.
 
-**Steam 1.0.7 compatibility** • Use this release with Windows build **27607833**. Install 1.13.0 in its own folder or extract the ZIP to a fresh folder. Start **Play Cash Run.cmd** from that folder. Older shortcuts still open the previous version. Everyone joining a lobby needs **1.0.7-cr13maps1130**.
+**Steam 1.0.7 compatibility** • Use this release with Windows build **27607833**. Install 1.13.1 in its own folder or extract the ZIP to a fresh folder. Start **Play Cash Run.cmd** from that folder. Older shortcuts still open the previous version. Everyone joining a lobby needs **1.0.7-cr13maps1130**.
 
 In Freeplay, search **RPK** or **Saiga** and right-click the gun to spawn its magazine. These use the game's native loadouts. The 25-stage Gun Game rotation and Field Kit attachment list are unchanged.
 
@@ -33,7 +37,7 @@ In Freeplay, search **RPK** or **Saiga** and right-click the gun to spawn its ma
 
 The same launcher includes Double Stitch’s 127 extra wearable choices, Defusal, Gun Game, Cash Run, Bank Raid, all 13 community maps and the Windows mouse fix.
 
-Sign in to GitHub with the account invited to this repository. Open **Releases → v1.13.0 → Assets** and pick the setup EXE or the portable ZIP below. Skip GitHub’s automatic **Source code** archives. Keep all earlier packs in separate folders.
+Choose one download above. The setup EXE handles extraction. If you use a ZIP, extract the whole folder before running **Play.exe** or **Play Cash Run.cmd**. Downloading Play.exe alone leaves out the maps.
 
 ![Mountainside in Standard Procedures](Intruder%20Maps/Maps/mountainside/thumbnail.png)
 
@@ -41,8 +45,8 @@ Sign in to GitHub with the account invited to this repository. Open **Releases �
 
 Use **Standard Procedures 1.0.7**, Steam build **27607833**. Sign in to Steam and close the game. You only need one package. No separate loader, Python, Workshop subscription or Intruder installation is required. Check the unsigned installer or ZIP against the supplied SHA256SUMS.txt before opening it.
 
-* **Installer** — Run `Cash-Run-Map-Pack-1.13.0-Setup.exe`. If needed, browse to the folder containing `Standard_Procedures.exe`. Choose **Install**, then **Play**. The optional **Cash Run Map Pack 1.13.0** desktop shortcut opens the pack.
-* **Portable** — Extract the whole `Cash-Run-Map-Pack-1.13.0.zip` to a fresh writable folder outside Steam. Open **Play Cash Run.cmd** beside **Play.exe** in the root folder. The same command works in a complete source checkout after a matching build.
+* **Installer** — Run `Cash-Run-Map-Pack-1.13.1-Setup.exe`. If needed, browse to the folder containing `Standard_Procedures.exe`. Choose **Install**, then **Play**. The optional **Cash Run Map Pack 1.13.1** desktop shortcut opens the pack.
+* **Portable** — Extract the whole `Cash-Run-Map-Pack-1.13.1.zip` to a fresh writable folder outside Steam. Open **Play Cash Run.cmd** beside **Play.exe** in the root folder. GitHub’s **Code → Download ZIP** and **Source code (zip)** also work after full extraction. On the first run, the launcher expands four compressed scenes automatically. Keep the included `installer/scenes` folder in place.
 
 Look for **CASH RUN / 4 MODES / 13 MAPS / DOUBLE STITCH / FIELD KIT** above **HOST**. The launcher creates an isolated copy of the game. First preparation briefly runs that copy without a window to enable the wardrobe. This build keeps outfits and settings in a separate Workshop profile. Starting the original game from Steam still opens vanilla. Keep previous releases separate. See the [installation checklist](AI-INSTALL.md).
 
@@ -50,7 +54,7 @@ Look for **CASH RUN / 4 MODES / 13 MAPS / DOUBLE STITCH / FIELD KIT** above **HO
 
 Setup shows the resolved paths before installation. Select **Details & removal** to view or copy them. Later, open **File locations.cmd** from the pack folder, even with Steam closed.
 
-* The default install is `%LOCALAPPDATA%\Standard Procedures Mods\Cash Run Map Pack\1.13.0`. A portable copy lives where you extract it. Allow 3 GiB per playable copy and extra space for the archive and temporary files.
+* The default install is `%LOCALAPPDATA%\Standard Procedures Mods\Cash Run Map Pack\1.13.1`. A portable copy lives where you extract it. Allow 3 GiB per playable copy and extra space for the archive and temporary files.
 * The game keeps outfit choices, settings, logs and cached shaders in `%APPDATA%\Godot\app_userdata\Standard Procedures - Cash Run Map Pack 1.13 Workshop`. The first-run helper may also leave settings in `%APPDATA%\Godot\app_userdata\SP Double Stitch Builder`.
 * The installer can create a versioned desktop shortcut. You can remove the download after installation. The pack stays on disk when closed and needs no background service. Keep the settings folders to preserve your outfits and preferences.
 
@@ -83,7 +87,7 @@ Open **B → Armory → Weapons → page 4**. The **Regent .50** heavy pistol co
 
 Each Field Kit gun has its own shot path and recovery time. Short pauses let the next shot settle partway. After a full reset, the pattern starts again. The reticle follows the center of the next shot. The usual spread, stance, attachments and the movement of your hands still matter. [Compare all 15 patterns](images/Field-Kit-Patterns.svg).
 
-Try Trooper and add the compact suppressor for a combined 250 P. Scroll up to aim and keep the support hand free for the vertical grip. See the [Field Kit guide](Field%20Kit/README.md) for the full list and weapon controls. Everyone in the lobby needs version 1.13.0, shown in-game as `1.0.7-cr13maps1130`.
+Try Trooper and add the compact suppressor for a combined 250 P. Scroll up to aim and keep the support hand free for the vertical grip. See the [Field Kit guide](Field%20Kit/README.md) for the full list and weapon controls. Everyone in the lobby needs the same game protocol, shown in-game as `1.0.7-cr13maps1130`.
 
 ## Choose a look
 
@@ -110,7 +114,7 @@ The setting applies only to the modded copy. The intermittent turning issue stil
 
 ## Start a match
 
-Choose **Host → Offline** for solo practice. For a private match, everyone must launch 1.13.0 before joining through Steam. The host picks the mode and map, then holds **Start**. Choose a team and hold **Start Round**. The lobby stays friends-only and modded. Separate-account multiplayer has yet to be tested.
+Choose **Host → Offline** for solo practice. For a private match, everyone must use the same protocol before joining through Steam. Players already on 1.13.0 can join 1.13.1. The host picks the mode and map, then holds **Start**. Choose a team and hold **Start Round**. The lobby stays friends-only and modded. Separate-account multiplayer has yet to be tested.
 
 ### Match Rules (host)
 
@@ -220,7 +224,8 @@ See the [Intruder map controls and limits](Intruder%20Maps/README.md), [Sperm Ba
 
 ## Troubleshooting and removal
 
-- **Missing the banner?** Close the game and open **Play Cash Run.cmd** from this pack. The installer places it in `%LOCALAPPDATA%\Standard Procedures Mods\Cash Run Map Pack\1.13.0`. Earlier shortcuts can still open older versions. To confirm this build, open `Game\override.cfg` in the prepared pack. The first line should read `; Cash Run Map Pack 1.13.0`.
+- **Missing or changed scene.bin?** Version 1.13.1 restores Phil’s Gas, House, Saloon and Tower using verified local copies. An existing damaged scene is saved beside the repaired file with a `.bak` extension. If the recovery copy is also missing or changed, run the setup EXE in a clean location or extract the complete ZIP again. No separate Workshop download is needed.
+- **Missing the banner?** Close the game and open **Play Cash Run.cmd** from this pack. The installer places it in `%LOCALAPPDATA%\Standard Procedures Mods\Cash Run Map Pack\1.13.1`. Earlier shortcuts can still open older versions. To confirm this build, open `Game\override.cfg` in the prepared pack. The first line should read `; Cash Run Map Pack 1.13.1`.
 - **Checking without starting a match?** Open Command Prompt in the launcher folder and run `".\Play Cash Run.cmd" --prepare-only`. A successful check returns exit code 0 and prepares the separate game copy without starting a playable session.
 - **Game folder missing?** Use the command below with your actual Steam game path. The launcher reads the original files and prepares an isolated copy in `Game` beside the command file. Your Steam game files stay unchanged.
 
@@ -228,7 +233,7 @@ See the [Intruder map controls and limits](Intruder%20Maps/README.md), [Sperm Ba
 ".\Play Cash Run.cmd" --game-dir "D:\SteamLibrary\steamapps\common\Standard Procedures"
 ```
 
-To uninstall, close the game and remove only the installed `1.13.0` folder or the extracted portable folder, plus the shortcut if present. The `Game` copy is inside that folder. Keep settings and logs in `%APPDATA%\Godot\app_userdata\Standard Procedures - Cash Run Map Pack 1.13 Workshop`.
+To uninstall, close the game and remove only the installed `1.13.1` folder or the extracted portable folder, plus the shortcut if present. The `Game` copy is inside that folder. Keep settings and logs in `%APPDATA%\Godot\app_userdata\Standard Procedures - Cash Run Map Pack 1.13 Workshop`.
 
 ## Compatibility and credits
 
