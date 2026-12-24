@@ -17,7 +17,7 @@ $BankRepo = Join-Path $CashRepo 'Sperm Bank'
 $MapDir = Join-Path $BankRepo 'Local'
 $Intruder = Join-Path $CashRepo 'Intruder Maps'
 $OutputDir = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($OutputDir)
-$base = 'Cash-Run-Map-Pack-1.13.2'
+$base = 'Cash-Run-Map-Pack-1.14.0'
 $prefix = 'Cash Run Map Pack/'
 $utf8 = [Text.UTF8Encoding]::new($false)
 $tempRoot = (Get-Item -LiteralPath ([IO.Path]::GetTempPath())).FullName.TrimEnd('\')
@@ -126,14 +126,14 @@ try {
     foreach ($source in 'Program.cs','Window.cs','Theme.cs','PackUpdate.cs','UpdateFeed.cs','UpdateKey.xml','Heist.png','Duck.png','app.manifest') {
         [IO.File]::Copy((Join-Path $CashRepo "installer\$source"), (Join-Path $stage $source))
     }
-    foreach ($name in 'README.md','AI-INSTALL.md','CREDITS.md','images/Field-Kit-Patterns.svg','images/Field-Kit-Premium.png',
+    foreach ($name in 'README.md','AI-INSTALL.md','CREDITS.md','images/Field-Kit-Patterns.svg','images/Field-Kit-Premium.png','images/Field-Kit-Ammo.png',
             'images/Incognito-SMOG.png','images/Incognito-Zelenomash.png','images/Match-Rules.png','images/Night-Armory.png','images/Night-Flashlight.png','images/Night-Vision.png','Play Cash Run.cmd',
             'File locations.cmd','Cash Run/README.md','Sperm Bank/README.md','Sperm Bank/cache.json','Sperm Bank/cash-run.json',
             'Intruder Maps/README.md','Intruder Maps/TESTS.md','Intruder Maps/maps.json') {
         Add-PayloadFile (Join-Path $CashRepo $name) $name
     }
 
-    foreach ($name in 'Double Stitch', 'Double Stitch/tools', 'Field Kit', 'Field Kit/Armory', 'Field Kit/Armory/icons') {
+    foreach ($name in 'Double Stitch', 'Double Stitch/tools', 'Field Kit', 'Field Kit/Armory', 'Field Kit/Armory/icons','Field Kit/Armory/reports') {
         $dir = Get-Item -LiteralPath (Join-Path $CashRepo $name) -Force
         if (!$dir.PSIsContainer -or ($dir.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
             throw "Expected a regular directory at $name"
@@ -158,12 +158,16 @@ try {
 
     # Explicit allowlists exclude local developer files, loaders and test scripts.
     $fieldKitFiles = @('Field Kit/README.md')
-    foreach ($scriptName in 'ammo','attachments','catalog','crossbow','desk','fitting','guns','handling','goggles','night','loadouts','register','shop','sidearms','sounds') {
+    foreach ($scriptName in 'ammo','attachments','catalog','crossbow','desk','fitting','guns','handling','goggles','night','loadouts','register','shop','sidearms','sounds','resupply','startup') {
         $fieldKitFiles += "Field Kit/Armory/$scriptName.gd"
     }
     foreach ($model in 'argus','atlas','bison','cobalt','hush','jackal','kestrel','lynx','pike','rook','sable','swift','talon','warden','regent','vector','falcon','claw') {
         $fieldKitFiles += "Field Kit/Armory/icons/$model.png"
         if ($model -notin 'cobalt','talon') { $fieldKitFiles += "Field Kit/Armory/icons/magazine_fk_$model.png" }
+        if ($model -notin 'cobalt','talon') { $fieldKitFiles += "Field Kit/Armory/reports/$model.wav" }
+    }
+    foreach ($voice in 'aks','mp','kestrel','lynx','swift') {
+        $fieldKitFiles += "Field Kit/Armory/reports/$($voice)_can.wav"
     }
     $gearIcons = @('dot','prism','laser','vertical','angled','wrap','pad','cheek','well','brake','can','nvg','light')
     foreach ($gear in $gearIcons) {
@@ -192,7 +196,7 @@ try {
         Add-PayloadFile (Join-Path $CashRepo "Cash Run\mod\$name") "Cash Run/mod/$name" $cash.$name
     }
 
-    $modeFiles = @('register.gd','team_spawns.gd','intruder_starts.gd','vip_spawns.gd',
+    $modeFiles = @('register.gd','round_gear.gd','team_spawns.gd','intruder_starts.gd','vip_spawns.gd',
         'spawn_spacing.gd','opening.gd','spread_starts.gd','arena_spawns.gd','arena_spawns.tscn',
         'undercover_spawns.gd','undercover_spawns.tscn','hostage_spawns.gd','hostage_spawns.tscn',
         'tdm_spawns.gd','tdm_spawns.tscn','freeplay_spawns.gd','freeplay_spawns.tscn',
@@ -225,7 +229,7 @@ try {
         Add-PayloadFile (Join-Path $Intruder "mod\$name") "Intruder Maps/mod/$name"
     }
     $manifest = Get-Content -Raw -LiteralPath "$payload\Intruder Maps\maps.json" | ConvertFrom-Json
-    if ($manifest.version -cne '1.0.7-cr13maps1130') { throw 'Check the lobby version in maps.json.' }
+    if ($manifest.version -cne '1.0.7-cr13maps1140') { throw 'Check the lobby version in maps.json.' }
     $maps = $manifest.maps
     if (($maps.id -join ',') -cne 'mountainside,riverside,cliffside,headquarters,tutorial,cleanlevel3,tower,saloon,house,professional,trainheist,gas') {throw "Invalid map order"}
     $count = 0

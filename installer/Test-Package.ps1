@@ -14,7 +14,7 @@ $patchedPack = '052E9CD93DD0185BAF71A12F79CE639390555C587DD04A5E1C406D13E04CEE2B
 $sourcePck = Join-Path $GameDir 'Standard_Procedures.pck'
 if ((Get-FileHash -LiteralPath $sourcePck).Hash -ne $originalPack) { throw 'Wrong source game pack.' }
 $title = 'Cash Run Map Pack'
-$version = '1.13.2'
+$version = '1.14.0'
 $base = "Cash-Run-Map-Pack-$version"
 $hashes = Get-Content -LiteralPath (Join-Path $OutputDir 'SHA256SUMS.txt')
 foreach ($name in "$base-Setup.exe","$base.zip") {
@@ -40,19 +40,23 @@ $extract = Join-Path $test 'Portable'
 [IO.Compression.ZipFile]::ExtractToDirectory($zip, $extract)
 $portable = Join-Path $extract $title
 $fieldKitFiles = @('README.md')
-foreach ($scriptName in 'ammo','attachments','catalog','crossbow','desk','fitting','guns','handling','goggles','night','loadouts','register','shop','sidearms','sounds') {
+foreach ($scriptName in 'ammo','attachments','catalog','crossbow','desk','fitting','guns','handling','goggles','night','loadouts','register','shop','sidearms','sounds','resupply','startup') {
     $fieldKitFiles += "Armory/$scriptName.gd"
 }
 foreach ($model in 'argus','atlas','bison','cobalt','hush','jackal','kestrel','lynx','pike','rook','sable','swift','talon','warden','regent','vector','falcon','claw') {
     $fieldKitFiles += "Armory/icons/$model.png"
     if ($model -notin 'cobalt','talon') { $fieldKitFiles += "Armory/icons/magazine_fk_$model.png" }
+    if ($model -notin 'cobalt','talon') { $fieldKitFiles += "Armory/reports/$model.wav" }
+}
+foreach ($voice in 'aks','mp','kestrel','lynx','swift') {
+    $fieldKitFiles += "Armory/reports/$($voice)_can.wav"
 }
 $gearIcons = @('dot','prism','laser','vertical','angled','wrap','pad','cheek','well','brake','can','nvg','light')
 foreach ($gear in $gearIcons) {
     $fieldKitFiles += "Armory/icons/$gear.png"
 }
 $fieldKitHashes = @{}
-$ruleFiles = @('Game Modes/mod/rules_menu.gd','Game Modes/mod/match_rules.gd',
+$ruleFiles = @('Game Modes/mod/round_gear.gd','images/Field-Kit-Ammo.png','Game Modes/mod/rules_menu.gd','Game Modes/mod/match_rules.gd',
     'Game Modes/mod/spawn_spacing.gd','Game Modes/mod/spread_starts.gd',
     'Game Modes/mod/arena_spawns.gd','Game Modes/mod/arena_spawns.tscn',
     'Game Modes/mod/rule_spawner.gd','Game Modes/mod/freeplay.gd','images/Match-Rules.png')
@@ -106,7 +110,7 @@ foreach ($pack in $installed,$portable) {
         }
     }
     $manifest = Get-Content -LiteralPath (Join-Path $pack 'Intruder Maps\maps.json') -Raw | ConvertFrom-Json
-    if ($manifest.version -cne '1.0.7-cr13maps1130') { throw "Incorrect lobby version in $pack" }
+    if ($manifest.version -cne '1.0.7-cr13maps1140') { throw "Incorrect lobby version in $pack" }
     $maps = Join-Path $pack 'Intruder Maps\Maps'
     if (@(Get-ChildItem -File -Recurse -LiteralPath $maps).Count -ne 1499) { throw "Incorrect map asset count in $pack" }
     $vents = @{mountainside=14; riverside=8; cliffside=4; headquarters=6; tutorial=1; cleanlevel3=0; tower=10; house=3; gas=12; professional=6; trainheist=0; saloon=4}
@@ -179,7 +183,7 @@ function Test-PackageRejection([string]$Relative, [string]$Expected) {
 }
 $rejectionFiles = @('Game Modes/mod/sites.gd','Double Stitch/tools/prepare.gd','Double Stitch/mod/wardrobe.gd','Double Stitch/mod/incognito.gd',
     'Field Kit/Armory/register.gd','Field Kit/Armory/icons/rook.png','Field Kit/Armory/handling.gd','Field Kit/Armory/night.gd','Field Kit/Armory/goggles.gd','Field Kit/Armory/icons/regent.png',
-    'Field Kit/Armory/ammo.gd','Field Kit/Armory/sounds.gd','Field Kit/Armory/crossbow.gd',
+    'Field Kit/Armory/ammo.gd','Field Kit/Armory/sounds.gd','Field Kit/Armory/reports/rook.wav','Field Kit/Armory/resupply.gd','Field Kit/Armory/startup.gd','Field Kit/Armory/crossbow.gd',
     'Field Kit/Armory/icons/claw.png','Field Kit/Armory/icons/magazine_fk_claw.png')
 foreach ($gear in $gearIcons) { $rejectionFiles += "Field Kit/Armory/icons/$gear.png" }
 foreach ($name in ($rejectionFiles + $ruleFiles)) {

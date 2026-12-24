@@ -28,7 +28,7 @@ Clothing cuts come from the player's local Standard Procedures installation. The
 
 ## Development and tools
 
-Field Kit, Double Stitch, Defusal, Gun Game, Cash Run, the Bank Raid adaptation, the maps' integration with Standard Procedures, Godot scenes, launcher, Windows installer, tests and documentation were developed with **OpenAI Codex (GPT-6)**. The Field Kit models and icons were generated from original procedural geometry. Its weapon actions, effects and ammo use resources from each player’s copy of the game. The screenshots come from scripted offline play.
+Field Kit, Double Stitch, Defusal, Gun Game, Cash Run, the Bank Raid adaptation, the maps' integration with Standard Procedures, Godot scenes, launcher, Windows installer, tests and documentation were developed with **OpenAI Codex (GPT-6)**. The Field Kit models and icons were generated from original procedural geometry. Original Field Kit gun, suppressor and crossbow effects were created with OpenAI Sound, then edited, layered and mixed for the game. Weapon actions, flash effects and ammo use resources from each player’s copy of the game. The screenshots come from scripted offline play.
 
 Conversion used Python, UnityPy, NumPy, SciPy and Pillow on the build machine. Players can use the bundled launcher without installing those tools or downloading an extra runtime.
 

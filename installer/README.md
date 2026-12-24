@@ -1,4 +1,4 @@
-# Build Cash Run Map Pack 1.13.2
+# Build Cash Run Map Pack 1.14.0
 
 [Player install instructions](../README.md) · [AI install guide](../AI-INSTALL.md)
 
@@ -12,14 +12,14 @@ For local testing on any build machine, run `./installer/Build.ps1 -OutputDir ./
 .\installer\Build.ps1 -OutputDir .\Output -SignUpdate
 ```
 
-The switch runs `Make-UpdateIndex.ps1` against the completed ZIP, verifies the signature and adds the index hash to `SHA256SUMS.txt`. Attach all five files from the same build to the stable GitHub release tagged `v1.13.2`. Keep the exact filenames.
+The switch runs `Make-UpdateIndex.ps1` against the completed ZIP, verifies the signature and adds the index hash to `SHA256SUMS.txt`. Attach all five files from the same build to the stable GitHub release tagged `v1.14.0`. Keep the exact filenames.
 
 | Release asset | Purpose |
 |---|---|
 | `Cash-Run-Launcher.exe` | Small online launcher for fresh installs and updating existing copies |
-| `Cash-Run-Map-Pack-1.13.2-Setup.exe` | Full installer with the portable ZIP embedded |
-| `Cash-Run-Map-Pack-1.13.2.zip` | Manual installation and source of HTTP byte ranges |
-| `Cash-Run-Map-Pack-1.13.2.update` | Signed list of files, SHA-256 hashes, lengths, compression methods and ZIP offsets |
+| `Cash-Run-Map-Pack-1.14.0-Setup.exe` | Full installer with the portable ZIP embedded |
+| `Cash-Run-Map-Pack-1.14.0.zip` | Manual installation and source of HTTP byte ranges |
+| `Cash-Run-Map-Pack-1.14.0.update` | Signed list of files, SHA-256 hashes, lengths, compression methods and ZIP offsets |
 | `SHA256SUMS.txt` | SHA-256 checksums for all four assets above |
 
 Keep the signed ZIP byte-for-byte unchanged. Repacking it invalidates its digest and offsets. After tests pass, refresh the root checksums with `Copy-Item -LiteralPath .\Output\SHA256SUMS.txt -Destination .\SHA256SUMS` and commit the matching root `Play.exe` with the source. Verify all uploaded asset digests before marking the release latest.
@@ -42,7 +42,7 @@ Updates are staged separately under the managed installation directory or the po
 
 The builder validates the Cash Run scripts and scenes, the bank manifest, the twelve Intruder and Workshop maps and the lobby version. It uses an explicit list of runtime files for Defusal, Gun Game, team spawn routing, match rules and the Freeplay item menu. Both packages include `rules_menu.gd`, `match_rules.gd`, `rule_spawner.gd` and `freeplay.gd` under `Game Modes/mod`, plus `images/Match-Rules.png`. Keep test scripts in `Game Modes/tests`.
 
-Four scenes exceed the GitHub file limit. The build runs `.\installer\Restore-Scenes.ps1` to expand the four files from `installer/scenes` and check their SHA-256 hashes. The 1.13.2 launcher restores a clean source checkout automatically. Both release packages include the complete scenes and local recovery copies. Build verifies the expanded gzip contents against the packaged scene hashes. During first launch or repair, the launcher verifies the gzip against the embedded manifest, stages the expanded scene in the target directory and verifies the raw bytes before moving it into place. A replaced file is preserved as a unique .bak. No extra download or Git LFS is required.
+Four scenes exceed the GitHub file limit. The build runs `.\installer\Restore-Scenes.ps1` to expand the four files from `installer/scenes` and check their SHA-256 hashes. The 1.14.0 launcher restores a clean source checkout automatically. Both release packages include the complete scenes and local recovery copies. Build verifies the expanded gzip contents against the packaged scene hashes. During first launch or repair, the launcher verifies the gzip against the embedded manifest, stages the expanded scene in the target directory and verifies the raw bytes before moving it into place. A replaced file is preserved as a unique .bak. No extra download or Git LFS is required.
 
 Each run builds `Play.exe` in the repository root with a manifest of all player files, verifies the portable ZIP and embeds the same archive in the installer. Steam game files, developer tools and test scripts stay outside the package. Rebuild after editing any shipped file. The root launcher and both packages must come from the same build.
 
@@ -55,13 +55,13 @@ compatibility/windows/disable_raw_event_bulk_processing=true
 
 ## Field Kit
 
-Both packages include the Field Kit guide and 15 runtime scripts in `Field Kit/Armory`, including `ammo.gd`, `crossbow.gd` and `sounds.gd`. The `Field Kit/Armory/icons` folder holds 18 weapon icons, 16 ammunition icons and 13 Freeplay icons for attachments and night vision goggles. The combined launcher loads `Field Kit/Armory/register.gd` after Double Stitch. Press **B** during a buying phase to choose a kit or visit the Armory. The [Field Kit guide](../Field%20Kit/README.md) covers the equipment.
+Both packages include the Field Kit guide and 17 runtime scripts in `Field Kit/Armory`, including `ammo.gd`, `crossbow.gd` and `sounds.gd`. The `Field Kit/Armory/icons` folder holds 18 weapon icons, 16 ammunition icons and 13 Freeplay icons for attachments and night vision goggles. The reports folder contains 21 mono WAV files, including the five suppressed variants. The combined launcher loads `Field Kit/Armory/register.gd` after Double Stitch. Press **B** during a buying phase to choose a kit or visit the Armory. The [Field Kit guide](../Field%20Kit/README.md) covers the equipment.
 
 When changing the roster or adding scripts, update the file lists in `Build.ps1`, `Program.cs` and `Test-Package.ps1` together. Keep standalone installers and developer tests outside the combined payload.
 
 ## Double Stitch preparation
 
-The payload contains the runtime tree under `Double Stitch/mod`, its README and `Double Stitch/tools/prepare.gd`. The build checks the wardrobe scripts and maps each swatch in `mod/fabric/colors.json` to a PNG. Keep test scripts, standalone launchers and local output outside the runtime tree. The lobby version for this pack is `1.0.7-cr13maps1130`.
+The payload contains the runtime tree under `Double Stitch/mod`, its README and `Double Stitch/tools/prepare.gd`. The build checks the wardrobe scripts and maps each swatch in `mod/fabric/colors.json` to a PNG. Keep test scripts, standalone launchers and local output outside the runtime tree. The lobby version for this pack is `1.0.7-cr13maps1140`.
 
 Both Setup and Play verify the original five Steam files and the package manifest. On first preparation, including `--prepare-only`, the launcher copies those files into a fresh `SPDoubleStitch\Stage-…` folder under the pack. It runs that verified copy once in headless mode with only the wardrobe builder as an extra autoload. This takes no player input and opens no lobby.
 
@@ -77,7 +77,7 @@ Point the test at a copy of the five original game files from Steam build 276078
 .\installer\Test-Package.ps1 -OutputDir .\Output -GameDir 'D:\Test\Standard Procedures'
 ```
 
-The test uses a fresh temporary folder with its own Desktop. It checks the release hashes, installer, versioned shortcut, portable ZIP, both command launchers and the isolated game copies. It compares the hashes of all 63 Field Kit files, the three match rules scripts, the Freeplay script and the match rules screenshot across both packages. It also verifies the spawn routing files, 1,499 Intruder and Workshop map assets and 68 vent segments. The builder verifies the six Cash Run files against the matching bank manifest.
+The test uses a fresh temporary folder with its own Desktop. It checks the release hashes, installer, versioned shortcut, portable ZIP, both command launchers and the isolated game copies. It compares the hashes of all 86 Field Kit files, the three match rules scripts, the Freeplay script and the match rules screenshot across both packages. It also verifies the spawn routing files, 1,499 Intruder and Workshop map assets and 68 vent segments. The builder verifies the six Cash Run files against the matching bank manifest.
 
 Both configurations must retain one mouse setting under `[input_devices]` and the autoloads BankRaid, CashRun, MapPack, GameModes, DoubleStitch and FieldKit in that order. This version uses **Standard Procedures - Cash Run Map Pack 1.13 Workshop** for outfits and settings. Keep the profile intact. The game files, launcher and shortcut remain separate for each version.
 
@@ -88,7 +88,7 @@ The test checks the prepared PCK hash and confirms that its timestamp stays unch
 Use the signed index and ZIP in the same directory for the offline planner test. This compiles the production parser and planner and extracts a disposable copy under the output directory. It checks the ZIP digest and entry count, damaged signatures and bodies, unsafe names, unchanged installs, missing files, same-size edits, and direct stored and deflated byte ranges. It starts neither a game nor a network request.
 
 ```powershell
-.\installer\tests\Test-Plan.ps1 -OutputDir .\Output -Version 1.13.2
+.\installer\tests\Test-Plan.ps1 -OutputDir .\Output -Version 1.14.0
 ```
 
 After publication, download the public launcher and verify the live plan with a fresh test root and a separate previous pack. Replace the sample paths with your own. `--check-updates` reads release metadata and the signed index without installing payloads. `--apply-update` explicitly downloads and prepares the selected version.

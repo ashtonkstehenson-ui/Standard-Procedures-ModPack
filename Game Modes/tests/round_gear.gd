@@ -169,7 +169,13 @@ func _team(suite: String):
 	await _play()
 	if failed: return
 	var before := _ids()
-	var cash: int = field.balance()
+	# Hostage can levy a misplaced-wallet penalty before the scoreboard.
+	# Measure both salaries after that deduction and before native pay.
+	var balances := {}
+	mode.phase_started.connect(func(_previous):
+		balances[uid] = mode.get_player_stat(uid, "cash")
+		balances[GUEST] = mode.get_player_stat(GUEST, "cash")
+	, CONNECT_ONE_SHOT)
 	if suite == "raid":
 		if not check("detonator" in before and "explosive_charge" in before and "pm" in before, "native mission gear"): return
 		if not check(not mode.get_node("RoundGear")._eligible(mode.cases[0]), "objective case excluded"): return
@@ -182,10 +188,15 @@ func _team(suite: String):
 	await _next()
 	if failed: return
 	if not check(_ids() == before, "native defaults and equipment retained exactly once " + str(_ids())): return
-	var profit: int = mode.profit_logger.get_total_bandit_profits()
-	record("CUT %s +%d / scored %d" % [suite, field.balance()-cash, profit])
-	if suite in ["bomb", "cash", "raid"]:
-		check(field.balance() == cash + maxi(200, ceili(profit * mode.salary_percentage)), "minimum or larger salary preserved")
+	var profit: int = mode.profit_logger.bandit_total_profits_log.back()
+	var police: int = mode.profit_logger.police_total_profits_log.back()
+	var earned: int = field.balance() - balances[uid]
+	var police_earned: int = mode.get_player_stat(GUEST, "cash") - balances[GUEST]
+	record("CUT %s %d vs %d / scored %d vs %d" % [suite, earned, police_earned, profit, police])
+	var base: int = ceili(profit * mode.salary_percentage)
+	var police_base: int = ceili(police * mode.salary_percentage)
+	if not check(earned == (maxi(200, base) if profit > police else base), "bandit salary matches round result"): return
+	if not check(police_earned == (maxi(200, police_base) if police > profit else police_base), "police salary matches round result"): return
 	if suite == "raid":
 		check(get_tree().get_nodes_in_group("bank_case").size() == 2, "two native objectives")
 	if suite == "cash":

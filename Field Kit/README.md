@@ -1,16 +1,37 @@
-# Field Kit • Standard Procedures ModPack 1.13.2
+# Field Kit • Standard Procedures ModPack 1.14.0
 
-**Press B during round setup.** Choose **Kits** for a complete loadout or **Armory** in the upper right for individual weapons, parts and extra kits. If you rebound Buy Menu, use that key instead.
+**Press B during round setup.** Choose **Kits** for a complete loadout, **Ammo** for a matching spare or **Armory** in the upper right for individual weapons, parts and extra kits. If you rebound Buy Menu, use that key instead.
 
 Start the combined pack with **Play Cash Run.cmd** in the root folder. See the [installation guide](../AI-INSTALL.md). Every participant needs the same combined version. Select **Host → Offline → Cash Run** to practice. Join a team and start the round. Try Trooper for 200 P, then buy a compact suppressor for its Kestrel from **Armory → Barrel** for 50 P.
 
-Shop rounds give you 60 seconds by default. The host can open **F6 → Player Rules → Buy time** and choose up to 300 seconds before clicking **Apply**. **Map** restores the regular duration. This setting is available in Cash Run, Defusal, Bank Raid, Hostage, Team Deathmatch, Arena and Skirmish. Gun Game assigns all 15 Field Kit firearms and the 10 original guns across 25 stages. Everyone starts with a PM and finishes with a PB. The shop stays closed in that mode. Briefing-only rounds and the Melee Kits or Free Market Kits settings retain their original rules.
+Shop rounds give you 60 seconds by default. The host can open **F6 → Player Rules → Buy time** and choose up to 300 seconds before clicking **Apply**. **Map** restores the regular duration. This setting is available in Cash Run, Defusal, Bank Raid, Hostage, Team Deathmatch and Arena. Gun Game assigns all 15 Field Kit firearms and the 10 original guns across 25 stages. Everyone starts with a PM and finishes with a PB. The shop stays closed in that mode. Briefing-only rounds and the Melee Kits or Free Market Kits settings retain their original rules.
 
 ## Buy menu
 
-The briefing, loadout cards, stock equipment and Armory share one layout. Equipment counts show the team's purchases. Armory has four weapon pages plus Sights, Handling, Barrel, Night and six extra kits. Drag the preview to rotate it. Select a gun with the **Fit to** arrows. Each part describes the exact benefit, price and restrictions. Choose carefully as one attachment occupies each slot for the life of that gun. The light and laser share a rail.
+The briefing, loadout cards, stock equipment and Armory share one layout. Equipment counts show the team's purchases. Armory has four weapon pages plus Ammo, Sights, Handling, Barrel, Night and six extra kits. Drag the preview to rotate it. Select a gun with the **Fit to** arrows. Each part describes the exact benefit, price and restrictions. Choose carefully as one attachment occupies each slot for the life of that gun. The light and laser share a rail.
 
-During a normal buying period, each player may take one kit, buy one separate firearm and buy one separate melee weapon per round, subject to cash. Each firearm arrives loaded with spare ammunition. Parts stay with the weapon when dropped. Sales stop when setup ends. Briefing-only and melee-kit rules keep their normal behavior.
+Choose **one free kit** each round. You can also buy multiple paid kits, including repeats, while you have cash and inventory space. The separate firearm and melee purchases each have their own one-per-round allowance. Every gun starts loaded with a spare. Buying closes when setup ends.
+
+## Between rounds
+
+Survive on the same team to keep carried gear in the next setup. Guns keep their fitted parts and actual remaining ammunition. Spare magazines and medical supplies keep their remaining contents. Night vision returns folded. Items you dropped stay behind. A death, arrest, team change or new match clears the carryover. Mission cases, bags and wallets reset with the mode. A retained gun replaces the automatic starter.
+
+In a two-player duel, the winner earns at least **200 P** for the round. A draw, a loss or a round that began with more than two fighters keeps the usual payout. Team profits are unchanged.
+
+## Buy ammunition
+
+Press **B → Ammo** during setup. The list uses the weapons in your hands and inventory, including compatible stock guns. Each click on **Buy spare** adds one full magazine, refill pack, drum or bolt cassette. Reload normally. The carried count includes partially used spares and excludes the magazine in your gun.
+
+| Capacity | Cost per spare |
+| --- | --- |
+| Up to 20 rounds or bolts | 10 P |
+| 21–35 rounds | 15 P |
+| 36–50 rounds | 20 P |
+| Over 50 rounds | 35 P |
+
+For example, 250 P buys Trooper, Field Medic and two extra Kestrel magazines with 20 P left over.
+
+![Buying a third Kestrel spare](../images/Field-Kit-Ammo.png)
 
 ## Night gear
 
@@ -42,11 +63,11 @@ Hosts can choose **F6 → Player Rules → Lighting → Night → Apply** for Ca
 | Defender | 240 P | Warden L, recoil pad and bandage |
 | Sniper | 250 P | Pike LR, fixed scope, recoil pad and bandage |
 
-The first four appear under **Kits**. Choose **More Kits** to browse the other six. These fixed choices replace the usual randomized cards in supported modes. When you skip kit selection, Bank Raid keeps its team loadouts and mission equipment. In other supported modes the automatic starter pistol comes with grip tape. With team differences enabled, SMOG gets the Hush 20 and Zelenomash gets the Rook 9.
+The first four appear under **Kits**. Choose **More Kits** to browse the other six. These fixed choices replace the usual randomized cards in supported modes. When you start without a retained gun and skip kit selection, Bank Raid keeps its team loadouts and mission equipment. In other supported modes the automatic starter pistol comes with grip tape. With team differences enabled, SMOG gets the Hush 20 and Zelenomash gets the Rook 9.
 
 ## Premium weapons
 
-Choose **B → Armory → Weapons → page 4** during setup. Choose one firearm per round. If you start with 250 P, you can afford any one of these four weapons.
+Choose **B → Armory → Weapons → page 4** during setup. You can buy one separate firearm per round. If you start with 250 P, you can afford any one of these four weapons.
 
 | Gun | Price | Handling | Uses |
 | --- | ---: | --- | --- |
