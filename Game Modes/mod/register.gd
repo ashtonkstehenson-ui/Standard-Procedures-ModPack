@@ -5,12 +5,13 @@ extends Node
 const Spacing = preload("spawn_spacing.gd")
 const TeamSpawns := preload("team_spawns.gd")
 const ORDER := ["DEFUSAL", "GUN GAME", "CASH RUN", "BANK RAID"]
-const VERSION := "1.0.7-cr13maps1130"
+const VERSION := "1.0.7-cr13maps1140"
 
 const Rules = preload("match_rules.gd")
 const RuleSpawner = preload("rule_spawner.gd")
 var saved := {}
 const RulesMenu = preload("rules_menu.gd")
+const RoundGear := preload("round_gear.gd")
 const FreeplayItems = preload("freeplay.gd")
 var freeplay := FreeplayItems.new()
 var editor
@@ -101,6 +102,8 @@ func _watch_mode(node: Node) -> void:
 			node.ready.connect(freeplay.add_actions.bind(node, box), CONNECT_ONE_SHOT)
 	if node.gamemode_reference in Globals.gamemode_references:
 		Rules.resolve(node)
+		if node.gamemode_reference.name in Rules.BUY_MODES:
+			node.ready.connect(RoundGear.install.bind(node), CONNECT_ONE_SHOT)
 		if node.gamemode_reference.name in Spacing.SCATTERED:
 			Spacing.prepare_arena(node.level)
 

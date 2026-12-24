@@ -105,19 +105,22 @@ class BreechFollower extends MeshInstance3D:
 
 
 class Artisan extends "guns.gd".Modeler:
-	const SIDE_COPPER := Color("cf8156")
+	const SIDE_COPPER := Color("aa7148")
 	const BRONZE := Color("936144")
 	const CHALK := Color("d8d3c6")
-	const SIDE_MARINE := Color("273848")
+	const SIDE_MARINE := Color("252425")
 	const COBALT := Color("39628b")
-	const SIGNAL := Color("65d3bf")
-	const WINE := Color("653a39")
-	const PLUM := Color("432932")
+	const SIGNAL := Color("c8bc91")
+	const WINE := Color("663d27")
+	const PLUM := Color("452d20")
 	const CYAN := Color("65b1c0")
-	const SATIN := Color("b2babc")
-	const POLISH := Color("d8ddda")
-	const PEWTER := Color("858f96")
-	const GILT := Color("d6a955")
+	const SATIN := Color("9d9990")
+	const POLISH := Color("b9b7b1")
+	const PEWTER := Color("736f69")
+	const GILT := Color("aa7f3d")
+
+	func _metal(color: Color) -> bool:
+		return super(color) or color in [BRONZE, SIDE_COPPER, SATIN, POLISH, PEWTER, GILT]
 
 	# Sleeve with a real open rear, so that the two loaded shells remain
 	# visible when the break action opens. Points follow the +Y barrel axis.
@@ -155,37 +158,35 @@ class Artisan extends "guns.gd".Modeler:
 	func pistol_frame(heavy: bool) -> void:
 		var z := 74.135 if heavy else 69.164
 		var length := 183.627 if heavy else 139.709
-		var width := 35.0 if heavy else 31.0
+		var width := 31.0 if heavy else 29.0
 		var h := 53.0 if heavy else 49.0
 		var heel := -76.0 if heavy else -63.0
-		var accent := SIDE_COPPER if heavy else SIGNAL
-		var tint := SIDE_MARINE if heavy else MOSS
+		var tint := STORM if heavy else STEEL
+		var panel := SIDE_MARINE if heavy else WINE
 		var guard := 78.0 if heavy else 65.0
-		# The palm encloses the lower receiver. There is a separate floorplate
-		# only in preview, so the issued magazine is free to drop away.
-		_shape(tint, width, [-57,heel+3, -6,heel, 12,10, 18,36, -4,48, -37,40, -43,-2], 4)
-		_shape(RUBBER, width+1, [-60,heel+1, -4,heel-2, -2,heel+7, -54,heel+12], 2)
-		_shape(tint, width-1, [-61,h-3, -40,25, 46,29, 66,36, length-29,36, length-18,h+3, -46,h+3], 3)
-		_box(GRIP, width-4, -43,length-16, h,h+6, 0,1.5)
-		_box(tint, 16, 2,guard-7, 1,8, 0,1.8)
-		_shape(tint, 17, [guard-13,1, guard,12, guard+4,41, guard-4,41, guard-7,15, guard-16,8], 1.5)
-		_trigger(31 if heavy else 26,1,35,accent)
-		_rail(guard+1,length-24,33,true)
+		# Curved backstrap and inset grip panels. The floorplate and slide
+		# remain separate parts driven by the original weapon animations.
+		_shape(tint, width, [-57,heel+1, -7,heel, 11,6, 18,34, -3,45, -38,39, -41,9, -54,heel+20], 6)
+		_shape(tint, width-1, [-59,h-5, -57,h-11, -42,23, 36,28, 65,33, length-31,37, length-18,h+3, -51,h+3], 4.5)
+		_box(GRIP, width-4, -43,length-16, h,h+5, 0,1.5)
+		_shape(tint, 15,[4,3, 19,0, guard-15,0, guard,13, guard+3,37,
+			guard-4,37, guard-6,15, guard-18,6, 19,6, 4,10],2)
+		_trigger(31 if heavy else 26,1,35,EDGE)
+		if heavy:_rail(guard+1,length-24,33,true)
 		for s: float in SIDES:
 			var x := width * 0.5 * s
-			_shape(RUBBER, 2.0, [-49,heel+13, -13,heel+11, 4,12, -6,24, -34,18], 0.6,x)
-			for i in 7:
-				var a := -45 + i*2.6
-				var b := heel + 18 + i*(8.0 if heavy else 6.6)
-				if heavy:
-					_shape(STEEL, 1, [a,b, a+25,b+5, a+25,b+7, a,b+2], 0,x+s)
-				else:
-					_shape(GRIP, 1, [a,b, a+12,b+3, a+25,b, a+22,b+3, a+12,b+6, a+1,b+3], 0,x+s)
-			_pin(x,-23,17,2.6)
-			_pin(x,17,39,2.1)
-			_plate(RUBBER, 2.5, -34,-11, 34,43, 2,x)
-			_box(accent, 1.5, -30,-20, 37,39,x+s)
-			_disc(EDGE, x-2*s,x+2*s, 0,19, 4.8)
+			_shape(panel, 7.5, [-55,heel+6, -11,heel+4, 4,11, -7,27, -32,24, -47,heel+36], 3.2,x-s*1.6)
+			if heavy:
+				for i in 4:
+					var a := -45 + i*2.6
+					var b := heel + 19 + i*11.5
+					_shape(GRIP, 1, [a,b, a+25,b+5, a+25,b+7, a,b+2], 0,x+2.3*s)
+			_pin(x+2*s,-23,15,2.6)
+			_pin(x+2*s,-33,heel+16,2.6)
+			_pin(x,18,39,2.1)
+			_disc(STEEL, x-3*s,x+2*s, 5,19, 4.6)
+			_shape(STEEL,5, [-35,36, -30,34, -10,36, -9,40, -30,43],1.7,x)
+			_disc(RED, x-2*s,x+1*s,-14,45,1.65)
 		_tube(STEEL, length-63,length-3, z,9.2)
 		_tube(EDGE, length-10,length-2, z,9.9)
 		_shell_sleeve(GRIP,0,length-2,length,z,9.3,6.5)
@@ -193,7 +194,36 @@ class Artisan extends "guns.gd".Modeler:
 		if heavy:
 			_shape(STEEL, 11, [-66,45, -52,47, -58,73, -68,79, -73,76, -65,63], 1.8)
 			_disc(VOID,-6,6, -65,72,3.5)
-			_shape(GRIP, 30, [-75,46, -65,39, -42,33, -40,46, -68,51], 2)
+			_shape(STORM, 28, [-72,45, -66,40, -42,33, -40,46, -69,51], 2)
+
+	func _slide_shell(tint:Color, rear:float, nose:float, base:float, top:float, width:float, rise:float) -> void:
+		# Shoulders roll around the barrel. Keep the cheeks flat for the
+		# slide catch, serrations and port, and give the end caps hard normals.
+		var section := PackedVector2Array([Vector2(width,base+3),Vector2(width-3,base),
+			Vector2(3-width,base),Vector2(-width,base+3)])
+		var faces := PackedVector3Array()
+		for i in 9:
+			var a := PI * i / 8.0
+			section.append(Vector2(-width*cos(a), top-rise+rise*sin(a)))
+			faces.append(Vector3(-rise*cos(a),0,width*sin(a)).normalized())
+		var back := PackedVector3Array()
+		var front := PackedVector3Array()
+		var fan := PackedInt32Array()
+		for i in section.size():
+			var p := section[i]
+			back.append(Vector3(p.x,rear,p.y))
+			front.append(Vector3(p.x,nose,p.y))
+			if i>=2:fan.append_array(PackedInt32Array([0,i-1,i]))
+		for i in section.size():
+			var j := (i + 1) % section.size()
+			_quad(back[i],back[j],front[j],front[i],tint)
+			if i>=4 and j>0:
+				normals[-4]=faces[i-4]
+				normals[-3]=faces[j-4]
+				normals[-2]=faces[j-4]
+				normals[-1]=faces[i-4]
+		_cap(back,Vector3.DOWN,tint,fan,true)
+		_cap(front,Vector3.UP,tint,fan,false)
 
 	func slide(heavy: bool) -> void:
 		var y := 177.0 if heavy else 133.0
@@ -204,31 +234,24 @@ class Artisan extends "guns.gd".Modeler:
 		var tint := STORM if heavy else STEEL
 		var accent := SIDE_COPPER if heavy else SIGNAL
 		var port := 40 if heavy else 34
-		_shape(tint, x*2, [rear,lower+3, rear+4,lower, y-6,lower, y,lower+6, y,z-5, y-7,z, rear+5,z, rear,z-5], 2.4)
-		_box(GRIP, 17, rear+4,y-5, z-2,z-0.1, 0,0.7)
+		_slide_shell(tint, rear,y,lower,z,x,7.0 if heavy else 11.0)
 		_notch(rear+5,z,CHALK)
 		_blade_sight(y-17,z,accent)
-		_plate(VOID, 1.2, port-15,port+16, z-15,z-2, 2,x)
-		_plate(BOLT, 1.5, port-13,port+14, z-13,z-3, 1.8,x+0.4)
-		_box(GRIP, 0.9, port+8,port+10, z-13,z-3, x+1.1)
+		_plate(VOID, 1.2, port-15,port+16, z-21,z-10, 2,x)
+		_plate(BOLT, 1.5, port-13,port+14, z-19,z-11, 1.8,x+0.4)
+		_box(GRIP, 0.9, port+8,port+10, z-19,z-11, x+1.1)
+		# The rear striker plate remains visible from the player's camera.
+		_plate(GRIP, 15,rear-1.3,rear+2, lower+4,z-6,1.1)
+		_tube(STEEL,rear-1.6,rear,lower+14,3.8)
 		for s: float in SIDES:
-			# Raked serrations for the short slide and twin banks of scallops
-			# for the wider long slide.
-			for i in 6:
+			for i in (5 if heavy else 3):
 				var a := rear + 6 + 5*i
-				_shape(RUBBER, 1.2, [a,lower+5, a+2.6,lower+5, a+9,z-4, a+6,z-4], 0,x*s)
+				_shape(RUBBER, 1.2, [a,lower+4, a+2.6,lower+4, a+7,z-10, a+4,z-10], 0,x*s)
 			if heavy:
-				_plate(SIDE_MARINE, 1.5, 68,156, lower+3,lower+9, 2,x*s)
-				_plate(SIDE_COPPER, 1.2, 71,148, lower+5,lower+7, 0.7,(x+0.6)*s)
-				for i in 5:
-					var a := 121 + i*9
-					_shape(RUBBER, 1.2, [a,z-16, a+5,z-16, a+1,z-4, a-4,z-4], 0,x*s)
-			else:
-				for i in 3:
-					var a := 102 + i*8
-					_shape(GRIP, 1.2, [a,lower+4, a+4,lower+4, a+9,z-5, a+5,z-5], 0,x*s)
-				_plate(EDGE, 1.4, 58,94, lower+4,lower+9, 1.6,x*s)
-		_stamp(x+0.35,-16,lower+7,accent,1 if not heavy else 2)
+				for i in 4:
+					var a := 124 + i*9
+					_shape(RUBBER, 1.2, [a,z-23, a+5,z-23, a+1,z-9, a-4,z-9], 0,x*s)
+				_plate(EDGE,1.4,65,111,lower+6,lower+9,1.3,x*s)
 		_tube(GRIP, y-2,y+0.5, lower+6,4.9)
 		_tube(EDGE, y,y+1.0, lower+6,2.6)
 
@@ -238,13 +261,11 @@ class Artisan extends "guns.gd".Modeler:
 		_shape(STEEL, 24, [-52,z-4, -9,z-4, 4,22, -32,22], 2)
 		_shape(GRIP, 34, [-60,z-h, -3,z-h, -4,z-1, -58,z+3], 1.6)
 		for s: float in SIDES:
-			_box(Color("e2ae5a") if magnum else EDGE, 1.5, -53,-10, z-h+2,z-h+6, 17*s)
+			_box(GILT if magnum else STEEL, 1.5, -53,-10, z-h+2,z-h+6, 17*s)
 
 	func regent() -> void:
 		# The fixed, eight-sided upper stays with the muzzle when the short
 		# breech slides back. Its flats catch light even in the small shop icon.
-		material.metallic = 0.29
-		material.roughness = 0.45
 		var cross_section := PackedVector2Array([
 			Vector2(17,75), Vector2(17,57), Vector2(12,51), Vector2(-12,51),
 			Vector2(-17,57), Vector2(-17,75), Vector2(-8,87), Vector2(8,87)])
@@ -271,8 +292,8 @@ class Artisan extends "guns.gd".Modeler:
 		for i in 7:
 			_box(STEEL,16.3,71+i*13,75+i*13,88,90.3)
 		_blade_sight(173,90,GILT)
-		_shape(PEWTER,36,[-74,45, -46,27, 69,27, 85,32, 157,32, 185,44, 185,52, -60,52],3)
-		_shape(SATIN,37,[-68,45, -41,31, 78,31, 91,36, 161,36, 177,44, 175,49, -62,49],2)
+		_shape(PEWTER,36,[-70,46, -64,38, -46,27, 69,27, 85,32, 157,32, 185,44, 185,52, -60,52],3)
+		_shape(SATIN,37,[-64,44, -41,31, 78,31, 91,36, 161,36, 177,44, 175,49, -62,49],2)
 		_rail(85,156,28,true)
 		_tube(STEEL,156,184,43,5)
 		_tube(BOLT,181,186,43,4)
@@ -280,7 +301,7 @@ class Artisan extends "guns.gd".Modeler:
 		_shape(STEEL,34,[-59,-62, -5,-63, 14,14, 27,33, -27,42, -44,26, -45,1],4)
 		_shape(RUBBER,35,[-59,-61, -9,-63, 8,11, -4,27, -42,21],3)
 		_shape(PEWTER,36,[-61,-62, -4,-64, -5,-56, -55,-53],1.6)
-		_shape(SATIN,17,[12,-5, 65,-5, 81,9, 85,35, 76,34, 73,12, 62,3, 10,3],1.8)
+		_shape(SATIN,17,[5,-5, 65,-5, 81,9, 85,35, 76,34, 73,12, 62,3, 5,3],1.8)
 		_trigger(34,-4,33,GILT)
 		_shape(STEEL,11,[-65,41, -49,47, -61,78, -71,81, -77,74, -67,62],1.6)
 		_disc(PEWTER,-6,6,-68,73,6)
@@ -369,8 +390,8 @@ class Artisan extends "guns.gd".Modeler:
 		_tube(EDGE,642,646,50,17.5)
 		_tube(GRIP,652,657,50,14,10)
 		_shape(STEEL, 35, [219,72, 495,72, 547,87, 538,103, 224,103], 4)
-		_vents(235,8,31,88,17.5,23,5.0,EDGE)
-		_vents(241,7,32,76,17.5,19,2.7,GRIP)
+		_vents(235,3,31,88,17.5,23,5.0,EDGE)
+		_vents(425,2,31,88,17.5,23,5.0,EDGE)
 		# Side-rail adapter and a ribbed bridge between the tubes.
 		for s: float in SIDES:
 			_plate(GRIP, 15, 336,415, 71,101, 4,24*s)

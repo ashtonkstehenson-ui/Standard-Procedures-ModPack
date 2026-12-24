@@ -55,7 +55,7 @@ def verify_mechanisms(folder, data, fixture, ladders):
 def verify(pack):
     root = pack / "Intruder Maps"
     manifest = read(root / "maps.json")
-    require(manifest["version"] == "1.0.7-cr13maps1130", "mismatched protocol")
+    require(manifest["version"] == "1.0.7-cr13maps1140", "mismatched protocol")
     require([m["id"] for m in manifest["maps"]] == list(COUNTS), "map order")
     for key, expected in COUNTS.items():
         folder = root / "Maps" / key

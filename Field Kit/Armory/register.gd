@@ -23,6 +23,10 @@ var desk:Control
 var starters=[]
 var icons={}
 var chosen={}
+var kit_counts := {}
+var free_kits := {}
+var last_order := {}
+var supplies := preload("resupply.gd").new()
 var blades={}
 var order_serial:=0
 var equipment_pending:=false
@@ -50,6 +54,9 @@ class StarterKit extends Kit:
 		return kit
 
 func _ready() -> void:
+	var startup := preload("startup.gd").new()
+	startup.name = "Startup"
+	add_child(startup)
 	night = Night.new()
 	night.name = "NightGear"
 	night.manager = self
@@ -71,7 +78,7 @@ func _ready() -> void:
 	# MapPack negotiates a single protocol for all six autoloads. GameModes
 	# owns the final title and MapPack has already locked the host settings.
 	var version = ProjectSettings.get_setting("application/config/version")
-	if not has_node("/root/GameModes") or version!="1.0.7-cr13maps1130":
+	if not has_node("/root/GameModes") or version!="1.0.7-cr13maps1140":
 		push_error("[Field Kit] Start the matching ModPack with Play Cash Run.cmd.")
 		get_tree().quit(1)
 		return
@@ -104,7 +111,7 @@ func icon(id:String) -> Texture2D:
 		if not icons.has(key):
 			var d=Catalog.WEAPONS.get(key,Catalog.MELEE.get(key,{}))
 			var ammo=Catalog.WEAPONS.get(key.trim_prefix("magazine_fk_"),{})
-			icons[key]=Globals.get_item_inventory_icon(d.get("base",ammo.get("shell","box")))
+			icons[key]=Globals.get_item_inventory_icon(d.get("base",ammo.get("shell",key if key.begins_with("magazine_") else "box")))
 	return icons[key]
 
 func _watch_icon(n):
@@ -207,6 +214,9 @@ func _process(_dt:float) -> void:
 		seen_round=mode.current_round
 		purchases.clear()
 		chosen.clear()
+		kit_counts.clear()
+		free_kits.clear()
+		last_order.clear()
 		blades.clear()
 		pending=false
 		equipment_pending=false
@@ -235,6 +245,9 @@ func _reset():
 	seen_phase=-1
 	purchases.clear()
 	chosen.clear()
+	kit_counts.clear()
+	free_kits.clear()
+	last_order.clear()
 	blades.clear()
 	last_request.clear()
 	sync_after=0
@@ -265,7 +278,22 @@ func balance() -> int:
 	return maxi(0,int(mode.get_player_stat(Network.steam_id,"cash"))) if is_instance_valid(mode) else 0
 
 func stock() -> Array:
-	return goods
+	return goods + _ammo_offers(Network.steam_id)
+
+func kit_count() -> int:
+	return kit_counts.get(Network.steam_id,0)
+
+func _ammo_offers(uid:int) -> Array:
+	if not is_instance_valid(mode) or not is_instance_valid(Globals.main) or not is_instance_valid(Globals.main.world):return []
+	var human = Globals.get_human_by_id(uid)
+	return supplies.offers(_owned(uid,true),human) if is_instance_valid(human) else []
+
+func _offer(uid:int,id:String) -> Dictionary:
+	if listings.has(id):return listings[id]
+	if id.begins_with("magazine_"):
+		for row in _ammo_offers(uid):
+			if row.id==id:return row
+	return {}
 
 func cards() -> Array:
 	return starters
@@ -274,6 +302,7 @@ func preview(id:String,_path:String) -> Node3D:
 	if id.begins_with("magazine_fk_"):
 		var ammo=id.trim_prefix("magazine_fk_")
 		return Ammo.model(ammo,Catalog.WEAPONS[ammo])
+	if id.begins_with("magazine_") and Globals.object_list.has(id):return supplies.preview(id)
 	if id=="claw":return Crossbow.preview(id)
 	if id=="nvg":return Night.Goggles.preview()
 	var key=listings[id].get("weapon",id)
@@ -292,14 +321,14 @@ func preview(id:String,_path:String) -> Node3D:
 		return model
 	return Parts.preview(id)
 
-func _owned(uid:int) -> Array:
+func _owned(uid:int,include_stock:bool=false) -> Array:
 	var h=Globals.get_human_by_id(uid)
 	if not is_instance_valid(h): return []
 	var result=[]
 	for item in [h.armR_manager.attached_item,h.armL_manager.attached_item]+h.inventory.get_all_items():
 		if not is_instance_valid(item) or not item is Weapon or item in result:continue
 		if item.anchor_master not in [h,h.armR_manager,h.armL_manager] or not item.is_attached:continue
-		if item.get_meta("fk_base",item.id) in Catalog.SUPPORTED:
+		if include_stock or item.get_meta("fk_base",item.id) in Catalog.SUPPORTED:
 			result.append(item)
 	return result
 
@@ -324,12 +353,15 @@ func reason(id:String,path:String) -> String:
 
 func _reason(uid:int,id:String,path:String) -> String:
 	if not _eligible(uid):return "Shop closed"
-	if not id in listings:return "Unknown item"
-	var data=listings[id]
+	var data := _offer(uid,id)
+	if data.is_empty():return "No matching weapon" if id.begins_with("magazine_") else "Unknown item"
 	if id=="nvg":
 		if night.owners.has(uid):return "Already equipped"
+	elif data.page=="Ammo":
+		if not supplies.fits(Globals.get_human_by_id(uid),[id]):return "Inventory full"
 	elif data.has("weapon"):
-		if chosen.has(uid) or mode.get_player_stat(uid,"kit_index")!=-1:return "Kit already taken"
+		if data.price==0 and free_kits.has(uid):return "Free kit already taken"
+		if not supplies.fits(Globals.get_human_by_id(uid),_stowed(data)):return "Not enough space"
 	elif id in Catalog.MELEE:
 		if blades.has(uid):return "Melee already issued"
 	elif id in Catalog.WEAPONS:
@@ -341,6 +373,8 @@ func _reason(uid:int,id:String,path:String) -> String:
 		var slots=w.get_meta("fk_slots",{})
 		if slots.has(data.slot):
 			return "Already fitted" if slots[data.slot]==id else data.slot+" occupied"
+	if (id in Catalog.WEAPONS or id in Catalog.MELEE) and not supplies.fits(Globals.get_human_by_id(uid),_stowed(data)):
+		return "Not enough space"
 	if int(mode.get_player_stat(uid,"cash")) < data.price:return "Insufficient funds"
 	return ""
 
@@ -356,19 +390,26 @@ func order(id:String,path:String) -> void:
 
 func RPC_fk_order(uid:int,id:String,path:String,round_no:int,serial:int) -> void:
 	if not Network.is_host or not Network.has_member(uid) or not is_instance_valid(mode):return
-	if id.length()>24 or path.length()>300:return
+	if id.length()>24 or path.length()>300 or serial<=0:return
+	# Repeat purchases are intentional only when sent as a fresh order.
+	if round_no==mode.current_round:
+		if serial<=last_order.get(uid,0):
+			Network.send(uid,self,"RPC_fk_result",[round_no,serial,id,"Order already processed",false])
+			return
+		last_order[uid]=serial
 	var problem=_reason(uid,id,path) if round_no==mode.current_round else "Round changed"
 	if problem!="":
 		Network.send(uid,self,"RPC_fk_result",[round_no,serial,id,problem,false])
 		return
-	var row=listings[id]
+	var row=_offer(uid,id)
 	var price:int=row.price
 	var cash:int=mode.get_player_stat(uid,"cash")
 	var issued:bool=row.has("weapon") or id in Catalog.WEAPONS or id in Catalog.MELEE
 	if id=="nvg":
 		night.issue(uid)
 		issued=true
-	elif issued:
+	elif issued or row.page=="Ammo":
+		issued=true
 		if not _issue(uid,row):
 			Network.send(uid,self,"RPC_fk_result",[round_no,serial,id,"Could not issue gear",false])
 			return
@@ -385,42 +426,50 @@ func RPC_fk_order(uid:int,id:String,path:String,round_no:int,serial:int) -> void
 		if w.get_meta("fk_slots",{}).get(row.slot,"")!=id:
 			Network.send(uid,self,"RPC_fk_result",[round_no,serial,id,"Could not fit part",false])
 			return
+	var label:String=row.title+(" ammo" if row.page=="Ammo" else "")
 	if price>0:
 		mode.set_player_stat(uid,"cash",cash-price)
-		Network.send(uid,mode,"RPC_update_player_cash",[cash-price,-price,"BOUGHT "+row.title.to_upper()])
+		Network.send(uid,mode,"RPC_update_player_cash",[cash-price,-price,"BOUGHT "+label.to_upper()])
 		Globals.log_action(uid,Globals.ACTION_TYPE.SPENDING,price)
-	Network.send(uid,self,"RPC_fk_result",[round_no,serial,id,row.title+(" issued" if issued else " fitted"),true])
+	Network.send(uid,self,"RPC_fk_result",[round_no,serial,id,label+(" issued" if issued else " fitted"),true,kit_counts.get(uid,0)])
 
 func _record(uid:int,id:String):
 	if not listings.has(id):return
-	if listings[id].has("weapon"):chosen[uid]=id
+	if listings[id].has("weapon"):
+		chosen[uid]=id
+		kit_counts[uid]=kit_counts.get(uid,0)+1
+		if listings[id].price==0:free_kits[uid]=true
 	elif id in Catalog.WEAPONS:purchases[uid]=id
 	elif id in Catalog.MELEE:blades[uid]=id
+
+func _stowed(row:Dictionary) -> Array:
+	if row.page=="Ammo":return [row.id]
+	var id=row.get("weapon",row.id)
+	var keys=["fk_"+id]
+	if id in Catalog.WEAPONS:keys.append(Catalog.WEAPONS[id].mag)
+	for item in row.get("supplies",[]):
+		keys.append("fk_"+item if item in Catalog.MELEE else item)
+	return keys
 
 func _issue(uid:int,row:Dictionary) -> bool:
 	var h:Human=Globals.get_human_by_id(uid)
 	var id=row.get("weapon",row.id)
-	var melee=id in Catalog.MELEE
-	var keys=["fk_"+id]
-	if not melee:
-		var ammo=Catalog.WEAPONS[id].mag
-		if id not in INTERNAL:keys.append(ammo)
-		keys.append(ammo)
-	for item in row.get("supplies",[]):
-		keys.append("fk_"+item if item in Catalog.MELEE else item)
+	var keys=_stowed(row)
+	var detachable:bool=id in Catalog.WEAPONS and id not in INTERNAL
+	if detachable:keys.insert(1,Catalog.WEAPONS[id].mag)
 	for k in keys:
 		if not Globals.object_list.has(k):return false
 	var created=[]
 	for k in keys:
 		var obj=Globals.spawn_object(k,uid,h.player.get_front_pos(),h.pivot.global_rotation)
 		created.append(obj)
-		if not obj is Item or (k.begins_with("fk_") and not obj.has_meta("fk_model")):
+		if not obj is Item or (k.begins_with("fk_") and not obj.has_meta("fk_model")) or (k.begins_with("magazine_") and (obj.id!=k or obj.bullets_left<=0)):
 			for item in created:
 				if is_instance_valid(item):Globals.remove_object(item)
 			return false
 	var gun=created.pop_front()
 	Network.send(uid,h,"RPC_equip_item",[0,gun.get_path()])
-	if not melee and id not in INTERNAL:_load(gun,created.pop_front())
+	if detachable:_load(gun,created.pop_front())
 	for item in created:Network.send(uid,h,"RPC_equip_item",[0,item.get_path()])
 	for part in row.get("parts",[]):
 		Network.send(0,self,"RPC_fk_mount",[str(gun.name),part])
@@ -460,12 +509,16 @@ func _mount(w:Weapon,id:String):
 	slots[slot]=id
 	w.set_meta("fk_slots",slots)
 
-func RPC_fk_result(sender:int,round_no:int,serial:int,id:String,message:String,ok:bool) -> void:
+func RPC_fk_result(sender:int,round_no:int,serial:int,id:String,message:String,ok:bool,count:int=0) -> void:
 	if not Network.is_member_host(sender) or not pending or serial!=order_serial:return
 	if not is_instance_valid(mode) or round_no!=mode.current_round:return
 	pending=false
 	if ok and is_instance_valid(mode):
-		_record(Network.steam_id,id)
+		if not Network.is_host:
+			_record(Network.steam_id,id)
+			# The initial join snapshot can arrive during a purchase.
+			# Use the host's absolute count instead of counting both messages.
+			if count>0:kit_counts[Network.steam_id]=count
 		var sound=mode.get_node_or_null("purchase_sfx")
 		if sound:sound.play()
 	receipt.emit(message,ok)
@@ -478,17 +531,25 @@ func RPC_fk_sync(uid:int) -> void:
 	var issued:Array=[]
 	for book in [chosen,purchases,blades]:
 		if book.has(uid):issued.append(book[uid])
-	Network.send(uid,self,"RPC_fk_ledger",[mode.current_round,issued])
+	Network.send(uid,self,"RPC_fk_ledger",[mode.current_round,issued,kit_counts.get(uid,0),free_kits.has(uid),last_order.get(uid,0)])
 	for w in Globals.main.world.object_spawner.get_children():
 		if w is Weapon and w.has_meta("fk_slots"):
 			for id in w.get_meta("fk_slots").values():
 				Network.send(uid,self,"RPC_fk_mount",[str(w.name),id])
 	night.sync(uid)
 
-func RPC_fk_ledger(sender:int,round_no:int,issued:Array) -> void:
+func RPC_fk_ledger(sender:int,round_no:int,issued:Array,count:int,took_free:bool,serial:int) -> void:
 	if not Network.is_member_host(sender) or not is_instance_valid(mode) or round_no!=mode.current_round:return
 	# Add confirmed issues only. A delayed snapshot may lack a more recent order.
+	var uid:=Network.steam_id
+	order_serial=maxi(order_serial,serial)
+	if took_free:free_kits[uid]=true
 	for id in issued:
-		if id is String:_record(Network.steam_id,id)
+		if not id is String or not listings.has(id):continue
+		if listings[id].has("weapon"):
+			if count>=kit_count():
+				chosen[uid]=id
+				kit_counts[uid]=count
+		else:_record(uid,id)
 	if is_instance_valid(desk):desk.refresh()
 	if is_instance_valid(shop):shop.refresh()

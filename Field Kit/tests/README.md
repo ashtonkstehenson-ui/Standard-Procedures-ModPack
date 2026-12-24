@@ -1,9 +1,15 @@
 # Field Kit offline checks
 
-Use the five local game files from a fresh prepared 1.12.0 copy outside Steam. Use another disposable copy for the checks. Keep its six game autoloads in launcher order. Append the selected probe as the last autoload. Set the application name in that copy only and point both FK_OUT and MP_RESULTS to an empty, writable output directory. Use dummy audio, 60 fixed frames per second and a limit of at least 15,000 frames. These probes are excluded from the installer.
+Use the five local game files from a fresh prepared 1.14.0 copy outside Steam. Use another disposable copy for the checks. Keep its six game autoloads in launcher order. Append the selected probe as the last autoload. Set the application name in that copy only and point both FK_OUT and MP_RESULTS to an empty, writable output directory. Use dummy audio, 60 fixed frames per second and a limit of at least 25,000 frames. These probes are excluded from the installer.
 
 | Probe | Application name | Arguments after `--` | Coverage |
 | --- | --- | --- | --- |
+| startup.gd | SP Pack Lab | none, then 0, 0.33, 0.6, 1 | Starts without simulated input. Checks intro skip after effect warmup, prompt, scaled master, mute, slider override and settings refresh. Numeric arguments use a test settings file in MP_RESULTS. |
+| menu.gd | Field Kit QA | `regent` | Click through kits, compatible spares, fitting, a short balance and closing the shop. Check images at 1280 × 720 and a 4∶3 resolution. |
+| feeds.gd | Field Kit QA | regent | Buy, inspect and drop the matching magazine, drum, refill or bolt cassette for each of 44 weapons. |
+| resupply.gd | Field Kit QA | `regent` | Repeat purchases, free kit allowance, ammo compatibility, full inventory, insufficient funds, duplicate orders and buying cutoff. |
+| models.gd | Field Kit QA | optional `icons` | Check meshes and geometry budget. Render inventory icons in the shop viewport. |
+| ../../Game Modes/tests/round_gear.gd | SP Pack Lab | `all` | Test 1v1 results, survivor inventory, death, team changes and objectives in all six normal shop modes. |
 | night.gd | SP Pack Lab | `reset`, `paid defender ui`, `cash death`, `bank paid`, `day` | Render at 1280 × 720. Checks both teams across runs, the host lighting option, purchases, aim sync, chat, input, light states, goggles, death, a second round and lobby cleanup. |
 | matrix.gd | Field Kit QA | none | Headless geometry, attachments, prices, previews and exclusions. Native skin bins are an optional local comparison. |
 | premium.gd | Field Kit QA | none | Render at 1280 × 720 for screenshots. Tests all four purchases, insufficient funds, a second purchase, optics and a starter kit in separate offline matches. |

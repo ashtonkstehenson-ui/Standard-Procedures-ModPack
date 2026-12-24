@@ -1,5 +1,9 @@
 # Defusal and Gun Game development log
 
+## 1.14.0
+
+The host tracks entrants when play starts and captures survivor inventories at the first WIN transition. Only players still on the same side in the next normal buying period receive their gear. Separate weapon and magazine counts prevent an extra chambered round. A second WIN notification follows the base salary calculation. A 1v1 winner receives the difference up to 200 P without changing team profits. The round_gear.gd probe covers all six normal shop modes with a local stand-in. Remote Steam peers remain unverified.
+
 Working from Cash Run Map Pack 1.3.0 (eaf4c4a), Steam 3585490 build 27543873.
 Use the existing Godot 4.8 autoload system after BankRaid, CashRun and MapPack.
 Append both modes without changing earlier network indices. Reuse native team

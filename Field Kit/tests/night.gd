@@ -57,7 +57,12 @@ func run_matches():
 		await frames(7)
 		mode._on_skip_button_hold_pressed()
 		await frames(90)
-		check(fk.available() and not fk.night.active and not is_instance_valid(goggles) and fk.night.owners.is_empty() and fk.night.aiming.is_empty() and fk.reason("nvg","")=="", "new round clears gear and allows repurchase")
+		var kept := not args.has("death") and not args.has("defender")
+		check(fk.available() and not fk.night.active and not is_instance_valid(goggles) and fk.night.aiming.is_empty(),"fresh round resets night view and old models")
+		if kept:
+			check(fk.night.owners.get(uid)==false and fk.reason("nvg","")=="Already equipped","survivor keeps one folded pair")
+		else:
+			check(fk.night.owners.is_empty() and fk.reason("nvg","")=="","death or team change allows repurchase")
 	if is_instance_valid(mode):
 		mode.return_to_lobby()
 		await frames(80)

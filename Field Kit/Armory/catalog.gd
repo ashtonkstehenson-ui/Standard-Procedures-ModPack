@@ -68,7 +68,7 @@ static func make_stock() -> Array:
 			var gun: Dictionary = WEAPONS[entry[0]]
 			var speed := "  %d rpm." % roundi(60.0/gun.interval) if gun.auto else ""
 			description = "%s  Settles in %.2f s.\n%s° spread, %s recoil.%s  %s" % [profile.feel,profile.reset,gun.spread,gun.recoil,speed,description]
-		result.append({"id":entry[0],"title":entry[1],"page":entry[2],"slot":entry[3],"price":entry[4],"fit":entry[5],"desc":description})
+		result.append({"id":entry[0],"title":entry[1],"page":entry[2],"slot":entry[3],"price":entry[4],"fit":entry[5],"desc":description,"summary":entry[6]})
 	return result
 
 static func compatible(id:String, gun:String) -> bool:

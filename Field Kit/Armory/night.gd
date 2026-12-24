@@ -314,6 +314,8 @@ func _process(_dt: float) -> void:
 		_night=get_node("/root/GameModes").match_rules(_mode).get("night",false)
 		if _night:
 			for sun in _mode.level.find_children("*","DirectionalLight3D",true,false):
+				# Keep isolated shop previews lit in night matches.
+				if sun.get_viewport()!=_mode.level.get_viewport():continue
 				_suns[sun]=sun.light_energy
 				sun.light_energy *= 0.05
 	_send_aim()

@@ -227,4 +227,4 @@ func purchase(key: String) -> bool:
 	await click(kit.desk.confirm)
 	await frames(18)
 	if not expect_receipt(kit.listings.kit_patrol.title + " issued", true): return false
-	return check(kit.balance() == before and kit.chosen.get(uid) == "kit_patrol" and kit.purchases.get(uid) == key and kit.targets().size() == 2 and kit.reason("kit_medic", "") == "Kit already taken", "free Patrol still works with one paid firearm")
+	return check(kit.balance() == before and kit.chosen.get(uid) == "kit_patrol" and kit.purchases.get(uid) == key and kit.targets().size() == 2 and kit.reason("kit_medic", "") == "Free kit already taken", "free Patrol still works with one paid firearm")

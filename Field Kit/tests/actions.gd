@@ -100,10 +100,10 @@ func run():
 			sh.order_button.pressed.emit()
 		await frames(24)
 		test(fk.balance()==orig-product.price,"exact cost")
-		test(fk.reason(key,"")!="","repeat purchase blocked")
+		if not kit or product.price==0:test(fk.reason(key,"")!="","repeat limited purchase blocked")
 		if kit:
 			test(uid in mode.distributed_kit_player_ids,"no extra default")
-			test(fk.reason("kit_patrol","")=="Kit already taken","no second kit")
+			test(fk.reason("kit_patrol","")==("Free kit already taken" if product.price==0 else ""),"free kit allowance")
 		sh.close()
 	await pause_input("show_buy_menu")
 	mode._on_skip_button_hold_pressed()

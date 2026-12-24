@@ -60,53 +60,73 @@ static func _assemble(key: String, with_magazine: bool) -> Node3D:
 # Bake one indexed surface per moving part. Repeated purchases reuse its mesh,
 # not a tree of individual primitives or a separate draw call per small detail.
 class Modeler:
-	const VOID := Color("11161a")
-	const RUBBER := Color("24292e")
-	const GRIP := Color("333a3e")
-	const STEEL := Color("444b52")
-	const EDGE := Color("636c72")
-	const BOLT := Color("81898b")
-	const INK := Color("c2c5b7")
-	const RED := Color("cf533d")
-	const OLIVE := Color("666f5e")
-	const SAGE := Color("808973")
-	const MOSS := Color("485246")
-	const SLATE := Color("506274")
-	const STORM := Color("3b4957")
-	const ICE := Color("758a99")
-	const SAND := Color("96836a")
-	const EARTH := Color("675c4c")
-	const OCHRE := Color("c99847")
-	const CLAY := Color("95654e")
-	const UMBER := Color("553c33")
-	const TAUPE := Color("786d5d")
-	const LICHEN := Color("858768")
-	const PINE := Color("424e43")
-	const CERAMIC := Color("839293")
-	const MARINE := Color("354550")
-	const COPPER := Color("ad764a")
+	# Restrained blued steel, oil-finished timber and dyed stocks. The small
+	# identification marks are the only saturated accents on shared pieces.
+	const VOID := Color("141417")
+	const RUBBER := Color("222124")
+	const GRIP := Color("312f30")
+	const STEEL := Color("4d4a4a")
+	const EDGE := Color("65605d")
+	const BOLT := Color("88847c")
+	const INK := Color("999183")
+	const RED := Color("a94632")
+	const OLIVE := Color("454638")
+	const SAGE := Color("6b6b57")
+	const MOSS := Color("34362f")
+	const SLATE := Color("414547")
+	const STORM := Color("303435")
+	const ICE := Color("696965")
+	const SAND := Color("69523a")
+	const EARTH := Color("49392d")
+	const OCHRE := Color("aa7d3d")
+	const CLAY := Color("724927")
+	const UMBER := Color("482e23")
+	const TAUPE := Color("564739")
+	const LICHEN := Color("636044")
+	const PINE := Color("35372f")
+	const CERAMIC := Color("555856")
+	const MARINE := Color("333639")
+	const COPPER := Color("996441")
 	const BRASS := Color("b4995e")
 	const GLASS := Color("2e575a")
-	const PORCELAIN := Color("b7c1be")
-	const SMOKE := Color("59676a")
-	const EMBER := Color("e7773c")
-	const DUNE := Color("c2a477")
-	const KHAKI := Color("957a56")
-	const SIENNA := Color("6d523e")
+	const PORCELAIN := Color("797772")
+	const SMOKE := Color("454544")
+	const EMBER := Color("ab6834")
+	const DUNE := Color("82674b")
+	const KHAKI := Color("584533")
+	const SIENNA := Color("3c3029")
 	const SIDES := [-1.0, 1.0]
 
 	var verts := PackedVector3Array()
 	var normals := PackedVector3Array()
 	var colors := PackedColorArray()
 	var indices := PackedInt32Array()
-	var material := StandardMaterial3D.new()
+	var finishes := PackedVector2Array()
+	static var shared: StandardMaterial3D
+
+	# Each surface uses one draw call. UVs select a finish from a shared
+	# two-texel lookup (R = metalness, G = roughness) without extra meshes.
+	const METAL := Vector2(0.75,0.5)
+	const MATTE := Vector2(0.25,0.5)
+	const METALS := {STEEL:true, EDGE:true, BOLT:true, SLATE:true, STORM:true,
+		MARINE:true, COPPER:true, BRASS:true, SMOKE:true, PORCELAIN:true}
 
 	func _init() -> void:
-		material.vertex_color_use_as_albedo = true
-		material.vertex_color_is_srgb = true
-		material.metallic = 0.18
-		material.metallic_specular = 0.38
-		material.roughness = 0.63
+		if shared:return
+		var swatches := Image.create_empty(2,1,false,Image.FORMAT_RGBA8)
+		swatches.set_pixel(0,0, Color(0.0,0.6,0))
+		swatches.set_pixel(1,0, Color(0.94,0.49,0))
+		var palette := ImageTexture.create_from_image(swatches)
+		shared = StandardMaterial3D.new()
+		shared.vertex_color_use_as_albedo = true
+		shared.vertex_color_is_srgb = true
+		shared.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+		shared.metallic_texture = palette
+		shared.metallic_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_RED
+		shared.metallic = 1.0
+		shared.roughness_texture = palette
+		shared.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_GREEN
+		shared.roughness = 1.0
 
 	func finish() -> ArrayMesh:
 		var data: Array = []
@@ -114,10 +134,12 @@ class Modeler:
 		data[Mesh.ARRAY_VERTEX] = verts
 		data[Mesh.ARRAY_NORMAL] = normals
 		data[Mesh.ARRAY_COLOR] = colors
+		data[Mesh.ARRAY_TEX_UV] = finishes
 		data[Mesh.ARRAY_INDEX] = indices
 		var mesh := ArrayMesh.new()
 		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, data)
-		mesh.surface_set_material(0, material)
+		mesh.surface_set_material(0, shared)
+		finishes = PackedVector2Array()
 		verts = PackedVector3Array()
 		normals = PackedVector3Array()
 		colors = PackedColorArray()
@@ -128,21 +150,34 @@ class Modeler:
 		verts.append(p * 0.001)
 		normals.append(normal)
 		colors.append(color)
+		finishes.append(METAL if _metal(color) else MATTE)
+
+	func _metal(color: Color) -> bool:
+		return METALS.has(color)
 
 	# Construct with outward cross products. Godot displays clockwise faces.
-	func _quad(a: Vector3, b: Vector3, c: Vector3, d: Vector3, color: Color) -> void:
+	func _quad(a: Vector3, b: Vector3, c: Vector3, d: Vector3, color: Color, bevel_side := 0) -> void:
 		var base := verts.size()
 		var axis := (b - a).cross(c - a).normalized()
-		_vertex(a, axis, color)
-		_vertex(b, axis, color)
-		_vertex(c, axis, color)
-		_vertex(d, axis, color)
+		var first := axis
+		var last := axis
+		if bevel_side != 0:
+			# Let the highlight roll across broad chamfers. Keep adjacent
+			# panels flat and leave small hardware crisp at inventory scale.
+			var face := Vector3.RIGHT * bevel_side
+			var edge := Vector3(0,axis.y,axis.z).normalized()
+			first = face if bevel_side < 0 else edge
+			last = edge if bevel_side < 0 else face
+		_vertex(a, first, color)
+		_vertex(b, first, color)
+		_vertex(c, last, color)
+		_vertex(d, last, color)
 		indices.append_array(PackedInt32Array([base, base + 2, base + 1, base, base + 3, base + 2]))
 
-	func _join(a: PackedVector3Array, b: PackedVector3Array, color: Color) -> void:
+	func _join(a: PackedVector3Array, b: PackedVector3Array, color: Color, bevel_side := 0) -> void:
 		for i in a.size():
 			var j := (i + 1) % a.size()
-			_quad(a[i], a[j], b[j], b[i], color)
+			_quad(a[i], a[j], b[j], b[i], color, bevel_side)
 
 	func _cap(ring: PackedVector3Array, normal: Vector3, color: Color, tris: PackedInt32Array, flip: bool) -> void:
 		var base := verts.size()
@@ -181,8 +216,8 @@ class Modeler:
 			face_r.append(Vector3(x + half, p.x, p.y))
 		_join(left, right, color)
 		if bevel > 0.0:
-			_join(face_l, left, color)
-			_join(right, face_r, color)
+			_join(face_l, left, color, -1 if bevel >= 1.5 else 0)
+			_join(right, face_r, color, 1 if bevel >= 1.5 else 0)
 		var triangles := Geometry2D.triangulate_polygon(inset)
 		_cap(face_l, Vector3.LEFT, color, triangles, true)
 		_cap(face_r, Vector3.RIGHT, color, triangles, false)
@@ -193,61 +228,70 @@ class Modeler:
 	func _plate(c: Color, w: float, y0: float, y1: float, z0: float, z1: float, cut: float, x := 0.0) -> void:
 		_shape(c, w, [y0+cut,z0, y1-cut,z0, y1,z0+cut, y1,z1-cut, y1-cut,z1, y0+cut,z1, y0,z1-cut, y0,z0+cut], 0.0, x)
 
-	# Faceted turned parts. The direction of the segment sets its axis.
-	func _round(c: Color, a: Vector3, b: Vector3, r: float, count := 12, end_r := -1.0) -> void:
+	# Share the rim vertices along the turned surface, with independent
+	# cap normals. The taper term keeps the highlight continuous on cones.
+	func _round(c: Color, a: Vector3, b: Vector3, r: float, count := 10, end_r := -1.0) -> void:
 		var axis := (b - a).normalized()
 		var u := axis.cross(Vector3.UP if absf(axis.y) < 0.95 else Vector3.RIGHT).normalized()
 		var v := axis.cross(u)
+		var end := r if end_r < 0.0 else end_r
+		var slope := axis * ((r - end) / a.distance_to(b))
 		var near_ring := PackedVector3Array()
 		var far_ring := PackedVector3Array()
 		var fan := PackedInt32Array()
+		var base := verts.size()
 		for i in count:
 			var angle := TAU * (float(i) + 0.5) / count
 			var spoke := u * cos(angle) + v * sin(angle)
+			var normal := (spoke + slope).normalized()
 			near_ring.append(a + spoke * r)
-			far_ring.append(b + spoke * (r if end_r < 0.0 else end_r))
+			far_ring.append(b + spoke * end)
+			_vertex(near_ring[i], normal, c)
+			_vertex(far_ring[i], normal, c)
+			var j := base + 2*i
+			var k := base + 2*((i+1)%count)
+			indices.append_array(PackedInt32Array([j,k+1,k, j,j+1,k+1]))
 			if i >= 2:
 				fan.append_array(PackedInt32Array([0, i - 1, i]))
-		_join(near_ring, far_ring, c)
 		_cap(near_ring, -axis, c, fan, true)
 		_cap(far_ring, axis, c, fan, false)
 
 	func _tube(c: Color, y0: float, y1: float, z: float, r: float, end_r := -1.0) -> void:
-		_round(c, Vector3(0,y0,z), Vector3(0,y1,z), r, 16, end_r)
+		_round(c, Vector3(0,y0,z), Vector3(0,y1,z), r, 12, end_r)
 
-	func _disc(c: Color, x0: float, x1: float, y: float, z: float, radius: float, count := 10) -> void:
+	func _disc(c: Color, x0: float, x1: float, y: float, z: float, radius: float, count := 8) -> void:
 		_round(c, Vector3(x0,y,z), Vector3(x1,y,z), radius, count)
 
 	func _pin(x: float, y: float, z: float, radius := 4.0) -> void:
 		var d := signf(x)
-		_disc(VOID, x - d, x + d * 0.7, y, z, radius + 0.7)
-		_disc(EDGE, x, x + d * 1.35, y, z, radius)
-		_disc(RUBBER, x + d, x + d * 1.55, y, z, radius * 0.48, 6)
+		_disc(STEEL, x - d, x + d * 1.3, y, z, radius)
+		_disc(VOID, x + d, x + d * 1.5, y, z, radius * 0.44, 6)
 
 	# The top and lower mounting faces are the tips of the teeth, not the base.
 	func _rail(y0: float, y1: float, tip: float, under := false) -> void:
 		var direction := -1.0 if under else 1.0
 		var base := tip - 3.8 * direction
 		_box(RUBBER, 16, y0,y1, base-6*direction,base)
-		var count := floori((y1 - y0) / 10.0)
-		var start := (y0 + y1 - 10.0 * count) * 0.5
+		# Broad lands stay clear in first-person views at game resolution.
+		var count := maxi(1, roundi((y1 - y0) / 18.0))
+		var step := (y1-y0)/count
 		for i in count:
-			var y := start + 10.0 * i
-			_box(STEEL, 21, y+1.5,y+8.5, base-0.3*direction,tip, 0,1.1)
+			var y := y0 + step*i
+			_box(STEEL, 21, y+1.6,y+step-1.6, base-0.3*direction,tip)
 
 	func _side_rail(y0: float, count: int, z: float, outer := 31.0) -> void:
 		for s: float in SIDES:
-			_plate(RUBBER, 5.5, y0, y0 + count*10.0, z-9,z+9, 3, (outer-5.5)*s)
-			for i in count:
+			_plate(GRIP, 5.5, y0, y0 + count*10.0, z-9,z+9, 3, (outer-5.5)*s)
+			for i in range(0,count,2):
 				var y := y0 + i * 10.0
-				_box(STEEL, 3.5, y+1.5,y+8.5, z-11,z+11, (outer-1.75)*s,0.9)
+				_box(STEEL, 3.5, y+1.5,y+minf(count-i,2)*10-1.5, z-10,z+10, (outer-1.75)*s)
 
 	func _vents(y0: float, count: int, pitch: float, z: float, x: float, length: float, h: float, rim: Color) -> void:
 		for s: float in SIDES:
 			for i in count:
 				var y := y0 + pitch * i
-				_plate(rim, 1.3, y-1.4,y+length+1.4, z-h-1.4,z+h+1.4, h*0.82, x*s)
-				_plate(VOID, 1, y,y+length, z-h,z+h, h*0.78, (x+0.52)*s)
+				_plate(VOID, 1.6, y,y+length, z-h,z+h, h*0.75, x*s)
+				_box(rim, 1.0, y+h,y+length-h, z-h-0.8,z-h, x*s)
 
 	func _pad(y: float, top: float, low: float, width: float) -> void:
 		_shape(RUBBER, width, [y+5,low+9, y+12,low, y+22,low+2, y+22,top-1, y+10,top, y+2,top-7], 3)
@@ -257,20 +301,18 @@ class Modeler:
 			_box(GRIP, width-10, back-2,back+2, z,z+3.6, 0,1.1)
 
 	func _grip(color: Color, angle: float, guard_end: float, low: float) -> void:
-		# Grip origin stays centred on the native palm. The three pieces below
-		# the trigger leave the trigger well open from either side.
-		_shape(color, 36, [-30-angle,low+5, 12-angle,low+2, 37,35, 31,50, -19,50, -18,25, -26-angle,low+20], 5)
+		# Leave room around the palm for the optional grip wrap.
+		_shape(color, 33, [-30-angle,low+5, 12-angle,low+2, 37,35, 31,50, -19,50, -18,25, -26-angle,low+20], 5)
 		_shape(RUBBER, 37, [-33-angle,low+8, -27-angle,low-1, 13-angle,low-3, 16-angle,low+7], 2.8)
 		for s: float in SIDES:
-			_shape(GRIP, 2.8, [-22-angle,low+14, 9-angle,low+13, 26,16, 20,22, -12,22], 0.7, 18*s)
-			for i in 8:
-				var t := i / 8.0
-				var y := lerpf(-17-angle, -8, t)
-				var z := lerpf(low+20, 14, t)
-				_shape(RUBBER, 1.25, [y,z, y+23,z+2, y+24,z+4, y+1,z+2], 0.0, 19.5*s)
-			_pin(19.3*s, 6,15, 2.5)
-		_box(GRIP, 19, 23,guard_end-6, -3,3, 0,1.5)
-		_shape(GRIP, 19, [guard_end-9,-3, guard_end+4,8, guard_end+4,40, guard_end-3,40, guard_end-3,11, guard_end-11,3], 1.4)
+			_shape(GRIP, 2.8, [-20-angle,low+14, 8-angle,low+13, 20,16, 17,22, -12,22], 0.7, 16.4*s)
+			for i in 4:
+				var y := -18-angle + (angle + 10)*i/4.0
+				var z := low + 23 + i*14
+				_shape(RUBBER, 1.25, [y,z, y+23,z+2, y+24,z+5, y+1,z+3], 0.0, 17.8*s)
+			_pin(17.7*s, 6,15, 2.5)
+		_shape(STEEL, 15, [21,-3, guard_end-9,-3, guard_end+4,8, guard_end+4,40,
+			guard_end-3,40, guard_end-3,11, guard_end-11,3, 21,3], 1.8)
 		var at := 28 + (guard_end-28)*0.44
 		_shape(EDGE, 10, [at+3,38, at-4,20, at,11, at+7,8, at+1,18, at+12,38], 1.1)
 
@@ -282,14 +324,13 @@ class Modeler:
 			_disc(RED, x*s, (x+0.9)*s, y+13,z+3, 2.2, 8)
 			_disc(INK, x*s, (x+0.9)*s, y+9,z+9, 1.8, 8)
 
-	# A laser-marked staggered wing and index marks on the receiver.
+	# A small proof mark and index ticks on the receiver.
 	func _stamp(x: float, y: float, z: float, accent: Color, bars: int) -> void:
 		for s: float in SIDES:
-			_shape(accent, 0.65, [y,z, y+5,z, y+14,z+10, y+4,z+7], 0, s*x)
-			_shape(INK, 0.65, [y+9,z, y+14,z, y+22,z+8, y+15,z+6], 0, s*x)
+			_box(accent, 0.65, y,y+9, z+3,z+5, s*x)
 			for i in bars:
-				var pos := y + 25 + 4*i
-				_box(INK, 0.65, pos,pos+1.8, z,z+5, s*x)
+				var pos := y + 12 + 4*i
+				_box(INK, 0.65, pos,pos+1.8, z+2,z+6, s*x)
 
 	func _action(port: float, track_z: float, x: float, travel: float, handle_y: float, side: float) -> void:
 		# Keep the ejection window on the right even on the left-charging Lynx.
@@ -346,8 +387,22 @@ class Modeler:
 			for s: float in SIDES:
 				_plate(VOID, 2.5, f,f+7, z-6,z+6, 1.8, s*(radius-1.1))
 			_box(VOID, 10, f,f+7, z+radius-2,z+radius+0.1)
-		_tube(STEEL, y-2,y-0.35, z,radius,radius-1.5)
-		_tube(VOID, y-0.36,y, z,radius*0.62)
+		# Open muzzle with a recessed dark bore and a narrow steel lip.
+		_sleeve(STEEL, y-2,y, z,radius-0.4,radius*0.56)
+		_tube(VOID, y-2,y-1.8, z,radius*0.62)
+
+	# Protected blade and low notched rear sight. Their tips stay below
+	# the clear aperture of a mounted reflex or prism sight.
+	func _irons(rear: float, front: float, z: float, front_base: float) -> void:
+		_box(STEEL, 25, rear-9,rear+19, z-6,z+4, 0,1.7)
+		for s:float in SIDES:
+			_shape(STEEL, 8, [rear-8,z+2, rear+16,z+2, rear+3,z+12, rear-7,z+12], 1, 8.5*s)
+			_box(INK, 3, rear-8.6,rear-7.3, z+7,z+9, 8*s)
+		_shape(STEEL, 18, [front-16,front_base, front+12,front_base, front+7,z+2, front-8,z+2], 2)
+		for s:float in SIDES:
+			_shape(STEEL, 4, [front-8,z, front+8,z, front+5,z+14, front-4,z+14], 0.8, 9*s)
+		_box(GRIP, 4, front-4,front+3, z,z+11)
+		_box(INK, 3.5, front-4.4,front-3.6, z+7,z+10)
 
 	func kestrel() -> void:
 		# Open, adjustable carbine stock. Keep the strut clear of the rear hand.
@@ -394,8 +449,9 @@ class Modeler:
 		_vents(270, 5,43, 52,25.5, 34,4, OLIVE)
 		_vents(268, 3,44, 75,24.5, 33,5.7, MOSS)
 		_side_rail(403, 12, 76)
-		_rail(-40,550, 118)
-		_rail(270,510, 31, true)
+		_rail(-40,216, 118)
+		_rail(290,417, 31, true)
+		_irons(-22,513,118,105)
 		for s: float in SIDES:
 			_pin(24*s, 240,60)
 			_pin(24*s, 240,90)
@@ -435,8 +491,9 @@ class Modeler:
 		_shape(SLATE, 48, [147,34, 202,34, 214,48, 214,77, 190,96, 147,96], 4)
 		_side_rail(148,6,64)
 		_vents(154, 3,14, 84,24, 9,3.4, ICE)
-		_rail(-65,185, 104)
+		_rail(-61,107, 104)
 		_rail(148,208, 26, true)
+		_irons(-53,177,104,92)
 		_box(STORM, 25, 202,215, 18,47, 0,4)
 		_tube(RUBBER, 208,224, 64.07,15.5)
 		_tube(EDGE, 219,225, 64.07,14.2)
@@ -490,11 +547,11 @@ class Modeler:
 		_shape(SAND, 50, [337,35, 773,35, 804,56, 804,95, 789,114, 337,114], 8)
 		_shape(EARTH, 52, [344,61, 787,61, 798,80, 781,86, 344,86], 3)
 		_vents(350, 9,47, 98,25, 36,4.8, EARTH)
-		_vents(349, 9,47, 51,25, 34,4.6, EARTH)
-		_vents(352, 6,47, 74,26, 35,5, SAND)
+		_vents(349, 6,70, 51,25, 46,4.6, EARTH)
 		_side_rail(635,14,74)
-		_rail(-40,800, 122)
-		_rail(340,740, 27, true)
+		_rail(-40,306, 122)
+		_rail(344,480, 27, true)
+		_irons(-21,749,122,110)
 		for s: float in SIDES:
 			_pin(25.5*s, 324,53)
 			_pin(25.5*s, 324,94)
@@ -767,12 +824,12 @@ class Modeler:
 		# Short folded stock on the left. The two bars end at the forward
 		# catch, well behind the grip and rail stations on the shroud.
 		_shape(GRIP, 46, [-58,39, -41,32, 100,29, 229,49, 233,86, -57,89], 5)
-		_shape(UMBER, 47, [-52,36, 97,32, 122,45, 119,67, -53,67], 3)
+		_shape(STEEL, 47, [-52,36, 97,32, 122,45, 119,67, -53,67], 3)
 		_shape(STEEL, 44, [-55,71, 227,71, 230,102, 209,112, -42,112, -55,96], 4)
-		_shape(CLAY, 48, [105,24, 117,12, 198,10, 224,39, 219,67, 110,67], 4)
-		_shape(UMBER, 50, [112,26, 115,12, 204,7, 211,25], 2)
+		_shape(STEEL, 48, [105,24, 117,12, 198,10, 224,39, 219,67, 110,67], 4)
+		_shape(GRIP, 50, [112,26, 115,12, 204,7, 211,25], 2)
 		_box(RUBBER, 24, 96,111, 10,44,0,3)
-		_grip(UMBER,11,94,-75)
+		_grip(CLAY,11,94,-75)
 		_rail(-39,211,120)
 		_action(161,88.5,22,60,116.7,1)
 		_selector(23.5,7,51)
@@ -792,23 +849,26 @@ class Modeler:
 			_pin(24*s,204,42)
 			_plate(GRIP,1.8,-33,21,83,92,3,22*s)
 		_box(RUBBER, 49,214,242,41,114,0,5)
-		_shape(CLAY, 43, [237,41, 432,41, 469,57, 467,98, 437,109, 237,109], 5)
-		_shape(UMBER, 45,[246,43, 439,43, 461,60, 246,60],3)
-		_rail(255,415,33,true)
-		_rail(240,434,117)
-		_side_rail(325,10,76.056,26)
-		_vents(254,4,43,96,21.5,31,4,UMBER)
-		_vents(251,2,38,75,21.5,28,6,UMBER)
+		# Stained two-piece furniture with a thumb groove. The gap exposes
+		# the slim return tube between the front band and sight tower.
+		_shape(CLAY, 44,[237,44, 269,36, 411,36, 439,44, 450,71, 433,83, 237,80],8)
+		_shape(CLAY, 38,[243,85, 414,85, 420,98, 403,110, 252,110, 243,101],6)
+		_rail(263,395,33,true)
+		_side_rail(328,9,76.056,26)
 		for s: float in SIDES:
-			for i in 10:
-				var f := 258+i*18
-				_shape(RUBBER,1.8,[f,46, f+7,46, f+12,57, f+5,57],0,22.5*s)
-			_pin(21.5*s,447,76)
-		_tube(STEEL,456,601,76.056,13)
-		_tube(GRIP,454,511,76.056,17)
-		_tube(GRIP,439,537,100,8.5)
-		_shape(GRIP, 29,[510,58, 542,58, 544,86, 538,112, 516,112],3)
-		_tube(EDGE,573,580,76.056,14.5)
+			_plate(UMBER, 1.5, 252,319, 57,71, 6.3, 22*s)
+			_plate(CLAY, 1.4, 260,309, 59,64, 1, 22.8*s)
+			_pin(22*s,426,65)
+		_box(STEEL,42,430,451,43,93,0,6)
+		_tube(STEEL,438,601,76.056,12)
+		_tube(GRIP,448,465,76.056,15)
+		_tube(STEEL,392,503,100,8.5)
+		_tube(GRIP,414,445,100,11)
+		_shape(STEEL,23,[490,68, 520,68, 519,88, 506,109, 490,109],3)
+		_tube(STEEL,555,584,76.056,15)
+		_irons(-15,571,120,84)
+		_pin(9,570,95,3)
+		_tube(EDGE,573,579,76.056,15.7)
 		_brake(660.798,76.056,17,4)
 
 	func swift() -> void:
@@ -843,12 +903,15 @@ class Modeler:
 		_side_rail(264,8,92.856,26)
 		_vents(239,4,26,115,21,18,4,ICE)
 		_vents(211,2,26,91,21,18,5,MARINE)
-		_rail(-60,331,136)
+		_rail(-60,178,136)
 		_rail(212,333,65,true)
-		_tube(GRIP,344,387,92.856,17)
-		_tube(EDGE,366,372,92.856,17.8)
-		_tube(STEEL,380,397,92.856,11.4)
-		_brake(435.411,92.856,14,2)
+		_irons(-35,311,136,124)
+		_tube(STEEL,349,362,92.856,16)
+		_tube(GRIP,359,430,92.856,21)
+		_tube(STEEL,361,376,92.856,21.7)
+		_tube(STEEL,418,428,92.856,21.7)
+		_sleeve(STEEL,428,435.411,92.856,20.5,8.5)
+		_tube(VOID,430,431,92.856,9)
 
 	func vortex() -> void:
 		# A compact open stock. The two web members meet at the hinge and
@@ -866,7 +929,7 @@ class Modeler:
 		# Swept lower housing and deep magazine funnel. The angle changes
 		# just before the MP magazine starts to curl toward the muzzle.
 		_grip(RUBBER,8,88,-84)
-		_shape(MARINE,46,[-74,61, -29,31, 110,31, 185,55, 209,109, -64,110],5)
+		_shape(MARINE,43,[-74,61, -29,31, 110,31, 185,55, 209,109, -64,110],5)
 		_shape(GRIP,49,[-53,54, -17,29, 106,29, 125,48, 96,67, -24,67],4)
 		_shape(SMOKE,48,[92,19, 110,-39, 176,-30, 216,64, 210,88, 129,88],5)
 		_shape(PORCELAIN,50,[91,22, 106,-23, 176,-18, 210,64, 192,82, 134,82],4)
@@ -882,10 +945,10 @@ class Modeler:
 			_pin(25*s,185,68,3)
 			_pin(24.5*s,78,47)
 			_pin(24.5*s,-21,50)
-		# A ceramic upper shell with a graphite spine and offset orange
-		# chevrons. Keep the left handle track open over the whole stroke.
+		# Keep a shoulder between the upper shell and inset spine. Equal
+		# widths on these two overlapping panels caused flicker when rotated.
 		_shape(PORCELAIN,46,[-70,80, -48,64, 88,64, 122,79, 220,79, 243,99, 212,125, -66,125],5)
-		_shape(GRIP,44,[-72,96, 225,96, 257,115, 233,128, -62,128],3)
+		_shape(GRIP,41,[-72,96, 225,96, 257,115, 233,128, -62,128],3)
 		_shape(SMOKE,47,[-65,98, 221,98, 233,111, 222,127, -59,127],2)
 		_box(RUBBER,48,-77,-58,64,119,0,4)
 		_action(104,116,23.5,65,220.8,-1)
@@ -903,8 +966,9 @@ class Modeler:
 		_stamp(24,46,78,EMBER,1)
 		_shape(RUBBER,42,[199,72, 350,72, 379,88, 360,121, 339,128, 220,128, 195,100],4)
 		_shape(PORCELAIN,44,[235,74, 346,74, 372,88, 352,119, 331,128, 246,128, 221,91],4)
-		_rail(-57,330,136)
+		_rail(-57,189,136)
 		_rail(210,335,65,true)
+		_irons(-35,308,136,124)
 		_side_rail(264,8,92.856,26)
 		for s: float in SIDES:
 			for i in 5:
@@ -966,7 +1030,8 @@ class Modeler:
 		_box(GRIP,47,308,336,44,103,0,5)
 		_shape(KHAKI,39,[330,57, 744,57, 800,75, 765,102, 330,102],5)
 		_shape(DUNE,41,[332,59, 718,59, 780,79, 759,101, 332,101],3)
-		_rail(-39,751,110)
+		_rail(-39,325,110)
+		_rail(670,748,110)
 		_rail(336,470,49,true)
 		_side_rail(506,10,74.05,24)
 		_vents(346,4,37,72,20.5,26,5.5,KHAKI)
@@ -1029,7 +1094,7 @@ class Modeler:
 						var f := 130+i*21
 						_shape(GRIP,1.9,[f,0, f+3,-34, f+19,-93, f+60,-150+i*12, f+83,-174+i*14, f+91,-167+i*14, f+69,-144+i*12, f+29,-88, f+13,-30, f+11,0],0,17.5*s)
 			"swift","vector":
-				_box(Color("4ea9b8") if key=="swift" else Color("e69240"),34,123,180,-77,-67,0,1)
+				_box(Color("43625d") if key=="swift" else EMBER,34,123,180,-77,-67,0,1)
 				_shape(GRIP,29,[112,24, 115,-66, 133,-120, 161,-172, 211,-146, 177,-80, 168,-36, 167,25],3)
 				_shape(RUBBER,33,[155,-167, 161,-179, 216,-150, 208,-138],2)
 				for s: float in SIDES:
@@ -1051,7 +1116,7 @@ class Modeler:
 					for i in 5:
 						_disc(VOID, 14*s,15*s, 117,-130+i*22, 2.4, 8)
 			"argus","falcon":
-				_box(Color("ab594c") if key=="argus" else Color("c2ae6e"),40,159,271,-61,-51,0,1)
+				_box(Color("6f3933") if key=="argus" else OCHRE,40,159,271,-61,-51,0,1)
 				_shape(GRIP, 36, [155,38, 161,-88, 271,-77, 269,38], 3)
 				_shape(RUBBER, 40, [156,-94, 275,-82, 275,-71, 156,-83], 2)
 				for s: float in SIDES:

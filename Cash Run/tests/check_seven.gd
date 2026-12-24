@@ -192,7 +192,7 @@ func test(row,key:String):
 		await frames(6)
 		var gun=get_node(path)
 		if not check(kit.balance()==balance-250 and gun.get_meta("fk_slots",{}).size()==3 and gun.has_node("FK_can"),"third attachment "+key):return
-		if not check(kit.reason("kit_patrol","")=="Kit already taken","second kit denied "+key):return
+		if not check(kit.reason("kit_patrol","")=="","free kit still available "+key):return
 		await shot(key+"-shop")
 	mode._on_skip_button_hold_pressed()
 	await frames(85)

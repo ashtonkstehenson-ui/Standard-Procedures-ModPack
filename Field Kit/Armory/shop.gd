@@ -1,17 +1,26 @@
 extends Control
 # Child of the game's buy_menu. Its toggle, timer and player input remain authoritative.
-const PAGES := ["Kits", "Weapons", "Sights", "Handling", "Barrel", "Night"]
+const PAGES := ["Kits", "Weapons", "Ammo", "Sights", "Handling", "Barrel", "Night"]
 const PREMIUM := ["regent", "vector", "falcon", "claw"]
 const ROWS_PER_PAGE := 6
 const SHEET := Vector2(1160, 626)
-const PAPER := Color("eee8d7")
-const CARD := Color("f8f4e9")
-const INK := Color("203448")
-const FADED := Color("526372")
-const RULE := Color("c5c2b4")
-const RED := Color("9f342d")
-const GREEN := Color("30634c")
-const WHITE := Color("fffdf6")
+# Keep text, the highlighted selection and the single checkout action
+# readable in both daylight and night scenes without full-bright surfaces.
+const PAPER := Color("19242c")
+const CARD := Color("25343e")
+const INK := Color("dce5e8")
+const FADED := Color("aec1c8")
+const RULE := Color("435660")
+const RED := Color("ffafa0")
+const GREEN := Color("9ed8b9")
+const WHITE := Color("edf2ef")
+const GOLD := Color("e5be7a")
+const HOVER := Color("354b56")
+const PANEL := Color("202f39")
+const LIGHT := Color("c0d1d5")
+const HEADER := Color("111c24")
+const SELECTED := Color("36525e")
+const PLATE := Color("708187")
 
 var manager
 var buy: Control
@@ -39,7 +48,13 @@ var _blocker: ColorRect
 var _sheet: Control
 var _wallet: Label
 var _target_control: Control
-var _kit_hint: Label
+var _count_label: Label
+var _empty: Control
+var _product: Control
+var _stats: Control
+var _metrics := []
+var _subtitle: Label
+var _rotate_hint: Label
 var _night_guide: Control
 var _target_label: Label
 var _close_hint: Label
@@ -49,7 +64,7 @@ var _fit: Label
 var _notice: Label
 var _ledger: Label
 var _font: Font
-var _bold: FontVariation
+var _bold: Font
 var _preview: TextureRect
 var _viewport: SubViewport
 var _camera: Camera3D
@@ -62,20 +77,19 @@ var _dragging := false
 var _waiting := false
 var _return_focus: Control
 
-# Fine technical drawing grid. Drawn once at the panel's logical resolution.
+# The native posterization shader bands gradients, so use a matte
+# work surface with a few fine registration marks along the edges.
 class DrawingBoard extends Control:
 	func _draw() -> void:
-		draw_rect(Rect2(Vector2.ZERO, size), Color("e0e2da"))
-		var line := Color("344e6312")
-		for x in range(0, int(size.x), 20):
-			draw_line(Vector2(x, 0), Vector2(x, size.y), line)
-		for y in range(0, int(size.y), 20):
-			draw_line(Vector2(0, y), Vector2(size.x, y), line)
-		var ink := Color("6c7b81")
-		for i in [Vector2(1, 1), Vector2(-1, 1), Vector2(1, -1), Vector2(-1, -1)]:
-			var corner: Vector2 = size * 0.5 - i * (size * 0.5 - Vector2(9, 9))
-			draw_line(corner, corner + Vector2(i.x * 15, 0), ink, 2.0)
-			draw_line(corner, corner + Vector2(0, i.y * 15), ink, 2.0)
+		draw_rect(Rect2(Vector2.ZERO,size), Color("71828b"))
+		var ink := Color("b1c0c4")
+		for i in range(-7,8):
+			var x := size.x * 0.5 + i*36
+			draw_line(Vector2(x,0), Vector2(x,9 if i%5==0 else 5), Color("52646d"), 1.5)
+		for corner in [Vector2(1,1),Vector2(-1,1),Vector2(1,-1),Vector2(-1,-1)]:
+			var start: Vector2 = size*0.5 - corner*(size*0.5 - Vector2(14,14))
+			draw_line(start, start + Vector2(corner.x*13,0), ink, 1.5)
+			draw_line(start, start + Vector2(0,corner.y*13), ink, 1.5)
 
 func _place(parent: Node, node: Control, box: Rect2) -> void:
 	node.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -114,7 +128,7 @@ func _fit_description(value: String) -> void:
 	if _details.text == value:
 		return
 	_details.text = value
-	for px in range(20, 13, -1):
+	for px in range(20, 15, -1):
 		_details.add_theme_font_size_override("font_size", px)
 		if _details.get_line_count() <= _details.get_visible_line_count():
 			break
@@ -131,11 +145,11 @@ func _style(button: Button, bg: Color, hover: Color, fg: Color, edge: Color = Co
 	button.add_theme_stylebox_override("normal", _fill(bg, edge, int(edge.a > 0)))
 	button.add_theme_stylebox_override("hover", _fill(hover, edge, int(edge.a > 0)))
 	button.add_theme_stylebox_override("pressed", _fill(hover.darkened(0.11)))
-	button.add_theme_stylebox_override("disabled", _fill(Color("d1d0c5")))
+	button.add_theme_stylebox_override("disabled", _fill(Color("283740")))
 	button.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 	for k in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
 		button.add_theme_color_override(k, fg)
-	button.add_theme_color_override("font_disabled_color", Color("5b6265"))
+	button.add_theme_color_override("font_disabled_color", Color("98abb2"))
 
 func _button(parent: Node, key: String, value: String, box: Rect2, callback: Callable, px: int = 19) -> Button:
 	var button := Button.new()
@@ -147,24 +161,30 @@ func _button(parent: Node, key: String, value: String, box: Rect2, callback: Cal
 	button.add_theme_font_override("font", _bold)
 	button.add_theme_font_size_override("font_size", px)
 	button.add_theme_constant_override("outline_size", 0)
-	_style(button, INK, Color("35536b"), WHITE)
+	_style(button, SELECTED, Color("46616b"), WHITE)
 	_place(parent, button, box)
 	button.mouse_filter = Control.MOUSE_FILTER_STOP
 	button.pressed.connect(callback)
 	return button
+
+func _typeface(weight:int) -> Font:
+	var face := SystemFont.new()
+	face.font_names = PackedStringArray(["Segoe UI", "Arial"])
+	face.font_weight = weight
+	face.hinting = TextServer.HINTING_NORMAL
+	face.antialiasing = TextServer.FONT_ANTIALIASING_GRAY
+	return face if face.get_rids().size() else buy.get_theme_font("font","Label")
 
 func setup(controller: Node, menu: Control) -> void:
 	manager = controller
 	buy = menu
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_font = buy.get_theme_font("font", "Label")
-	_bold = FontVariation.new()
-	_bold.base_font = _font
-	_bold.variation_embolden = 0.5
+	_font = _typeface(450)
+	_bold = _typeface(650)
 	open_button = _button(self, "Armory", "ARMORY", Rect2(0, 0, 194, 48), open, 22)
-	_rect(open_button, Rect2(0, 0, 7, 48), RED)
-	_blocker = _rect(self, Rect2(), Color("0d1927b8"))
+	_rect(open_button, Rect2(0, 0, 7, 48), GOLD)
+	_blocker = _rect(self, Rect2(), Color.TRANSPARENT)
 	_blocker.name = "ArmoryOverlay"
 	_blocker.mouse_filter = Control.MOUSE_FILTER_STOP
 	_blocker.mouse_force_pass_scroll_events = false
@@ -182,81 +202,145 @@ func setup(controller: Node, menu: Control) -> void:
 	_layout()
 	_visibility()
 
+# Both views use one header, navigation strip and checkout bar. The desk
+# handles starter kits and native items, the armory handles the extra pages.
+func frame(parent: Control, section: String) -> Label:
+	_rect(parent, Rect2(Vector2(4, 6), SHEET), Color("0b12184d"))
+	_rect(parent, Rect2(Vector2.ZERO, SHEET), PAPER)
+	_rect(parent, Rect2(0, 0, 1160, 64), HEADER)
+	_rect(parent, Rect2(24, 22, 38, 26), GOLD)
+	_rect(parent, Rect2(33, 15, 20, 7), GOLD)
+	_rect(parent, Rect2(37, 18, 12, 4), HEADER)
+	_rect(parent, Rect2(24, 32, 38, 3), HEADER)
+	_rect(parent, Rect2(40, 30, 6, 8), HEADER)
+	_label(parent, Rect2(76, 0, 174, 64), "FIELD KIT", 31, WHITE, true)
+	_rect(parent, Rect2(242, 18, 1, 28), RULE)
+	_label(parent, Rect2(265, 0, 326, 64), section, 23, LIGHT, false)
+	_rect(parent, Rect2(0, 64, 1160, 54), PANEL)
+	_rect(parent, Rect2(0, 550, 1160, 76), HEADER)
+	_label(parent, Rect2(710, 0, 220, 64), "BALANCE", 19, LIGHT, true, HORIZONTAL_ALIGNMENT_RIGHT)
+	return _label(parent, Rect2(942, 0, 194, 64), "", 33, GOLD, true, HORIZONTAL_ALIGNMENT_RIGHT)
+
+func tab_style(tab: Button, active: bool) -> void:
+	if active:
+		_style(tab, SELECTED, SELECTED, WHITE)
+		for state in ["normal", "hover", "pressed"]:
+			var style := tab.get_theme_stylebox(state) as StyleBoxFlat
+			style.border_color = GOLD
+			style.border_width_bottom = 3
+	else:
+		_style(tab, PANEL, HOVER, LIGHT)
+
+func checkout(button: Button) -> void:
+	_style(button, GOLD, Color("ebcb8b"), HEADER)
+
+func feedback(label: Label, message: String, success: bool = false) -> void:
+	label.text = message
+	label.add_theme_color_override("font_color", GREEN if success else RED)
+
 func _build_catalog() -> void:
-	_rect(_sheet, Rect2(Vector2(4, 6), SHEET), Color("0b12184d"))
-	_rect(_sheet, Rect2(Vector2.ZERO, SHEET), PAPER)
-	_rect(_sheet, Rect2(0, 0, 1160, 6), INK)
-	# A small case mark and a separate ink stamp identify the modded page.
-	_rect(_sheet, Rect2(28, 29, 36, 25), INK)
-	_rect(_sheet, Rect2(37, 22, 18, 7), INK)
-	_rect(_sheet, Rect2(41, 25, 10, 4), PAPER)
-	_rect(_sheet, Rect2(28, 39, 36, 2), PAPER)
-	_rect(_sheet, Rect2(43, 37, 6, 7), PAPER)
-	_label(_sheet, Rect2(77, 10, 215, 58), "FIELD KIT", 34, INK, true)
-	var seal := Panel.new()
-	seal.add_theme_stylebox_override("panel", _fill(Color.TRANSPARENT, RED, 2))
-	_place(_sheet, seal, Rect2(282, 21, 137, 37))
-	seal.pivot_offset = seal.size / 2
-	seal.rotation = -0.044
-	_label(seal, Rect2(0, 0, 137, 37), "ARMORY", 22, RED, true, HORIZONTAL_ALIGNMENT_CENTER)
-	_label(_sheet, Rect2(738, 20, 184, 38), "AVAILABLE", 17, FADED, true, HORIZONTAL_ALIGNMENT_RIGHT)
-	_wallet = _label(_sheet, Rect2(932, 10, 200, 57), "", 33, INK, true, HORIZONTAL_ALIGNMENT_RIGHT)
-	_rect(_sheet, Rect2(28, 74, 1104, 1), RULE)
-	for i in PAGES.size():
-		var key: String = PAGES[i]
-		page_buttons[key] = _button(_sheet, key, key.to_upper(), Rect2(28 + i * 100, 86, 96, 44), _select_page.bind(key), 18)
-	_kit_hint = _label(_sheet, Rect2(640, 86, 492, 44), "1 kit per round • Includes fitted gear", 19, FADED, true, HORIZONTAL_ALIGNMENT_RIGHT)
+	_wallet = frame(_sheet, "Armory")
+	for key in PAGES:
+		var title := "Extra kits" if key == "Kits" else str(key)
+		page_buttons[key] = _button(_sheet, key, title, Rect2(0, 64, 158, 54), _select_page.bind(key), 21)
+	_ledger = _label(_sheet, Rect2(24, 129, 203, 40), "", 21, INK, true)
+	_count_label = _label(_sheet, Rect2(199, 129, 269, 40), "", 19, FADED, true, HORIZONTAL_ALIGNMENT_RIGHT)
 	_pager = Control.new()
-	_place(_sheet, _pager, Rect2(698, 86, 434, 44))
-	previous_page = _button(_pager, "PreviousPage", "<   PREV", Rect2(0, 0, 127, 44), _turn.bind(-1), 18)
-	_page_count = _label(_pager, Rect2(134, 0, 166, 44), "", 18, INK, true, HORIZONTAL_ALIGNMENT_CENTER)
-	next_page = _button(_pager, "NextPage", "NEXT   >", Rect2(307, 0, 127, 44), _turn.bind(1), 18)
+	_place(_sheet, _pager, Rect2(193, 129, 275, 40))
+	previous_page = _button(_pager, "PreviousPage", "<", Rect2(0, 0, 47, 40), _turn.bind(-1), 23)
+	_page_count = _label(_pager, Rect2(52, 0, 91, 40), "", 20, INK, true, HORIZONTAL_ALIGNMENT_CENTER)
+	next_page = _button(_pager, "NextPage", "Next  ›", Rect2(148, 0, 127, 40), _turn.bind(1), 18)
 	_target_control = Control.new()
-	_place(_sheet, _target_control, Rect2(630, 86, 502, 44))
-	_label(_target_control, Rect2(0, 0, 118, 44), "FIT TO", 17, FADED, true, HORIZONTAL_ALIGNMENT_RIGHT)
-	_previous = _button(_target_control, "PreviousGun", "<", Rect2(136, 0, 44, 44), _cycle.bind(-1), 24)
-	_target_label = _label(_target_control, Rect2(188, 0, 262, 44), "", 20, INK, true, HORIZONTAL_ALIGNMENT_CENTER)
-	target_next = _button(_target_control, "NextGun", ">", Rect2(458, 0, 44, 44), _cycle.bind(1), 24)
-	_ledger = _label(_sheet, Rect2(29, 140, 275, 30), "", 16, FADED, true)
-	_label(_sheet, Rect2(298, 140, 115, 30), "COST", 16, FADED, true, HORIZONTAL_ALIGNMENT_RIGHT)
+	_place(_sheet, _target_control, Rect2(24, 129, 444, 40))
+	_label(_target_control, Rect2(0, 0, 76, 40), "FIT TO", 19, FADED, true)
+	_previous = _button(_target_control, "PreviousGun", "<", Rect2(79, 0, 42, 40), _cycle.bind(-1), 23)
+	_target_label = _label(_target_control, Rect2(125, 0, 273, 40), "", 20, INK, true, HORIZONTAL_ALIGNMENT_CENTER)
+	target_next = _button(_target_control, "NextGun", ">", Rect2(402, 0, 42, 40), _cycle.bind(1), 23)
 	for i in ROWS_PER_PAGE:
-		var row := _button(_sheet, "Entry%d" % (i + 1), "", Rect2(28, 176 + i * 74, 400, 70), _select_row.bind(i))
-		var stripe := _rect(row, Rect2(0, 0, 6, 70), RED)
-		var title := _label(row, Rect2(18, 3, 245, 37), "", 22, INK, true)
-		var slot := _label(row, Rect2(18, 36, 262, 28), "", 16, FADED)
-		var price := _label(row, Rect2(268, 0, 115, 70), "", 21, INK, true, HORIZONTAL_ALIGNMENT_RIGHT)
-		_rows.append({"button":row, "stripe":stripe, "title":title, "slot":slot, "price":price})
-	_rect(_sheet, Rect2(445, 146, 1, 396), RULE)
+		var row := _button(_sheet, "Entry%d" % (i + 1), "", Rect2(24, 178 + i * 61, 444, 56), _select_row.bind(i))
+		var stripe := _rect(row, Rect2(0, 0, 6, 56), GOLD)
+		var mat := _rect(row, Rect2(12, 5, 81, 46), PLATE)
+		var icon := TextureRect.new()
+		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		_place(mat, icon, Rect2(4, 3, 73, 40))
+		var title := _label(row, Rect2(106, 0, 224, 30), "", 22, INK, true)
+		var slot := _label(row, Rect2(106, 28, 238, 26), "", 17, FADED)
+		var price := _label(row, Rect2(334, 0, 95, 56), "", 22, INK, true, HORIZONTAL_ALIGNMENT_RIGHT)
+		_rows.append({"button":row, "stripe":stripe, "title":title, "slot":slot, "price":price, "icon":icon, "mat":mat})
 	_build_night_guide()
+	_product = Control.new()
+	_place(_sheet, _product, Rect2(Vector2.ZERO, SHEET))
+	_rect(_product, Rect2(486, 132, 650, 405), CARD)
+	_empty = Control.new()
+	_place(_sheet, _empty, Rect2(24, 132, 1112, 405))
+	_rect(_empty, Rect2(0, 0, 1112, 405), CARD)
+	# A simple three-round inventory glyph, visible before the first purchase.
+	for i in 3:
+		var x := 510 + 34 * i
+		_rect(_empty, Rect2(x, 87, 24, 50), PLATE)
+		_rect(_empty, Rect2(x + 5, 69, 14, 18), INK)
+		_rect(_empty, Rect2(x, 127, 24, 5), GOLD)
+	_label(_empty, Rect2(0, 153, 1112, 48), "No compatible weapon carried", 32, INK, true, HORIZONTAL_ALIGNMENT_CENTER)
+	_label(_empty, Rect2(0, 207, 1112, 40), "Pick up a gun or choose a kit to see matching ammo here.", 22, FADED, false, HORIZONTAL_ALIGNMENT_CENTER)
+	_button(_empty, "StarterKits", "KITS", Rect2(344, 271, 200, 52), _starter_kits, 21)
+	_button(_empty, "Browse", "WEAPONS", Rect2(568, 271, 200, 52), _select_page.bind("Weapons"), 21)
+
+func _starter_kits() -> void:
+	close()
+	manager.desk.select("Kits")
 
 func _build_night_guide() -> void:
 	_night_guide = Control.new()
 	_night_guide.name = "NightControls"
-	_place(_sheet, _night_guide, Rect2(28, 342, 400, 188))
+	_place(_sheet, _night_guide, Rect2(24, 342, 444, 188))
 	_night_guide.hide()
-	_rect(_night_guide, Rect2(0, 0, 400, 1), RULE)
+	_rect(_night_guide, Rect2(0, 0, 444, 1), RULE)
 	_label(_night_guide, Rect2(0, 6, 400, 30), "IN THE FIELD", 16, FADED, true)
 	for i in 2:
 		var top := 43 + 66 * i
-		_rect(_night_guide, Rect2(0, top, 48, 48), INK)
+		_rect(_night_guide, Rect2(0, top, 48, 48), SELECTED)
 		_label(_night_guide, Rect2(0, top, 48, 48), ["N", "L"][i], 24, WHITE, true, HORIZONTAL_ALIGNMENT_CENTER)
 		_label(_night_guide, Rect2(62, top - 4, 335, 27), ["Night vision", "Weapon flashlight"][i], 19, INK, true)
 		_label(_night_guide, Rect2(62, top + 22, 335, 28), ["On  /  Off", "On  /  Off  /  Auto when aiming"][i], 17, GREEN)
 
 func _build_details() -> void:
-	_title = _label(_sheet, Rect2(464, 363, 668, 47), "", 30, INK, true)
-	_details = _label(_sheet, Rect2(464, 412, 668, 85), "", 20, INK)
+	_title = _label(_product, Rect2(504, 341, 294, 45), "", 30, INK, true)
+	_subtitle = _label(_product, Rect2(798, 341, 320, 45), "", 19, FADED, true, HORIZONTAL_ALIGNMENT_RIGHT)
+	_details = _label(_product, Rect2(504, 386, 614, 74), "", 20, LIGHT)
 	_details.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_details.vertical_alignment = VERTICAL_ALIGNMENT_TOP
-	_fit = _label(_sheet, Rect2(464, 505, 668, 36), "", 18, FADED, true)
-	_rect(_sheet, Rect2(28, 550, 1104, 2), INK)
-	_back = _button(_sheet, "Back", "<  BACK", Rect2(28, 563, 148, 52), close, 19)
-	_style(_back, PAPER, CARD, INK, INK)
-	_close_hint = _label(_sheet, Rect2(196, 563, 170, 52), "", 17, FADED, true)
-	_notice = _label(_sheet, Rect2(358, 557, 446, 63), "", 18, RED, true, HORIZONTAL_ALIGNMENT_RIGHT)
+	_rect(_product, Rect2(504, 463, 614, 1), RULE)
+	_fit = _label(_product, Rect2(504, 467, 614, 64), "", 20, FADED, true)
+	_stats = Control.new()
+	_place(_product, _stats, Rect2(504, 469, 614, 63))
+	for i in 4:
+		var x := 157 * i
+		if i > 0:
+			_rect(_stats, Rect2(x - 15, 5, 1, 48), RULE)
+		var key := _label(_stats, Rect2(x, 0, 137, 25), "", 17, FADED, true)
+		var value := _label(_stats, Rect2(x, 22, 137, 35), "", 23, INK, true)
+		_metrics.append({"key":key, "value":value})
+	_back = _button(_sheet, "Back", "‹  Back", Rect2(24, 562, 150, 52), close, 20)
+	_style(_back, PANEL, HOVER, WHITE, RULE)
+	_close_hint = _label(_sheet, Rect2(191, 562, 191, 52), "", 18, LIGHT, true)
+	_notice = _label(_sheet, Rect2(384, 555, 421, 65), "", 20, WHITE, true, HORIZONTAL_ALIGNMENT_RIGHT)
 	_notice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	order_button = _button(_sheet, "Order", "BUY", Rect2(825, 563, 307, 52), _order, 22)
-	_style(order_button, RED, Color("b34032"), WHITE)
+	order_button = _button(_sheet, "Order", "Buy", Rect2(825, 562, 311, 52), _order, 22)
+	checkout(order_button)
+
+# The original panel has fixed margins. On narrow or ultrawide displays
+# center both views in the viewport while leaving room for the native HUD.
+func place_sheet(sheet: Control, bounds: Rect2) -> void:
+	var area := bounds.size
+	if buy.clip_contents:
+		area = size.min(area)
+	else:
+		area.x *= 0.95
+		area.y -= minf(144.0, area.y * 0.25)
+	var ratio := minf(area.x / SHEET.x, area.y / SHEET.y)
+	sheet.scale = Vector2.ONE * ratio
+	sheet.position = ((bounds.size - SHEET * ratio) * 0.5).round()
 
 func _layout() -> void:
 	if not is_instance_valid(_blocker) or not is_inside_tree():
@@ -264,9 +348,7 @@ func _layout() -> void:
 	var bounds := get_global_transform_with_canvas().affine_inverse() * get_viewport().get_visible_rect()
 	_blocker.position = bounds.position
 	_blocker.size = bounds.size
-	var ratio := minf(minf(size.x, bounds.size.x) / SHEET.x, minf(size.y, bounds.size.y) / SHEET.y)
-	_sheet.scale = Vector2.ONE * ratio
-	_sheet.position = ((size - SHEET * ratio) / 2 - bounds.position).round()
+	place_sheet(_sheet, bounds)
 	var below := size.y + 12
 	if buy.clip_contents or below + open_button.size.y > bounds.end.y:
 		below = size.y - 64
@@ -296,7 +378,10 @@ func open() -> void:
 	refresh()
 
 func open_kits() -> void:
-	_page = "Kits"
+	open_page("Kits")
+
+func open_page(key: String) -> void:
+	_page = key
 	if _blocker.visible:
 		refresh()
 	else:
@@ -327,25 +412,19 @@ func refresh() -> void:
 	page_buttons["Kits"].visible = has_kits
 	if not has_kits and _page == "Kits":
 		_page = "Weapons"
-	# Reserve the right side of the strip for weapon selection or paging.
-	var step := floori(600.0 / (PAGES.size() if has_kits else PAGES.size() - 1))
-	var px := 18
-	for key in PAGES:
-		while px > 14 and _bold.get_string_size(page_buttons[key].text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > step - 8:
-			px -= 1
-	var offset := 28
+	var step := floori(1120.0 / (PAGES.size() if has_kits else PAGES.size() - 1))
+	var offset := 20
 	for key in PAGES:
 		var tab: Button = page_buttons[key]
 		if tab.visible:
 			tab.position.x = offset
-			tab.size.x = step - 4
-			tab.add_theme_font_size_override("font_size", px)
+			tab.size.x = step
 			offset += step
 	_targets = manager.targets()
 	if _target_index() < 0:
 		target_path = "" if _targets.is_empty() else _targets.front().path
 	var close_key: String = SaveSystem.get_keybind_name(SaveSystem.keybind_show_buy_menu)
-	_fit_text(_close_hint, "[ %s ]  CLOSE" % close_key, 17)
+	_fit_text(_close_hint, "[ %s ]  Close" % close_key, 17)
 	_select_page(_page)
 
 func _target_index() -> int:
@@ -388,6 +467,9 @@ func _section(item: Dictionary) -> String:
 	return item.page
 
 func _select_page(page: String) -> void:
+	# Re-query carried guns when opening Ammo, including after an equip RPC.
+	if page == "Ammo":
+		_stock = manager.stock()
 	_page = page
 	_items.clear()
 	_starts.clear()
@@ -406,14 +488,11 @@ func _select_page(page: String) -> void:
 			_first = _starts[-1]
 			selected_id = item.id
 		_items.append(item)
-	if _items.is_empty():
+	if _items.is_empty() and page != "Ammo":
 		close()
 		return
 	for key in PAGES:
-		if key == page:
-			_style(page_buttons[key], INK, INK, WHITE)
-		else:
-			_style(page_buttons[key], Color("dcd9cc"), CARD, INK)
+		tab_style(page_buttons[key], key == page)
 	_render()
 
 func _turn(step: int) -> void:
@@ -442,13 +521,15 @@ func _money(amount: int) -> String:
 	return value + " P"
 
 func _needs_gun(id: String) -> bool:
-	return _page not in ["Kits", "Weapons"] and id != "nvg"
+	return _page not in ["Kits", "Weapons", "Ammo"] and id != "nvg"
 
 func _path(id: String = "") -> String:
 	return target_path if _needs_gun(selected_id if id.is_empty() else id) else ""
 
 func _slot_text(item: Dictionary, reason: String) -> String:
 	var slot: String = item.slot
+	if item.page == "Ammo":
+		return "%s  /  %d carried" % [slot, item.count]
 	if item.id == "nvg":
 		return slot + "  /  Equipped" if reason == "Already equipped" else slot
 	if item.id == "light" and target_path.is_empty():
@@ -469,57 +550,101 @@ func _slot_text(item: Dictionary, reason: String) -> String:
 func _render() -> void:
 	var balance: int = manager.balance()
 	_fit_text(_wallet, _money(balance), 33)
+	_empty.visible = _items.is_empty()
+	_product.visible = not _empty.visible
+	order_button.visible = not _empty.visible
 	_target_control.visible = _needs_gun(selected_id)
 	_night_guide.visible = _page == "Night"
+	_pager.visible = _starts.size() > 1
+	_ledger.visible = not _empty.visible and not _target_control.visible
+	_count_label.visible = _ledger.visible and not _pager.visible
+	if _empty.visible:
+		selected_id = ""
+		order_button.disabled = true
+		_notice.text = ""
+		_clear_model()
+		for row in _rows:
+			row.button.hide()
+		return
 	var number := _starts.find(_first) + 1
 	var count := _row_count()
-	_pager.visible = _starts.size() > 1
-	_kit_hint.visible = _page == "Kits" and not _pager.visible
 	previous_page.disabled = _first == 0
 	next_page.disabled = number == _starts.size()
 	var upcoming := "" if next_page.disabled else _section(_items[_starts[number]])
-	next_page.text = "PREMIUM >" if upcoming == "Premium" else "NEXT   >"
-	_page_count.text = "PAGE  %d  /  %d" % [number, _starts.size()]
+	next_page.text = "Premium ›" if upcoming == "Premium" else "Next  ›"
+	_page_count.text = "%d / %d" % [number, _starts.size()]
 	var index := _target_index()
 	_fit_text(_target_label, "No weapon" if index < 0 else _targets[index].title, 20)
 	_previous.disabled = _targets.size() < 2
 	target_next.disabled = _previous.disabled
 	var section := _section(_items[_first])
-	_ledger.text = "%s   /   %02d" % [section.to_upper(), _items.size() if section == _page else count]
-	var spacing := 61 if count > 5 else 74
+	_ledger.text = "YOUR WEAPONS" if _page == "Ammo" else section.to_upper()
+	_count_label.text = "PRICE"
+	if _page == "Kits":
+		_count_label.text = "Kits this round    %d" % manager.kit_count()
+	var spacing := 61 if count > 5 else 72
 	for i in _rows.size():
 		var row: Dictionary = _rows[i]
 		row.button.visible = i < count
 		if not row.button.visible:
 			continue
-		row.button.position.y = 176 + i * spacing
-		row.button.size.y = spacing - 4
-		row.stripe.size.y = spacing - 4
-		row.title.position.y = 0 if spacing == 61 else 3
-		row.slot.position.y = 29 if spacing == 61 else 36
-		row.price.size.y = spacing - 4
+		var height := spacing - 5
+		row.button.position.y = 178 + i * spacing
+		row.button.size.y = height
+		row.stripe.size.y = height
+		row.title.position.y = 0 if spacing == 61 else 5
+		row.slot.position.y = 28 if spacing == 61 else 33
+		row.mat.position.y = (height - 46) / 2.0
+		row.price.size.y = height
 		var item: Dictionary = _items[_first + i]
 		var active: bool = selected_id == item.id
 		row.stripe.visible = active
-		_style(row.button, INK if active else CARD, INK if active else Color("e2e6df"), WHITE)
+		row.icon.texture = manager.icon(item.id)
+		_style(row.button, SELECTED if active else CARD, SELECTED if active else HOVER, WHITE)
 		_fit_text(row.title, item.title, 22)
 		var reason: String = manager.reason(item.id, _path(item.id))
-		_fit_text(row.slot, _slot_text(item, reason), 17)
-		_fit_text(row.price, "FREE" if item.price == 0 else _money(item.price), 21)
+		_fit_text(row.slot, _slot_text(item, reason), 18)
+		_fit_text(row.price, "FREE" if item.price == 0 else _money(item.price), 22)
 		row.title.add_theme_color_override("font_color", WHITE if active else INK)
 		var slot_color := GREEN if reason in ["Already fitted", "Already equipped"] else FADED
-		row.slot.add_theme_color_override("font_color", Color("d9e5ec") if active else slot_color)
-		row.price.add_theme_color_override("font_color", WHITE if active else (RED if item.price > balance else INK))
+		row.slot.add_theme_color_override("font_color", LIGHT if active else slot_color)
+		row.price.add_theme_color_override("font_color", GOLD if active else (RED if item.price > balance else INK))
 		if active:
-			_fit_text(_title, item.title, 30)
-			_fit_description(item.desc)
-			_fit_text(_fit, item.fit, 18)
+			_product_info(item)
 			order_button.disabled = _waiting or not reason.is_empty()
-			var action := "TAKE KIT" if _page == "Kits" else "BUY    /    " + _money(item.price)
-			order_button.text = "ORDERING..." if _waiting else action
-			_notice.add_theme_color_override("font_color", RED)
-			_notice.text = reason
+			var action := "Buy"
+			if _page == "Kits": action = "Add kit"
+			if _page == "Ammo": action = "Buy spare"
+			order_button.text = "Ordering…" if _waiting else action + "     ·     " + _money(item.price)
+			if reason.is_empty():
+				_notice.add_theme_color_override("font_color", LIGHT)
+				_notice.text = _money(balance - item.price) + " left after purchase"
+			else:
+				feedback(_notice, reason)
 			_show_model()
+
+func _product_info(item: Dictionary) -> void:
+	_stats.visible = item.id in manager.Catalog.WEAPONS
+	_fit.visible = not _stats.visible
+	if not _stats.visible:
+		_title.size.x = 614
+		_subtitle.text = ""
+		_fit_text(_title, item.title + "  /  " + item.slot if item.page == "Ammo" else item.title, 30)
+		_fit_description(item.desc)
+		_fit_text(_fit, item.fit, 20)
+		return
+	_title.size.x = 294
+	_fit_text(_title, item.title, 30)
+	var weapon: Dictionary = manager.Catalog.WEAPONS[item.id]
+	var handling: Dictionary = manager.Catalog.Handling.PATTERNS[item.id]
+	_fit_text(_subtitle, item.fit.trim_prefix(item.title + "  /  "), 19)
+	_fit_description(item.summary + "\n" + handling.feel)
+	var fields := ["SPREAD", "RECOIL", "RECOVERY", "FIRE RATE" if weapon.auto else "INTERVAL"]
+	var cadence := "%d rpm" % roundi(60.0 / weapon.interval) if weapon.auto else "%.3f s" % weapon.interval
+	var values := [str(weapon.spread) + "°", str(weapon.recoil), "%.2f s" % handling.reset, cadence]
+	for i in _metrics.size():
+		_metrics[i].key.text = fields[i]
+		_metrics[i].value.text = values[i]
 
 func _order() -> void:
 	if _waiting or order_button.disabled or not _blocker.visible or not manager.available():
@@ -529,7 +654,7 @@ func _order() -> void:
 		return
 	_waiting = true
 	order_button.disabled = true
-	order_button.text = "ORDERING..."
+	order_button.text = "Ordering…"
 	manager.order(selected_id, _path())
 
 func _receipt(message: String, ok: bool) -> void:
@@ -537,13 +662,12 @@ func _receipt(message: String, ok: bool) -> void:
 	if not _blocker.visible:
 		return
 	refresh()
-	_notice.add_theme_color_override("font_color", GREEN if ok else RED)
-	_notice.text = message
+	feedback(_notice, message, ok)
 
 func _build_preview() -> void:
 	# An isolated world and one-shot rendering keep inspection out of level physics.
 	var board := DrawingBoard.new()
-	_place(_sheet, board, Rect2(464, 146, 668, 210))
+	_place(_product, board, Rect2(486, 132, 650, 204))
 	_viewport = SubViewport.new()
 	_viewport.name = "Sample"
 	_viewport.own_world_3d = true
@@ -580,7 +704,8 @@ func _build_preview() -> void:
 	_preview.mouse_filter = Control.MOUSE_FILTER_STOP
 	_preview.mouse_default_cursor_shape = Control.CURSOR_DRAG
 	_preview.gui_input.connect(_preview_input)
-	_label(board, Rect2(25, 176, 165, 26), "DRAG TO ROTATE", 14, FADED, true)
+	_rect(board, Rect2(22, 160, 128, 27), Color("19242cbe"))
+	_rotate_hint = _label(board, Rect2(22, 160, 128, 27), "Drag to rotate", 16, WHITE, false, HORIZONTAL_ALIGNMENT_CENTER)
 
 func _light(angle: Vector3, color: Color, energy: float) -> void:
 	var light := DirectionalLight3D.new()
@@ -592,6 +717,7 @@ func _light(angle: Vector3, color: Color, energy: float) -> void:
 func _clear_model() -> void:
 	_viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	_preview.hide()
+	_rotate_hint.hide()
 	_preview_key = ""
 	if is_instance_valid(_model):
 		_model.free()
@@ -608,6 +734,10 @@ func _show_model() -> void:
 	_preview_key = key
 	# Local axes on the equipment are +Y forward and +Z up.
 	_model.transform = Transform3D(Basis(Vector3.BACK, Vector3.RIGHT, Vector3.UP), Vector3.ZERO) * _model.transform
+	# Stock magazines use a horizontal local axis. Turn the preview upright
+	# without affecting the in-game item or Field Kit's own ammo models.
+	if selected_id.begins_with("magazine_") and not selected_id.begins_with("magazine_fk_"):
+		_model.rotate(Vector3.BACK, PI / 2.0)
 	_pivot.add_child(_model)
 	var bounds := _bounds(_model, Transform3D.IDENTITY)
 	if not bounds.has_surface():
@@ -618,6 +748,7 @@ func _show_model() -> void:
 	_rest_height = 1.22 * maxf(bounds.size.x / 3.18, maxf(bounds.size.y, bounds.size.z * 0.65))
 	_pivot.rotation_degrees = _initial_pose()
 	_preview.show()
+	_rotate_hint.show()
 	_draw_pose()
 
 func _bounds(node: Node, pose: Transform3D) -> AABB:
@@ -635,7 +766,13 @@ func _bounds(node: Node, pose: Transform3D) -> AABB:
 	return box
 
 func _initial_pose() -> Vector3:
-	return Vector3(12, -60, 0) if selected_id == "nvg" else Vector3(12, -20, 0)
+	# Refill box labels are on different faces in the native scenes.
+	match selected_id:
+		"nvg": return Vector3(12, -60, 0)
+		"magazine_revolver": return Vector3(45, -122, -22)
+		"magazine_hunter": return Vector3(8, -14, 82)
+		"magazine_izh": return Vector3(13, 54, 0)
+		_: return Vector3(12, -20, 0)
 
 func _preview_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
