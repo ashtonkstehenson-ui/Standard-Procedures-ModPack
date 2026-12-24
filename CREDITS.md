@@ -42,3 +42,7 @@ These six conversions use files supplied for this project. No additional redistr
 - [Professional](https://steamcommunity.com/sharedfiles/filedetails/?id=2380533889)
 - [Train Heist](https://steamcommunity.com/sharedfiles/filedetails/?id=1859845597)
 - [Phil’s Gas](https://steamcommunity.com/sharedfiles/filedetails/?id=2487216496)
+
+## Launcher artwork
+
+The launcher uses an original heist illustration and a cutout of the pack owner's duck-uniform screenshot, made with OpenAI ImageGen. The launcher artwork is separate from the in-game assets.

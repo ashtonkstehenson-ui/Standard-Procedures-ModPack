@@ -1,7 +1,8 @@
 # Windows PowerShell 5.1 or PowerShell 7, using only the local .NET Framework.
 [CmdletBinding()]
 param(
-    [Parameter(Mandatory)][string]$OutputDir
+    [Parameter(Mandatory)][string]$OutputDir,
+    [switch]$SignUpdate
 )
 
 $ErrorActionPreference = 'Stop'
@@ -16,7 +17,7 @@ $BankRepo = Join-Path $CashRepo 'Sperm Bank'
 $MapDir = Join-Path $BankRepo 'Local'
 $Intruder = Join-Path $CashRepo 'Intruder Maps'
 $OutputDir = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($OutputDir)
-$base = 'Cash-Run-Map-Pack-1.13.1'
+$base = 'Cash-Run-Map-Pack-1.13.2'
 $prefix = 'Cash Run Map Pack/'
 $utf8 = [Text.UTF8Encoding]::new($false)
 $tempRoot = (Get-Item -LiteralPath ([IO.Path]::GetTempPath())).FullName.TrimEnd('\')
@@ -79,13 +80,13 @@ function Build-Program([string]$Target, [switch]$Setup) {
     Write-PayloadList
     $options = @('/nologo', '/noconfig', '/target:winexe', '/platform:x64',
         '/codepage:65001', '/optimize+', '/win32manifest:app.manifest',
-        '/resource:files.txt,files', "/out:$Target")
-    foreach ($lib in 'System','System.Core','System.Windows.Forms','System.Drawing',
+        '/resource:files.txt,files','/resource:UpdateKey.xml,update-key', '/resource:Heist.png,heist','/resource:Duck.png,duck', "/out:$Target")
+    foreach ($lib in 'System','System.Core','System.Web.Extensions','System.Windows.Forms','System.Drawing',
             'System.IO.Compression','System.IO.Compression.FileSystem','Microsoft.CSharp') {
         $options += '/reference:' + (Join-Path $framework "$lib.dll")
     }
     if ($Setup) { $options += '/define:SETUP', '/resource:portable.zip,bundle' }
-    & $compiler @options Program.cs Window.cs
+    & $compiler @options Program.cs Window.cs Theme.cs PackUpdate.cs UpdateFeed.cs
     if ($LASTEXITCODE -ne 0) { throw "csc failed building $Target ($LASTEXITCODE)" }
 }
 
@@ -122,7 +123,7 @@ if (!$cmd.StartsWith('@echo off' + [Environment]::NewLine) -or !$cmd.Contains('"
 }
 [void][IO.Directory]::CreateDirectory($stage)
 try {
-    foreach ($source in 'Program.cs','Window.cs','app.manifest') {
+    foreach ($source in 'Program.cs','Window.cs','Theme.cs','PackUpdate.cs','UpdateFeed.cs','UpdateKey.xml','Heist.png','Duck.png','app.manifest') {
         [IO.File]::Copy((Join-Path $CashRepo "installer\$source"), (Join-Path $stage $source))
     }
     foreach ($name in 'README.md','AI-INSTALL.md','CREDITS.md','images/Field-Kit-Patterns.svg','images/Field-Kit-Premium.png',
@@ -272,13 +273,19 @@ try {
 
     [void][IO.Directory]::CreateDirectory($OutputDir)
     [IO.File]::Copy((Join-Path $stage 'Play.exe'), (Join-Path $CashRepo 'Play.exe'), $true)
-    $outputs = [ordered]@{ 'portable.zip' = "$base.zip"; 'Setup.exe' = "$base-Setup.exe" }
+    $outputs = [ordered]@{ 'portable.zip' = "$base.zip"; 'Setup.exe' = "$base-Setup.exe"; 'Play.exe' = 'Cash-Run-Launcher.exe' }
     [string[]]$sums = foreach ($name in $outputs.Keys) {
         $dest = Join-Path $OutputDir $outputs[$name]
         [IO.File]::Copy((Join-Path $stage $name), $dest, $true)
         (Get-PayloadHash $dest) + '  ' + $outputs[$name]
     }
     [IO.File]::WriteAllLines((Join-Path $OutputDir 'SHA256SUMS.txt'), $sums, $utf8)
+    if ($SignUpdate) {
+        & (Join-Path $PSScriptRoot 'Make-UpdateIndex.ps1') -OutputDir $OutputDir -Version $base.Substring('Cash-Run-Map-Pack-'.Length)
+        $indexName = "$base.update"
+        $sums += (Get-PayloadHash (Join-Path $OutputDir $indexName)) + '  ' + $indexName
+        [IO.File]::WriteAllLines((Join-Path $OutputDir 'SHA256SUMS.txt'), $sums, $utf8)
+    }
     Write-Host "Verified $($hashes.Count) portable files. Release output in $OutputDir"
     $sums
 } finally {

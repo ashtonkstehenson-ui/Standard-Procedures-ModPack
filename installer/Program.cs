@@ -14,12 +14,12 @@ using Microsoft.Win32;
 [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.7.2")]
 [assembly: AssemblyTitle("Cash Run Map Pack")]
 [assembly: AssemblyProduct("Standard Procedures Mods")]
-[assembly: AssemblyVersion("1.13.1.0")]
+[assembly: AssemblyVersion("1.13.2.0")]
 
 internal static class Package {
     internal const string Title = "Cash Run Map Pack";
     internal const string GameExe = "Standard_Procedures.exe";
-    internal const string Version = "1.13.1";
+    internal const string Version = "1.13.2";
     const string PackName = "Standard_Procedures.pck";
     const string PatchedPack = "052E9CD93DD0185BAF71A12F79CE639390555C587DD04A5E1C406D13E04CEE2B";
     const string PatchDigest = "7F12128057466AAE9F69411A8B75832EE1A38A7416DECDEA39DEA0F6F4ED13A8";
@@ -29,7 +29,7 @@ internal static class Package {
     const string Marker = "; " + Title + " " + Version;
     static readonly UTF8Encoding Utf8 = new UTF8Encoding(false);
     static readonly string Home = AppDomain.CurrentDomain.BaseDirectory;
-    internal static string Source, Root, Desktop;
+    internal static string Source, Root, Desktop, ActiveVersion=Version, TestRoot;
     internal static bool Ready, Test;
     internal static int Result = 1;
     static readonly Dictionary<string, string> GameFiles = new Dictionary<string, string> {
@@ -74,14 +74,14 @@ internal static class Package {
         return "";
     }
 
-    static void Regular(string path) {
+    internal static void Regular(string path) {
         if ((File.GetAttributes(path) & FileAttributes.ReparsePoint) != 0)
             throw new IOException("Unexpected link at " + path);
     }
     // Never write through a junction or inside a Steam library.
-    static void CheckDestination(string path) {
+    internal static void CheckDestination(string path) {
         string dest = Path.GetFullPath(path).TrimEnd('\\');
-        string src = Path.GetFullPath(Source).TrimEnd('\\');
+        string src = String.IsNullOrWhiteSpace(Source) ? "" : Path.GetFullPath(Source).TrimEnd('\\');
         if ((dest + "\\").StartsWith(src + "\\", StringComparison.OrdinalIgnoreCase) ||
             (src + "\\").StartsWith(dest + "\\", StringComparison.OrdinalIgnoreCase))
             throw new IOException("Keep the mod folder separate from the Steam game folder.");
@@ -92,17 +92,17 @@ internal static class Package {
             if (item.Exists) Regular(item.FullName);
         }
     }
-    static bool Valid(string path, string expected) {
+    internal static bool Valid(string path, string expected) {
         if (!File.Exists(path)) return false;
         Regular(path);
         using (var hash = SHA256.Create())
         using (var f = File.OpenRead(path))
             return BitConverter.ToString(hash.ComputeHash(f)).Replace("-","") == expected;
     }
-    static Stream Resource(string name) {
+    internal static Stream Resource(string name) {
         return Assembly.GetExecutingAssembly().GetManifestResourceStream(name);
     }
-    static Dictionary<string,string> Manifest() {
+    internal static Dictionary<string,string> Manifest() {
         var files = new Dictionary<string,string>(StringComparer.OrdinalIgnoreCase);
         using (var reader = new StreamReader(Resource("files"))) {
             string line;
@@ -156,14 +156,14 @@ internal static class Package {
     }
     // GitHub's source archives ship these four oversized scenes as gzip files.
     // The player packages also keep the compressed copies for offline repairs.
-    static string SceneArchive(string name) {
+    internal static string SceneArchive(string name) {
         foreach (string id in new[] {"gas","house","saloon","tower"})
             if (name == "Intruder Maps/Maps/" + id + "/scene.bin")
                 return "installer/scenes/" + id + ".bin.gz";
         return null;
     }
 
-    static string PayloadPath(string dir, string name) {
+    internal static string PayloadPath(string dir, string name) {
         string path = Path.Combine(dir,name);
         for (var part = new DirectoryInfo(Path.GetDirectoryName(path)); part != null &&
              !String.Equals(part.FullName,dir,StringComparison.OrdinalIgnoreCase); part = part.Parent)
@@ -218,7 +218,7 @@ internal static class Package {
                 if (Valid(path,pair.Value)) continue;
             }
             throw new IOException("Missing or changed " + pair.Key + ". Extract the complete " +
-                Version + " ZIP into a fresh folder or run the matching setup EXE.");
+                Version + " ZIP into a fresh folder or move this pack aside and rerun the launcher.");
         }
     }
 #if SETUP
@@ -252,13 +252,14 @@ internal static class Package {
         }
     }
 
-    static void Shortcut() {
+#endif
+    internal static void Shortcut(string pack,string version) {
         CheckDestination(Desktop);
         Directory.CreateDirectory(Desktop);
-        string path = ShortcutPath;
+        string path = Path.Combine(Desktop,Title + " " + version + ".lnk");
         dynamic shell = Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell"));
         dynamic link = shell.CreateShortcut(path);
-        string target = Path.Combine(Root, "Play Cash Run.cmd");
+        string target = Path.Combine(pack, "Play Cash Run.cmd");
         if (File.Exists(path)) {
             Regular(path);
             if (!String.Equals((string)link.TargetPath, target, StringComparison.OrdinalIgnoreCase))
@@ -266,16 +267,15 @@ internal static class Package {
         }
         link.TargetPath = target;
         link.Arguments = "";
-        link.WorkingDirectory = Root;
+        link.WorkingDirectory = pack;
         link.Description = "Open Standard Procedures with Field Kit, Double Stitch, four modes and 13 maps.";
         link.Save();
     }
-#endif
 
     // Keep the new accessory IDs out of older releases that cannot load them.
     internal const string ProfileName = "Standard Procedures - Cash Run Map Pack 1.13 Workshop";
     internal const string BuilderName = "SP Double Stitch Builder";
-    internal static string ShortcutPath { get { return Path.Combine(Desktop, Title + " " + Version + ".lnk"); } }
+    internal static string ShortcutPath { get { return Path.Combine(Desktop, Title + " " + ActiveVersion + ".lnk"); } }
     internal static string DataPath(string profile) {
         var roaming = Environment.GetEnvironmentVariable("APPDATA");
         if (String.IsNullOrEmpty(roaming) || !Path.IsPathRooted(roaming))
@@ -448,7 +448,7 @@ internal static class Package {
 #endif
         PrepareGame(status);
 #if SETUP
-        if (shortcut) Shortcut();
+        if (shortcut) Shortcut(Root,Version);
 #endif
         Result = 0;
         Ready = true;
@@ -471,16 +471,21 @@ internal static class Package {
     public static int Main(string[] args) {
         Application.EnableVisualStyles();
         Application.SetCompatibleTextRenderingDefault(false);
-        bool check = false, skipShortcut = false, filesOnly = false;
+        bool check = false, skipShortcut = false, filesOnly = false, inspect=false, apply=false;
+        string reuse=null;
         string local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
         Desktop = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
         try {
             for (int i=0;i<args.Length;i++) {
                 switch (args[i]) {
+                case "--current": PackUpdate.CurrentOnly=true; break;
+                case "--reuse": reuse=Path.GetFullPath(args[++i]); break;
+                case "--check-updates": inspect=true; break;
+                case "--apply-update": apply=true; break;
                 case "--files": filesOnly = true; break;
                 case "--game-dir": Source = Path.GetFullPath(args[++i]); break;
                 case "--test-root":
-                    var testDir = Path.GetFullPath(args[++i]);
+                    var testDir = TestRoot = Path.GetFullPath(args[++i]);
                     Test = true;
                     local = Path.Combine(testDir,"Local");
                     Desktop = Path.Combine(testDir,"Desktop");
@@ -490,41 +495,41 @@ internal static class Package {
                 default: throw new ArgumentException("Unexpected option " + args[i]);
                 }
             }
-#if SETUP
             if (String.IsNullOrWhiteSpace(local) || !Path.IsPathRooted(local))
                 throw new IOException("Windows local app data is unavailable.");
-            Root = Path.Combine(local, "Standard Procedures Mods", Title, Version);
+#if SETUP
+            bool setup=true;
 #else
-            Root = Home.TrimEnd('\\');
+            bool setup=false;
 #endif
-#if !SETUP
-            if (!filesOnly && !File.Exists(Path.Combine(Root,"Play Cash Run.cmd")) &&
-                    !File.Exists(Path.Combine(Root,"Intruder Maps/maps.json"))) {
-                const string release = "https://github.com/hoecakes/Standard-Procedures-ModPack/releases/tag/v" + Version;
-                const string help = "Play.exe needs the entire mod folder. Extract the full ZIP first or use Cash-Run-Map-Pack-" +
-                                    Version + "-Setup.exe from GitHub.";
-                if (check) throw new IOException(help + " " + release);
-                if (MessageBox.Show(help + "\n\nOpen the GitHub release page?", Title, MessageBoxButtons.YesNo,
-                                    MessageBoxIcon.Information) == DialogResult.Yes)
-                    Process.Start(new ProcessStartInfo(release) { UseShellExecute=true });
-                return 1;
+            PackUpdate.Configure(local,Home.TrimEnd('\\'),setup,reuse);
+            if (Source == null) {
+                try { Source = FindSteamGame(); } catch { Source = ""; }
             }
-#endif
+            if(inspect || apply) {
+                if(check || filesOnly || (inspect && apply)) throw new IOException("Choose one launcher action.");
+                var plan=PackUpdate.Check(Console.WriteLine);
+                if(plan==null) {Console.WriteLine("No newer version available."); return 0;}
+                Console.WriteLine("v{0} | {1} reused | {2} download bytes | {3} full archive bytes",
+                    plan.Index.Version,plan.Reused,plan.Bytes,plan.Index.ArchiveSize);
+                if(apply) plan.Apply(!skipShortcut,Console.WriteLine);
+                return 0;
+            }
+            if(check && PackUpdate.Online) throw new IOException("Use Cash-Run-Launcher.exe to install the pack or extract the complete ZIP.");
+            if(!check && !filesOnly && !PackUpdate.CurrentOnly && PackUpdate.Forward()) return 0;
             if (filesOnly) {
                 Application.Run(new FileLocations(File.Exists(ShortcutPath)));
                 return 0;
-            }
-            if (Source == null) {
-                try { Source = FindSteamGame(); } catch { Source = ""; }
             }
             if (check) {
                 Prepare(!skipShortcut && Test,delegate(string s) {Console.WriteLine(s);});
             } else {
                 Application.Run(new Window(!skipShortcut));
+                return 0;
             }
             return Result;
         } catch (Exception ex) {
-            if (check) Console.Error.WriteLine(ex.Message);
+            if (check || inspect || apply) Console.Error.WriteLine(ex.Message);
             else MessageBox.Show(ex.Message,Title,MessageBoxButtons.OK,MessageBoxIcon.Error);
             return 1;
         }

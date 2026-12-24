@@ -1,15 +1,19 @@
-# Install the 1.13.1 Workshop edition
+# Install the 1.13.2 Workshop edition
 
-Use the supplied 1.13.1 archive or setup program. This is a separate build for Windows Steam build 27607833. Keep both the original game and previous mod folders intact. For a fresh download, open the [1.13.1 release](https://github.com/hoecakes/Standard-Procedures-ModPack/releases/tag/v1.13.1) and select **Assets**. No GitHub account is required.
+## Install with the launcher
 
-## Instructions for an assistant
+1. Confirm the owner wants a download and installation. Check that the Windows Steam game is Standard Procedures 1.0.7, build 27607833. Leave Steam running. Let the player finish any active game and exit normally.
+2. Use the [official pack release](https://github.com/hoecakes/Standard-Procedures-ModPack/releases/tag/v1.13.2). Get **Cash-Run-Launcher.exe** and **SHA256SUMS.txt**. Compare the launcher's SHA-256 with its entry using PowerShell `Get-FileHash -Algorithm SHA256`. Stop on a mismatch. No GitHub login is required.
+3. Open the launcher and use **Play**. Locate `Standard_Procedures.exe` in the Steam game folder if needed. For an existing portable installation, use **Find my pack** and select its **Play.exe**. Keep the original installation in place. Standard installations are detected automatically.
+4. Check the offered version, destination and size with the owner. Choose **Install** for a new copy or **Update** to reuse matching files. Allow about 3 GiB per version plus the download and temporary space. Leave **Settings → Always update** off unless the owner opts in. The launcher checks a signed index and file hashes before enabling the new copy.
+5. Select **Play**. Look for **13 MAPS** above **HOST**. For a local test, open **Host → Offline** and select Gun Game. Phil's Tower, Phil's Saloon, Phil's House, Professional, Train Heist and Phil's Gas should be the first six rows. Everyone playing together needs protocol `1.0.7-cr13maps1130`.
 
-1. Ask the owner before downloading or installing software. Use the provided files or download `SHA256SUMS.txt` and one of `Cash-Run-Map-Pack-1.13.1-Setup.exe` or `Cash-Run-Map-Pack-1.13.1.zip` from the release. Prefer the setup EXE. If the owner already downloaded the full 1.13.1 source archive, it can restore the four compressed scenes after complete extraction. The player ZIP checksum applies only to the named player ZIP. Compare the selected file’s SHA-256 with its line in the checksum file using PowerShell `Get-FileHash -Algorithm SHA256`. Stop on a mismatch.
-2. Close the game normally before the first launch. If the owner has a session open, let them save and exit first. Keep Steam open.
-3. Choose either the 1.13.1 setup program or the ZIP. For a portable copy, extract the entire ZIP into a new writable folder outside Steam. Allow about 3 GiB per copy plus temporary space. Use **Play Cash Run.cmd** in that extracted folder. Do not run it from an archive preview.
-4. Select the existing Standard Procedures game directory if prompted. No replacement Steam files, Workshop subscription, other game or separate mod loader is required. The launcher prepares its private game copy and wardrobe.
-5. Check for **13 MAPS** on the title screen, open a private offline lobby and select Gun Game. Phil's Tower, Phil's Saloon, Phil's House, Professional, Train Heist and Phil's Gas should be the first six rows. Everyone playing together needs protocol `1.0.7-cr13maps1130`.
+## Manual or offline installation
 
-If a file is missing, extract a fresh copy and check the supplied hash again. Never copy files into the Steam folder. To remove this version, delete only its individual mod folder and its specific shortcut when the game has closed. The separate Workshop profile keeps the player's settings.
+Verify the selected release asset against its own checksum. For **Cash-Run-Map-Pack-1.13.2.zip**, extract the entire folder outside Steam and run **Play Cash Run.cmd**. For **Cash-Run-Map-Pack-1.13.2-Setup.exe**, choose **Install** and **Play**. The full installer can prepare the game offline. No separate mod loader, Workshop subscription or other game is required.
 
-For a 1.13.0 launcher reporting a missing `Intruder Maps/Maps/gas/scene.bin`, use the 1.13.1 setup or a new fully extracted folder. Keep `installer/scenes` intact. Play.exe restores the four affected maps offline and checks their SHA-256 values. Keep the old folder separate. A standalone Play.exe cannot supply the game content.
+GitHub's source archive is different from the portable release ZIP and has a different hash. If the owner already has a source ZIP, extract it completely and keep `installer/scenes` intact. Play.exe can restore Gas, House, Tower and Saloon from verified recovery files.
+
+## Recovery
+
+For a 1.13.0 error mentioning `Intruder Maps/Maps/gas/scene.bin`, use the small launcher to update or install into a clean folder. Never merge versions or change the Steam game files. For a damaged destination, close the game and move that version folder aside before retrying. An older update-aware copy can be opened with `Play Cash Run.cmd --current` to skip automatic installation and forwarding. Keep the separate Workshop profile to preserve settings and outfits.
