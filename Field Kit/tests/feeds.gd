@@ -26,6 +26,7 @@ func purchase(_key:String) -> bool:
 		for item in human.inventory.get_all_items():
 			if item.id==row.id:spare=item
 		if not check(is_instance_valid(spare) and spare.bullets_left==spare.max_bullets and spare.max_bullets>0 and kit.balance()==before-row.price and kit._offer(uid,row.id).count==1,"full paid "+row.id):return false
+		if not check(Network.get_authority(gun)==uid and Network.get_authority(spare)==uid,"player owns weapon and spare "+id):return false
 		for item in [gun,spare]:
 			Network.send(0,item,"RPC_detach")
 			Globals.remove_object(item)

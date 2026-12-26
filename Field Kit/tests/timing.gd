@@ -56,6 +56,7 @@ func _timing(key: String):
 		await frames(3)
 		if not check(gun.anchor_master==other and c.next_index==0 and c.last_offset.is_zero_approx() and ray.basis.is_equal_approx(c.ray_rest),key+" hand swap and reticle reset"): return
 		await frames(16)
+		if not check(Network.get_authority(gun)==uid,key+" action authority after hand swap"):return
 		if not _sample(gun,key,2,0.0,Vector2.ZERO):return
 	Network.send(0,gun,"RPC_detach")
 	await frames(3)

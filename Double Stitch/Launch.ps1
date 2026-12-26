@@ -3,18 +3,18 @@ param([string] $GameDir, [switch] $PrepareOnly)
 # Windows PowerShell 5.1. No downloads. The Steam install is read only.
 $ErrorActionPreference = 'Stop'
 Import-Module "$PSHOME\Modules\Microsoft.PowerShell.Utility"
-$build = '27607833'
+$build = '27664263'
 $exe = 'Standard_Procedures.exe'
 $pack = 'Standard_Procedures.pck'
 $stock = @{
-    'Standard_Procedures.exe' = '0A5AD9EC8C5D6860B174220B8CF8A0CEE36B589D8525AB4E12C5B286494450F3'
-    'Standard_Procedures.pck' = 'C80C265FFFBCA4E8C0B96AAE72B3D2CF6B76D243A7C6705664FCD338625CBDF3'
+    'Standard_Procedures.exe' = '207D3CE20528B82A45FEC2302B11E8E4949BC0E2657B1F08350097A3DC34409C'
+    'Standard_Procedures.pck' = '5B502A374C48D76CCC5DEA01EA95563EF97E12602E9D4F0D2C01AA4BF6E0A2B3'
     'libdd3d.windows.template_release.x86_64.dll' = 'C2DAA6BA64696F1B5AEBD84E19331FBDFA31CE8745F48203B6F2E628507D7043'
     'libgodotsteam.windows.template_release.x86_64.dll' = '176A0CC3B9C8E0F29C58126A98F0ED28EB772D0C859AAA8F894011BD54C94873'
     'steam_api64.dll' = '8DE54D32508E216C9135B8BF025749243D44E404C1C22A8E5FE35ACECABE7A9C'
 }
-$patched = '052E9CD93DD0185BAF71A12F79CE639390555C587DD04A5E1C406D13E04CEE2B'
-$delta = '7F12128057466AAE9F69411A8B75832EE1A38A7416DECDEA39DEA0F6F4ED13A8'
+$patched = 'DE33E44DF9B9F4ABC2BEE93E3AF610359467D232711A43F84079CC83DB2D2B4E'
+$delta = '497DEE5DB025DC0919FA3CC66ED4811413D397DAF91590B0EBB6F295BCB65DC9'
 $marker = '; Double Stitch private copy 1'
 $utf8 = [Text.UTF8Encoding]::new($false)
 
@@ -50,7 +50,7 @@ function Assert-DoubleStitchPath([string] $Path, [switch] $Directory) {
 function Assert-DoubleStitchHash([string] $Path, [string] $Hash) {
     Assert-DoubleStitchPath $Path
     if ((Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash -ne $Hash) {
-        throw "Unexpected file at $Path. Double Stitch requires Standard Procedures 1.0.7 build $build."
+        throw "Unexpected file at $Path. Double Stitch requires Standard Procedures 1.0.8 build $build."
     }
 }
 
@@ -88,7 +88,7 @@ function New-DoubleStitchGame {
     try {
         $file.Position = $file.Length
         $file.Write($bytes, 32, $bytes.Length - 32)
-        $file.Position = 320773532
+        $file.Position = 320778140
         $file.Write($bytes, 0, 32)
     } finally {
         $file.Dispose()
@@ -108,6 +108,8 @@ function New-DoubleStitchGame {
 try {
     $builder = Join-Path $PSScriptRoot 'tools\prepare.gd'
     $wardrobe = Join-Path $PSScriptRoot 'mod\wardrobe.gd'
+    $previews = Join-Path $PSScriptRoot 'tools\standalone.gd'
+    Assert-DoubleStitchPath $previews
     Assert-DoubleStitchPath $builder
     Assert-DoubleStitchPath $wardrobe
     $mod = Join-Path $PSScriptRoot 'mod'
@@ -124,7 +126,7 @@ try {
     if (!$GameDir) { $GameDir = Find-DoubleStitchGame }
     $GameDir = (Get-Item -LiteralPath $GameDir).FullName
     Assert-DoubleStitchPath $GameDir -Directory
-    Write-Host "Checking Standard Procedures 1.0.7, Steam build $build"
+    Write-Host "Checking Standard Procedures 1.0.8, Steam build $build"
     foreach ($name in $stock.Keys) {
         Assert-DoubleStitchHash (Join-Path $GameDir $name) $stock[$name]
     }
@@ -137,7 +139,8 @@ try {
     Assert-DoubleStitchPath $root -Directory
     $settings = @($marker, '[application]', 'run/flush_stdout_on_print=true',
         'config/name="Standard Procedures - Double Stitch"', '[autoload]',
-        ('DoubleStitch="*' + $wardrobe.Replace('\','/') + '"'))
+        ('DoubleStitch="*' + $wardrobe.Replace('\','/') + '"'),
+        ('StitchPreviews="*' + $previews.Replace('\','/') + '"'))
     if (!(Test-Path -LiteralPath $work)) { New-DoubleStitchGame }
     Assert-DoubleStitchPath $work -Directory
     $config = Join-Path $work 'override.cfg'

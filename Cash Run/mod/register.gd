@@ -30,7 +30,7 @@ func _ready() -> void:
 	Globals.object_list["cash_run_bag"] = bag_scene
 	Globals.gamemode_references.append(mode)
 	# A combined lobby has an extra level and BANK RAID precedes CASH RUN.
-	var version := "1.0.7-bankcash2" if with_bank else "1.0.7-cashrun2"
+	var version := "1.0.8-bankcash2" if with_bank else "1.0.8-cashrun2"
 	ProjectSettings.set_setting("application/config/version", version)
 	print("[Cash Run] Registered mode ", Globals.gamemode_references.find(mode))
 	while not is_instance_valid(Globals.main) or not Globals.main.is_node_ready():

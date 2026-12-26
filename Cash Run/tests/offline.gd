@@ -74,7 +74,7 @@ func _ready() -> void:
 	await frames(3)
 	if not check(lobby.selected_gamemode != null and lobby.selected_gamemode.name == "CASH RUN" and Globals.gamemode_references.back() == lobby.selected_gamemode, "picker selection and original mode index"):
 		return
-	var expected_version := "1.0.7-bankcash2" if combined else "1.0.7-cashrun2"
+	var expected_version := "1.0.8-bankcash2" if combined else "1.0.8-cashrun2"
 	if not check(ProjectSettings.get_setting("application/config/version") == expected_version, "lobby version " + expected_version): return
 	if combined and not picker_button(lobby.level_picker_vbox, "Sperm Bank", 0): return
 	var playable := []

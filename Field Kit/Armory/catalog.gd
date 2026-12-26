@@ -1,6 +1,6 @@
 extends RefCounted
 const Handling = preload("handling.gd")
-# In-game values for Steam build 27607833. Times are seconds per action.
+# In-game values for Steam build 27664263. Times are seconds per action.
 const MELEE = {
 	"talon":{"base":"knife_A","damage":1.05,"rest":0.32,"knockback":1.8},
 	"cobalt":{"base":"baton","damage":0.70,"rest":0.24,"knockback":5.8}

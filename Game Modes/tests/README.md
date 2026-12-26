@@ -2,6 +2,10 @@
 
 Use the private SP Pack Lab profile, the matching six autoloads, MP_RESULTS, a fixed 60 FPS and an isolated copy of the prepared game. Load one test at a time as the last autoload and require process exit 0, RESULT complete and no script errors. Never attach test scripts to a public lobby.
 
+## Lobby IDs
+
+Run `lobby_ids.gd` without arguments. It checks the combined protocol, locked host controls, native invite signal connection and all 52 added mode/map combinations in the offline picker. It compares the reordered rows and host labels with the numeric IDs used by the 1.0.8 lobby browser. Public listings and actual Steam invites require separate live testing.
+
 ## Rounds and equipment
 
 Run `round_gear.gd -- all` with at least 25,000 frames. Use `arena`, `bomb`, `cash`, `raid`, `tdm` or `hostage` for one suite. Arena checks the winner's 200 P floor, loser and tie salaries, a fired pistol, spent shotgun shells, partial spares and medical supplies, dropped gear, fittings, goggles, buying after survival and the next starter after death. Team rounds check equipment, mission resets, team changes and larger payouts. The headless test supplies a blank newspaper photo because the renderer has no camera image.

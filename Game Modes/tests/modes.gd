@@ -10,7 +10,7 @@ func run_matches():
 		var row = lobby.gamemode_picker_vbox.get_child(i)
 		if not check(row.select_button.text == ["DEFUSAL", "GUN GAME", "CASH RUN", "BANK RAID"][i], "mode row " + str(i + 1)):
 			return
-	if not check(ProjectSettings.get_setting("application/config/version") == "1.0.7-cr13maps1141", "combined version"):
+	if not check(ProjectSettings.get_setting("application/config/version") == "1.0.8-cr13maps1142", "combined version"):
 		return
 	if not check(ProjectSettings.get_setting("input_devices/compatibility/windows/disable_raw_event_bulk_processing", false) == true, "Windows mouse fix active at startup"):
 		return
@@ -115,14 +115,40 @@ func next_round():
 	check(mode.current_phase == mode.PHASE.WAITINGROOM and mode.armed == -1 and mode._holds.is_empty(), "round reset")
 
 func to_site(index: int):
-	# Avoid collapsing the hand joints around a held item during the game's
-	# six-frame reposition. Keep the actual equipped kit for spawn checks.
+	# The native spawn teleport collapses all bones onto one point for
+	# six frames. On a live player this can trigger an impact and ragdoll.
+	# Shift the whole pose and its cached balance, as the bank vents do.
 	human.RPC_disarm(Network.steam_id)
 	await frames(10)
-	human.RPC_teleport_to(Network.steam_id, mode.sites[index] + Vector3(0, 0.6, -0.45), Vector3.ZERO)
-	await frames(90)
-	record("SITE " + str(index) + " hips " + str(human.hips.global_position) + " floor " + str(mode.sites[index]) + " nearby " + str(mode.nearby))
-	check(human.is_grounded and mode._site_at(human) == index, "in ring " + mode.letter(index))
+	var site: Vector3 = mode.sites[index]
+	var walk_in: bool = mode.level.level_reference.name == "Phil's Saloon"
+	var offset := Vector3(0, 0, -0.45)
+	if walk_in:
+		# Approach A from the east and B down the upstairs corridor.
+		offset = Vector3.RIGHT * 2.0 if index == 0 else Vector3.FORWARD * 2.0
+	var shift := site + offset + Vector3.UP - human.hips.global_position
+	for bone: HumanBone in human.bones.get_children():
+		bone.global_position += shift
+		bone.linear_velocity = Vector3.ZERO
+		bone.angular_velocity = Vector3.ZERO
+		bone.reset_physics_interpolation()
+	human.center_of_mass += shift
+	human.counterweight += shift
+	for cast in [human.ground_shapecast, human.stability_shapecast, human.belly_shapecast, human.waist_shapecast]:
+		cast.force_shapecast_update()
+	if walk_in:
+		human.pivot.global_rotation.y = atan2(-offset.x, -offset.z)
+		await frames(65)
+		if not check(human.alive and human.is_grounded and not human.is_ragdoll and mode._site_at(human) == -1 and mode.armed < 0, "outside ring " + mode.letter(index)):
+			return
+		Input.action_press("forward")
+		await frames(38)
+		Input.action_release("forward")
+		await frames(45)
+	else:
+		await frames(90)
+	record("SITE %d hips %s floor %s nearby %d ragdoll %s" % [index, human.hips.global_position, site, mode.nearby, human.is_ragdoll])
+	check(human.alive and human.is_grounded and not human.is_ragdoll and mode._site_at(human) == index, "in ring " + mode.letter(index))
 
 func hold(count: int):
 	Input.action_press(mode.INTERACT)

@@ -1,9 +1,9 @@
 extends Node
 
-# Build 27607833 only. Launch.ps1 verifies both the original pack and the result.
+# Build 27664263 only. Launch.ps1 verifies both the original pack and the result.
 # Generate a small temporary patch. The running process keeps the PCK open,
 # so the launcher applies these bytes to its private copy only after we exit.
-const ENTRY := 320773532
+const ENTRY := 320778140
 const SCRIPT_NAME := "human/cosmetic_layer_manager.gdc"
 const DECLARATIONS := [68, 158, 352]
 const SOURCE_LINES := [17, 46, 106]
@@ -23,7 +23,7 @@ func _build() -> bool:
 	if not folder.get_file().begins_with("Stage-") or folder.get_base_dir().get_file() != "SPDoubleStitch":
 		return false
 	var pack := FileAccess.open(folder.path_join("Standard_Procedures.pck"), FileAccess.READ)
-	if not pack or pack.get_length() != 321101956:
+	if not pack or pack.get_length() != 321106564:
 		return false
 	pack.seek(24)
 	var base := pack.get_64()
@@ -32,7 +32,7 @@ func _build() -> bool:
 		return false
 	var offset := base + pack.get_64()
 	var length := pack.get_64()
-	if offset != 115402912 or length != 13387:
+	if offset != 115402944 or length != 13387:
 		return false
 	pack.seek(offset)
 	var source := pack.get_buffer(length)

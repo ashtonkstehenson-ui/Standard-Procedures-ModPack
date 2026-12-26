@@ -5,7 +5,7 @@ extends Node
 const Spacing = preload("spawn_spacing.gd")
 const TeamSpawns := preload("team_spawns.gd")
 const ORDER := ["DEFUSAL", "GUN GAME", "CASH RUN", "BANK RAID"]
-const VERSION := "1.0.7-cr13maps1141"
+const VERSION := "1.0.8-cr13maps1142"
 
 const Rules = preload("match_rules.gd")
 const RuleSpawner = preload("rule_spawner.gd")

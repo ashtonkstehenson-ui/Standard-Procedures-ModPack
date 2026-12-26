@@ -18,9 +18,9 @@ $profileName = 'SP Double Stitch Lab'
 if ($Test -eq 'linked') { $profileName += ' Linked' }
 if ($Test -in 'hits','projectile') { $profileName += ' Hits' }
 $profileDir = Join-Path ([Environment]::GetFolderPath('ApplicationData')) "Godot\app_userdata\$profileName"
-$cache = Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'SPDoubleStitch\Game-27607833'
+$cache = Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'SPDoubleStitch\Game-27664263'
 $projectLab = Join-Path $root 'Lab'
-$lab = Join-Path $projectLab 'Verify-27607833'
+$lab = Join-Path $projectLab 'Verify-27664263'
 $marker = '; Double Stitch offline verifier 1'
 $utf8 = [Text.UTF8Encoding]::new($false)
 $Extra = $Extra.Trim()
@@ -29,13 +29,13 @@ if ($Test -in 'fit','preview') {
     if (!$PSBoundParameters.ContainsKey('TimeoutSeconds')) { $TimeoutSeconds = 360 }
     if (!$PSBoundParameters.ContainsKey('Frames')) { $Frames = 18000 }
 }
-if ($Test -eq 'round' -and ($visual -or $Extra -notmatch '^[12]( |$)')) {
-    throw 'Run round headless with -Extra 1 or -Extra 2 after catalog.'
+if ($Test -in 'round','grid' -and ($visual -or $Extra -notmatch '^[12]( |$)')) {
+    throw "Run $Test headless with -Extra 1 or -Extra 2 after catalog."
 }
-if ($Test -eq 'round' -and ![IO.File]::Exists((Join-Path $profileDir 'preferences.save'))) {
+if ($Test -in 'round','grid' -and ![IO.File]::Exists((Join-Path $profileDir 'preferences.save'))) {
     throw 'Run catalog first to create an outfit in the dedicated test profile.'
 }
-if ($Test -in 'linked','hits','projectile' -and $Vanilla) {
+if ($Test -in 'linked','hits','projectile','grid' -and $Vanilla) {
     throw "$Test requires the Double Stitch autoload."
 }
 if ($Test -eq 'linked') {
@@ -131,7 +131,10 @@ function Initialize-VerifierLab {
         }
     }
     $config = @($marker,'[application]','run/flush_stdout_on_print=true',('config/name="' + $profileName + '"'),'[autoload]')
-    if (!$Vanilla) { $config += 'DoubleStitch="*' + $root.Replace('\','/') + '/mod/wardrobe.gd"' }
+    if (!$Vanilla) {
+        $config += 'DoubleStitch="*' + $root.Replace('\','/') + '/mod/wardrobe.gd"'
+        $config += 'StitchPreviews="*' + $root.Replace('\','/') + '/tools/standalone.gd"'
+    }
     $config += 'DSCheck="*' + $testFile.Replace('\','/') + '"'
     [IO.File]::WriteAllLines($cfg,[string[]]$config,$utf8)
 }
@@ -159,6 +162,7 @@ function Test-VerifierLog([string] $LogPath) {
     if ($known) { Write-Warning "Observed $known known headless renderer diagnostics. Full messages remain in the log." }
     $ok = switch ($Test) {
         'catalog' { '^TEST TOTAL items=180 additions=127 outfits=\d+ dye_channels=\d+ failures=0$' }
+        'grid' { '^TEST GRID PASS$' }
         'round' { '^TEST ROUND PASS team=' + $Extra.Substring(0,1) + '\b' }
         'linked' { if ($Extra) { '^TEST LINKED reload errors=0$' } else { '^TEST LINKED save errors=0$' } }
         'hits' { if ($Extra -eq '1') { '^TEST HITS PASS team=1 accessories=14\b' } else { '^TEST HITS PASS team=2 accessories=31\b' } }
@@ -171,7 +175,7 @@ function Test-VerifierLog([string] $LogPath) {
     if (!($lines -match $ok)) { throw "Missing completion marker for $Test. Check the frame limit and full log." }
 }
 
-$lock = [Threading.Mutex]::new($false, 'Local\SPDoubleStitchVerifier27607833')
+$lock = [Threading.Mutex]::new($false, 'Local\SPDoubleStitchVerifier27664263')
 $acquired = $false
 try {
     try { $acquired = $lock.WaitOne(0) } catch [Threading.AbandonedMutexException] { $acquired = $true }

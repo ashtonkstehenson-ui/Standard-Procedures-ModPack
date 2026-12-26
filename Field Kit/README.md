@@ -1,8 +1,8 @@
-# Field Kit • Standard Procedures ModPack 1.14.1
+# Field Kit • Standard Procedures ModPack 1.14.2
 
 **Press B during round setup.** Choose **Kits** for a complete loadout, **Ammo** for a matching spare or **Armory** in the upper right for individual weapons, parts and extra kits. If you rebound Buy Menu, use that key instead.
 
-Start the combined pack with **Play Cash Run.cmd** in the root folder. See the [installation guide](../AI-INSTALL.md). Every participant needs the same combined version. Select **Host → Offline → Cash Run** to practice. Join a team and start the round. Try Trooper for 200 P, then buy a compact suppressor for its Kestrel from **Armory → Barrel** for 50 P.
+Start the combined pack with **Play Cash Run.cmd** in the root folder. See the [installation guide](../AI-INSTALL.md). Use Steam build **27664263** (Standard Procedures 1.0.8). Every participant needs ModPack **1.14.2** with the lobby version **1.0.8-cr13maps1142**. Select **Host → Offline → Cash Run** to practice. Join a team and start the round. Try Trooper for 200 P, then buy a compact suppressor for its Kestrel from **Armory → Barrel** for 50 P.
 
 Shop rounds give you 60 seconds by default. The host can open **F6 → Player Rules → Buy time** and choose up to 300 seconds before clicking **Apply**. **Map** restores the regular duration. This setting is available in Cash Run, Defusal, Bank Raid, Hostage, Team Deathmatch and Arena. Gun Game assigns all 15 Field Kit firearms and the 10 original guns across 25 stages. Everyone starts with a PM and finishes with a PB. The shop stays closed in that mode. Briefing-only rounds and the Melee Kits or Free Market Kits settings retain their original rules.
 

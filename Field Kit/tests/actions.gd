@@ -125,6 +125,7 @@ func run():
 		if not melee and item.id==fk.Catalog.WEAPONS[id].mag:spare=item
 	logit("INVENTORY "+str(stored.map(func(n):return n.id)))
 	if not test_weapon(w,id):return
+	test(Network.get_authority(w)==uid,"issued weapon belongs to recipient")
 	var slots=w.get_meta("fk_slots",{})
 	if auto:test(slots.get("Grip")=="wrap","auto-kit grip fitted")
 	if kit:
@@ -138,6 +139,7 @@ func run():
 	h.RPC_equip_item(uid,-1,str(w.get_path()))
 	await frames(62)
 	test(w.anchor_master==h.armR_manager and w.visible,"usable right hand")
+	test(Network.get_authority(w)==uid,"holder has action authority after pickup")
 	if melee:
 		test(w is Melee and w.hurtcast!=null and not w.hurtcast.shape==null,"native melee hit shape")
 		test(is_equal_approx(w.damage, fk.Catalog.MELEE[id].damage) and is_equal_approx(w.knockback, fk.Catalog.MELEE[id].knockback),"damage and knockback")
@@ -223,6 +225,7 @@ func run():
 		await frames(8)
 		h.RPC_equip_item(uid,-1,str(spare.get_path()))
 		await frames(42)
+		test(Network.get_authority(w)==uid and Network.get_authority(spare)==uid,"holder has weapon and reload authority")
 		w.mount_item.emit(h.armR_manager,h.armL_manager)
 		await frames(106)
 		if internal:

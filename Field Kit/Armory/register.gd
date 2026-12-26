@@ -78,7 +78,7 @@ func _ready() -> void:
 	# MapPack negotiates a single protocol for all six autoloads. GameModes
 	# owns the final title and MapPack has already locked the host settings.
 	var version = ProjectSettings.get_setting("application/config/version")
-	if not has_node("/root/GameModes") or version!="1.0.7-cr13maps1141":
+	if not has_node("/root/GameModes") or version!="1.0.8-cr13maps1142":
 		push_error("[Field Kit] Start the matching ModPack with Play Cash Run.cmd.")
 		get_tree().quit(1)
 		return
@@ -173,9 +173,11 @@ func _equip_model(w:Item,key:String,starter:bool) -> void:
 		if Network.is_host:_starter_magazine.call_deferred(weapon,info.mag)
 
 func _starter_magazine(w,mag_key:String):
-	if not is_instance_valid(w) or w.find_attachment("magazine"):return
+	# Host status and the starter can change before the deferred spawn runs.
+	if not Network.is_host or not is_instance_valid(w) or w.is_queued_for_deletion() or not w.is_inside_tree():return
+	if w.find_attachment("magazine") or not is_instance_valid(Globals.main) or not is_instance_valid(Globals.main.world):return
 	var mag=Globals.spawn_object(mag_key,Network.get_authority(w),w.global_position,w.global_rotation)
-	_load(w,mag)
+	if mag is Item:_load(w,mag)
 
 func _controller(w:Weapon) -> Node:
 	var node=w.get_node_or_null("Fittings")

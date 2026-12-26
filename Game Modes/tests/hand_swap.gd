@@ -46,6 +46,7 @@ func _exercise():
 	if not await _shoot_target(mode.issued[uid][0],mode.practice_target):return
 	await frames(120)
 	gun = mode.issued[uid][0]
+	if not check(not right.hand.disabled and not left.hand.disabled,"both hands usable for second promotion"):return
 	check(_at(2,0) and gun.id=="pb" and _held(gun,right),"second promotion respected switch back to right")
 
 func _press(action: String):
@@ -68,9 +69,10 @@ func _exhaust(arm: Arm, stage: int) -> bool:
 			if gun.can_chamber_round and gun.bullets_left>0:break
 			await frames(1)
 		if not _held(gun,arm):return check(false,label+" changed hands during fire")
-		# Send the real rounds skyward so no accidental hit advances a stage.
+		# Fire above Street without tilting the barrel. Forcing it straight up
+		# sends the Regent's recoil into the wrist and can break the firing hand.
 		var saved := gun.muzzle_point.transform
-		gun.muzzle_point.global_transform = Transform3D(Basis.from_euler(gun.original_shooter_rotation).inverse(),human.head_center.global_position+Vector3.UP*2)
+		gun.muzzle_point.global_position += Vector3.UP * 40.0
 		var before := gun.bullets_left
 		gun.do_primary_action.emit(arm,_other_arm(gun))
 		gun.muzzle_point.transform = saved

@@ -14,15 +14,15 @@ using Microsoft.Win32;
 [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.7.2")]
 [assembly: AssemblyTitle("Cash Run Map Pack")]
 [assembly: AssemblyProduct("Standard Procedures Mods")]
-[assembly: AssemblyVersion("1.14.1.0")]
+[assembly: AssemblyVersion("1.14.2.0")]
 
 internal static class Package {
     internal const string Title = "Cash Run Map Pack";
     internal const string GameExe = "Standard_Procedures.exe";
-    internal const string Version = "1.14.1";
+    internal const string Version = "1.14.2";
     const string PackName = "Standard_Procedures.pck";
-    const string PatchedPack = "052E9CD93DD0185BAF71A12F79CE639390555C587DD04A5E1C406D13E04CEE2B";
-    const string PatchDigest = "7F12128057466AAE9F69411A8B75832EE1A38A7416DECDEA39DEA0F6F4ED13A8";
+    const string PatchedPack = "DE33E44DF9B9F4ABC2BEE93E3AF610359467D232711A43F84079CC83DB2D2B4E";
+    const string PatchDigest = "497DEE5DB025DC0919FA3CC66ED4811413D397DAF91590B0EBB6F295BCB65DC9";
     const string Builder = "Double Stitch/tools/prepare.gd";
     const string Wardrobe = "Double Stitch/mod/wardrobe.gd";
     const string FieldKit = "Field Kit/Armory/register.gd";
@@ -33,8 +33,8 @@ internal static class Package {
     internal static bool Ready, Test;
     internal static int Result = 1;
     static readonly Dictionary<string, string> GameFiles = new Dictionary<string, string> {
-        {"Standard_Procedures.exe", "0A5AD9EC8C5D6860B174220B8CF8A0CEE36B589D8525AB4E12C5B286494450F3"},
-        {PackName, "C80C265FFFBCA4E8C0B96AAE72B3D2CF6B76D243A7C6705664FCD338625CBDF3"},
+        {"Standard_Procedures.exe", "207D3CE20528B82A45FEC2302B11E8E4949BC0E2657B1F08350097A3DC34409C"},
+        {PackName, "5B502A374C48D76CCC5DEA01EA95563EF97E12602E9D4F0D2C01AA4BF6E0A2B3"},
         {"libdd3d.windows.template_release.x86_64.dll", "C2DAA6BA64696F1B5AEBD84E19331FBDFA31CE8745F48203B6F2E628507D7043"},
         {"libgodotsteam.windows.template_release.x86_64.dll", "176A0CC3B9C8E0F29C58126A98F0ED28EB772D0C859AAA8F894011BD54C94873"},
         {"steam_api64.dll", "8DE54D32508E216C9135B8BF025749243D44E404C1C22A8E5FE35ACECABE7A9C"}
@@ -313,7 +313,7 @@ internal static class Package {
     // entry plus one replacement script. Only a newly created local file is
     // written, even if something changes a link while the helper is running.
     static void ApplyWardrobePatch(string stage) {
-        const int directoryOffset = 320773532;
+        const int directoryOffset = 320778140;
         const int entryLength = 32;
         string patch = Path.Combine(stage,"lookup.patch");
         string bundle = Path.Combine(stage,PackName);
@@ -443,7 +443,7 @@ internal static class Package {
         status("Checking your Steam files...");
         foreach (var pair in GameFiles)
             if (!Valid(Path.Combine(Source,pair.Key),pair.Value))
-                throw new IOException("Check " + pair.Key + ". This release needs the original Windows Steam build 27607833 (1.0.7).");
+                throw new IOException("Check " + pair.Key + ". This release needs the original Windows Steam build 27664263 (1.0.8).");
         status("Checking Field Kit, Double Stitch, four modes and 13 maps...");
         var files = Manifest();
 #if SETUP

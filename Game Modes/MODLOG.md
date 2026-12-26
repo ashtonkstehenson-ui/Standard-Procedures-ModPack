@@ -1,5 +1,11 @@
 # Defusal and Gun Game development log
 
+## 1.14.2
+
+The combined lobby version is 1.0.8-cr13maps1142 for Steam build 27664263. The native lobby now uses numeric map and mode IDs. The offline lobby test checks the existing registration order against all 52 custom selections after the menu rows move.
+
+The Defusal probe moves the player's intact pose into position and walks into both Phil's Saloon sites. The hand swap probe keeps the barrel aligned with the wrist when firing test rounds above the map. Both checks keep the original game rules for injury, planting and scoring.
+
 ## 1.14.1
 
 RoundGear sends one host-initiated native attachment to the avatar’s permanent stow marker for each restored item. Cosmetic holsters can be missing while peers build a new character. Native lost-anchor cleanup can transfer the item to the host without removing its inventory tile. The Phil’s Gas test creates and removes a temporary holster with a distinct simulated host. It checks the hand attachment, magazine owner, firing, stowing and drawing again. This is an offline regression, not a separate-account Steam test.

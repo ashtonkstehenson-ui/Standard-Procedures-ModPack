@@ -7,11 +7,11 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $exe = 'Standard_Procedures.exe'
-$build = '27607833'
+$build = '27664263'
 # Only the original files from the supported Windows build can enter the run folder.
 $files = @{
-    'Standard_Procedures.exe' = '0A5AD9EC8C5D6860B174220B8CF8A0CEE36B589D8525AB4E12C5B286494450F3'
-    'Standard_Procedures.pck' = 'C80C265FFFBCA4E8C0B96AAE72B3D2CF6B76D243A7C6705664FCD338625CBDF3'
+    'Standard_Procedures.exe' = '207D3CE20528B82A45FEC2302B11E8E4949BC0E2657B1F08350097A3DC34409C'
+    'Standard_Procedures.pck' = '5B502A374C48D76CCC5DEA01EA95563EF97E12602E9D4F0D2C01AA4BF6E0A2B3'
     'libdd3d.windows.template_release.x86_64.dll' = 'C2DAA6BA64696F1B5AEBD84E19331FBDFA31CE8745F48203B6F2E628507D7043'
     'libgodotsteam.windows.template_release.x86_64.dll' = '176A0CC3B9C8E0F29C58126A98F0ED28EB772D0C859AAA8F894011BD54C94873'
     'steam_api64.dll' = '8DE54D32508E216C9135B8BF025749243D44E404C1C22A8E5FE35ACECABE7A9C'
@@ -55,7 +55,7 @@ try {
     if (!$PrepareOnly -and (Get-Process -Name Standard_Procedures -ErrorAction SilentlyContinue)) {
         throw 'Close Standard Procedures before starting Cash Run.'
     }
-    Write-Host "Checking Standard Procedures 1.0.7 (Steam build $build) in $GameDir"
+    Write-Host "Checking Standard Procedures 1.0.8 (Steam build $build) in $GameDir"
     foreach ($file in $files.Keys) {
         $source = Join-Path $GameDir $file
         if (!(Test-Path -LiteralPath $source -PathType Leaf) -or
@@ -77,7 +77,19 @@ try {
         New-Item -ItemType Directory -Path $cache | Out-Null
     }
     $autoload = 'CashRun="*' + $mod.Replace('\','/') + '"'
-    $config = @($marker, '[autoload]', $autoload) -join [Environment]::NewLine
+    $settings = @($marker, '[autoload]', $autoload)
+    # Standalone folders may bundle the helper locally. A source checkout
+    # shares one copy across the three independent launchers.
+    $previewFile = Join-Path $PSScriptRoot 'tools\standalone.gd'
+    if (!(Test-Path -LiteralPath $previewFile -PathType Leaf)) {
+        $previewFile = Join-Path (Split-Path -Parent $PSScriptRoot) 'Double Stitch\tools\standalone.gd'
+    }
+    if (Test-Path -LiteralPath $previewFile -PathType Leaf) {
+        $settings += 'StandalonePreviews="*' + $previewFile.Replace('\','/') + '"'
+    } else {
+        Write-Warning 'Missing tools\standalone.gd. Use the complete source checkout for item preview cleanup.'
+    }
+    $config = $settings -join [Environment]::NewLine
     [IO.File]::WriteAllText($cfg, $config + [Environment]::NewLine, [Text.UTF8Encoding]::new($false))
 
     foreach ($file in $files.Keys) {

@@ -104,6 +104,7 @@ try {
     }
 
     # Explicit allowlists exclude local developer files, loaders and test scripts.
+    Add-PayloadFile (Join-Path $CashRepo 'Double Stitch\tools\standalone.gd') 'tools/standalone.gd'
     $bankFiles = @('balloon.gd','balloon.tscn','bank.tscn','cables.gd','case.gd','case.tscn',
         'case_board.gd','doors.gd','level.gd','map_root.gd','pickups.gd','pickups_decoy.gd',
         'pickups_decoy.tscn','pickups_gear.gd','pickups_optic.tscn','pickups_peel.tscn',

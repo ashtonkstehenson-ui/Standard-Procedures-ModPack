@@ -24,8 +24,8 @@ internal static class Package {
     internal static bool Ready, Test;
     internal static int Result = 1;
     static readonly Dictionary<string, string> GameFiles = new Dictionary<string, string> {
-        {"Standard_Procedures.exe", "0A5AD9EC8C5D6860B174220B8CF8A0CEE36B589D8525AB4E12C5B286494450F3"},
-        {"Standard_Procedures.pck", "C80C265FFFBCA4E8C0B96AAE72B3D2CF6B76D243A7C6705664FCD338625CBDF3"},
+        {"Standard_Procedures.exe", "207D3CE20528B82A45FEC2302B11E8E4949BC0E2657B1F08350097A3DC34409C"},
+        {"Standard_Procedures.pck", "5B502A374C48D76CCC5DEA01EA95563EF97E12602E9D4F0D2C01AA4BF6E0A2B3"},
         {"libdd3d.windows.template_release.x86_64.dll", "C2DAA6BA64696F1B5AEBD84E19331FBDFA31CE8745F48203B6F2E628507D7043"},
         {"libgodotsteam.windows.template_release.x86_64.dll", "176A0CC3B9C8E0F29C58126A98F0ED28EB772D0C859AAA8F894011BD54C94873"},
         {"steam_api64.dll", "8DE54D32508E216C9135B8BF025749243D44E404C1C22A8E5FE35ACECABE7A9C"}
@@ -91,7 +91,7 @@ internal static class Package {
             }
         }
         if (!files.ContainsKey("Local/scene.bin") || !files.ContainsKey("mod/register.gd") ||
-            !files.ContainsKey("Cash Run/mod/register.gd") || files.Count < 140)
+            !files.ContainsKey("Cash Run/mod/register.gd") || !files.ContainsKey("tools/standalone.gd") || files.Count < 140)
             throw new InvalidDataException("Incomplete release.");
         return files;
     }
@@ -159,7 +159,8 @@ internal static class Package {
             Marker, "[application]", "run/flush_stdout_on_print=true",
             "config/name=\"Standard Procedures - Bank Raid\"", "[autoload]",
             "BankRaid=\"*" + normalized + "/mod/register.gd\"",
-            "CashRun=\"*" + normalized + "/Cash Run/mod/register.gd\"", ""
+            "CashRun=\"*" + normalized + "/Cash Run/mod/register.gd\"",
+            "StandalonePreviews=\"*" + normalized + "/tools/standalone.gd\"", ""
         });
         if (Directory.Exists(GamePath)) {
             Regular(GamePath);
@@ -211,7 +212,7 @@ internal static class Package {
         status("Checking your Steam files...");
         foreach (var pair in GameFiles)
             if (!Valid(Path.Combine(Source,pair.Key),pair.Value))
-                throw new IOException("Check " + pair.Key + ". This release needs the original Windows Steam build 27607833 (1.0.7).");
+                throw new IOException("Check " + pair.Key + ". This release needs the original Windows Steam build 27664263 (1.0.8).");
         status("Checking Cash Run and the complete Sperm Bank map...");
         var files = Manifest();
 #if SETUP

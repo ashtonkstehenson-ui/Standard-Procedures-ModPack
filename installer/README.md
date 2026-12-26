@@ -1,4 +1,4 @@
-# Build Cash Run Map Pack 1.14.1
+# Build Cash Run Map Pack 1.14.2
 
 [Player install instructions](../README.md) · [AI install guide](../AI-INSTALL.md)
 
@@ -12,14 +12,14 @@ For local testing on any build machine, run `./installer/Build.ps1 -OutputDir ./
 .\installer\Build.ps1 -OutputDir .\Output -SignUpdate
 ```
 
-The switch runs `Make-UpdateIndex.ps1` against the completed ZIP, verifies the signature and adds the index hash to `SHA256SUMS.txt`. Attach all five files from the same build to the stable GitHub release tagged `v1.14.1`. Keep the exact filenames.
+The switch runs `Make-UpdateIndex.ps1` against the completed ZIP, verifies the signature and adds the index hash to `SHA256SUMS.txt`. Attach all five files from the same build to the stable GitHub release tagged `v1.14.2`. Keep the exact filenames.
 
 | Release asset | Purpose |
 |---|---|
 | `Cash-Run-Launcher.exe` | Small online launcher for fresh installs and updating existing copies |
-| `Cash-Run-Map-Pack-1.14.1-Setup.exe` | Full installer with the portable ZIP embedded |
-| `Cash-Run-Map-Pack-1.14.1.zip` | Manual installation and source of HTTP byte ranges |
-| `Cash-Run-Map-Pack-1.14.1.update` | Signed list of files, SHA-256 hashes, lengths, compression methods and ZIP offsets |
+| `Cash-Run-Map-Pack-1.14.2-Setup.exe` | Full installer with the portable ZIP embedded |
+| `Cash-Run-Map-Pack-1.14.2.zip` | Manual installation and source of HTTP byte ranges |
+| `Cash-Run-Map-Pack-1.14.2.update` | Signed list of files, SHA-256 hashes, lengths, compression methods and ZIP offsets |
 | `SHA256SUMS.txt` | SHA-256 checksums for all four assets above |
 
 Keep the signed ZIP byte-for-byte unchanged. Repacking it invalidates its digest and offsets. After tests pass, refresh the root checksums with `Copy-Item -LiteralPath .\Output\SHA256SUMS.txt -Destination .\SHA256SUMS` and commit the matching root `Play.exe` with the source. Verify all uploaded asset digests before marking the release latest.
@@ -42,7 +42,7 @@ Updates are staged separately under the managed installation directory or the po
 
 The builder validates the Cash Run scripts and scenes, the bank manifest, the twelve Intruder and Workshop maps and the lobby version. It uses an explicit list of runtime files for Defusal, Gun Game, team spawn routing, match rules and the Freeplay item menu. Both packages include `rules_menu.gd`, `match_rules.gd`, `rule_spawner.gd` and `freeplay.gd` under `Game Modes/mod`, plus `images/Match-Rules.png`. Keep test scripts in `Game Modes/tests`.
 
-Four scenes exceed the GitHub file limit. The build runs `.\installer\Restore-Scenes.ps1` to expand the four files from `installer/scenes` and check their SHA-256 hashes. The 1.14.1 launcher restores a clean source checkout automatically. Both release packages include the complete scenes and local recovery copies. Build verifies the expanded gzip contents against the packaged scene hashes. During first launch or repair, the launcher verifies the gzip against the embedded manifest, stages the expanded scene in the target directory and verifies the raw bytes before moving it into place. A replaced file is preserved as a unique .bak. No extra download or Git LFS is required.
+Four scenes exceed the GitHub file limit. The build runs `.\installer\Restore-Scenes.ps1` to expand the four files from `installer/scenes` and check their SHA-256 hashes. The 1.14.2 launcher restores a clean source checkout automatically. Both release packages include the complete scenes and local recovery copies. Build verifies the expanded gzip contents against the packaged scene hashes. During first launch or repair, the launcher verifies the gzip against the embedded manifest, stages the expanded scene in the target directory and verifies the raw bytes before moving it into place. A replaced file is preserved as a unique .bak. No extra download or Git LFS is required.
 
 Each run builds `Play.exe` in the repository root with a manifest of all player files, verifies the portable ZIP and embeds the same archive in the installer. Steam game files, developer tools and test scripts stay outside the package. Rebuild after editing any shipped file. The root launcher and both packages must come from the same build.
 
@@ -61,17 +61,17 @@ When changing the roster or adding scripts, update the file lists in `Build.ps1`
 
 ## Double Stitch preparation
 
-The payload contains the runtime tree under `Double Stitch/mod`, its README and `Double Stitch/tools/prepare.gd`. The build checks the wardrobe scripts and maps each swatch in `mod/fabric/colors.json` to a PNG. Keep test scripts, standalone launchers and local output outside the runtime tree. The lobby version for this pack is `1.0.7-cr13maps1141`.
+The payload contains the runtime tree under `Double Stitch/mod`, its README and `Double Stitch/tools/prepare.gd`. The build checks the wardrobe scripts and maps each swatch in `mod/fabric/colors.json` to a PNG. Keep test scripts, standalone launchers and local output outside the runtime tree. The lobby version for this pack is `1.0.8-cr13maps1142`.
 
 Both Setup and Play verify the original five Steam files and the package manifest. On first preparation, including `--prepare-only`, the launcher copies those files into a fresh `SPDoubleStitch\Stage-…` folder under the pack. It runs that verified copy once in headless mode with only the wardrobe builder as an extra autoload. This takes no player input and opens no lobby.
 
-The builder makes the three clothing lists extensible. The launcher checks the temporary patch against its expected SHA-256, applies it to a new PCK in staging and verifies the result. The prepared PCK must match `052E9CD93DD0185BAF71A12F79CE639390555C587DD04A5E1C406D13E04CEE2B`. The other four files must match Steam. Only then does the launcher rename the prepared directory to `Game`. Further runs verify the private copy and refresh the autoload paths if the portable folder moved.
+The builder makes the three clothing lists extensible. The launcher checks the temporary patch against its expected SHA-256, applies it to a new PCK in staging and verifies the result. The prepared PCK must match `DE33E44DF9B9F4ABC2BEE93E3AF610359467D232711A43F84079CC83DB2D2B4E`. The other four files must match Steam. Only then does the launcher rename the prepared directory to `Game`. Further runs verify the private copy and refresh the autoload paths if the portable folder moved.
 
 An interrupted or failed preparation may leave a staging folder with a diagnostic `prepare.log`. Keep that folder separate from `Game`. A retry uses a fresh staging directory. If an existing `Game` fails verification, close that copy and move its `Game` folder aside before retrying. Leave the Steam folder untouched.
 
 ## Offline preparation test
 
-Point the test at a copy of the five original game files from Steam build 27607833.
+Point the test at a copy of the five original game files from Steam build 27664263.
 
 ```powershell
 .\installer\Test-Package.ps1 -OutputDir .\Output -GameDir 'D:\Test\Standard Procedures'
@@ -88,7 +88,7 @@ The test checks the prepared PCK hash and confirms that its timestamp stays unch
 Use the signed index and ZIP in the same directory for the offline planner test. This compiles the production parser and planner and extracts a disposable copy under the output directory. It checks the ZIP digest and entry count, damaged signatures and bodies, unsafe names, unchanged installs, missing files, same-size edits, and direct stored and deflated byte ranges. It starts neither a game nor a network request.
 
 ```powershell
-.\installer\tests\Test-Plan.ps1 -OutputDir .\Output -Version 1.14.1
+.\installer\tests\Test-Plan.ps1 -OutputDir .\Output -Version 1.14.2
 ```
 
 After publication, download the public launcher and verify the live plan with a fresh test root and a separate previous pack. Replace the sample paths with your own. `--check-updates` reads release metadata and the signed index without installing payloads. `--apply-update` explicitly downloads and prepares the selected version.

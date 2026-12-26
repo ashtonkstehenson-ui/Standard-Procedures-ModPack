@@ -1,5 +1,15 @@
 # Double Stitch verification
 
+## Standalone on Standard Procedures 1.0.8, Steam build 27664263
+
+The game crashed on exit after Street Freeplay for both teams. After Double Stitch began freeing temporary item previews, the same tests exited cleanly. The combined pack already handles these previews in Game Modes.
+
+* The headless catalog check covered 180 items, 127 additions, 23 outfits and 249 dye controls. Both teams restored Incognito and passed camera and gas mask checks. Linked outfits preserved independent trouser colors across save and reload.
+* The Freeplay menu contained 104 entries. Searching for the RPK-74 and SAIGA returned their icons. Each left click spawned the weapon and each right click spawned a matching magazine.
+* All 45 accessory slots matched the original head across 78,030 ray samples. Shots through the upper parts of Catch of the Day and Duck Patrol missed the wearer. Direct hits retained the original armor and damage behavior.
+
+These checks used isolated offline profiles. The verifier reported known headless renderer diagnostics. Separate Steam clients remain untested.
+
 ## Pack 1.7.0
 
 * All 180 wardrobe items, 23 quick outfits and 249 dye or finish controls on the 127 additions passed the catalog check. Both teams restored Incognito in Street Freeplay and passed the first-person visibility and gas mask checks.
@@ -36,6 +46,6 @@ The fit review covered every addition using 469 dressing-room images. The outfit
 
 The blades rotated and the wearer's camera excluded the hat and propeller. A gas mask removed the incompatible hat. A Zelenomash player spawned holding one lollipop. The native arm motion test moved it through a swing while damage, knockback, contact layers and the hit cast stayed off. Inventory icon lookup also passed. Bubble Trouble and SMOG spawned with zero lollipops.
 
-## Known limits
+## Earlier limits on 1.0.6
 
-Scripted offline sessions sometimes crashed after completing the assertions and leaving the lobby. A stock Street control also faulted on shutdown. This remains unresolved. The dummy graphics backend sometimes reported shader or material diagnostics. Rendered catalog verification completed with zero failed checks and a clean exit. Separate Steam accounts, late joins and internet play remain unverified.
+Scripted offline sessions sometimes crashed after completing the assertions and leaving the lobby. A stock Street control also faulted on shutdown. The dummy graphics backend sometimes reported shader or material diagnostics. Rendered catalog verification completed with zero failed checks and a clean exit. Separate Steam accounts, late joins and internet play remain unverified.
